@@ -142,6 +142,11 @@ const FAQS = [
 
 const RELATED_LINKS = [
   {
+    title: 'Stalled Intake Recovery Kit',
+    href: '/lead-magnet/stalled-intake-recovery-kit',
+    description: 'Find unreturned intake forms and give the first three a next step in ten minutes.',
+  },
+  {
     title: 'Lawyer intake calculator',
     href: '/tools/lawyer-intake-calculator',
     description: 'Put your own numbers in and see what slow follow-up costs your firm.',

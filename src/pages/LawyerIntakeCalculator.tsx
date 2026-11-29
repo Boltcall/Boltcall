@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Scale,
@@ -1395,6 +1395,13 @@ const LawyerIntakeCalculator: React.FC = () => {
           </p>
         </div>
       </section>
+      <p className="mx-auto max-w-3xl px-6 pb-10 text-center text-sm text-muted-foreground">
+        Already sent the intake forms?{' '}
+        <a className="font-medium text-blue-600 underline" href="/lead-magnet/stalled-intake-recovery-kit">
+          Use the Stalled Intake Recovery Kit
+        </a>{' '}
+        to review the forms that are still outstanding.
+      </p>
       <Footer />
     </div>
   );
