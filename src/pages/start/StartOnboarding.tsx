@@ -22,7 +22,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -30,6 +30,7 @@ import {
   Globe,
   Loader2,
   Moon,
+  Phone,
   PhoneMissed,
   Play,
   Timer,
@@ -53,12 +54,18 @@ import { cn } from '../../lib/utils';
 import { isLawFirm } from '../../lib/industryWording';
 import { PAIN_TO_STORE_KEY, isPainPoint } from '../../lib/setup/painMap';
 import { useSetupStore } from '../../stores/setupStore';
+import {
+  activateNumber,
+  forwardingCodes,
+  prettyNumber,
+  type ActivationResult,
+} from './goLiveActivation';
 
 // ─── Types & constants ────────────────────────────────────────────────────
 
-type Scene = 'welcome' | 'website' | 'intel' | 'pain' | 'voice' | 'launch';
+type Scene = 'welcome' | 'website' | 'intel' | 'pain' | 'voice' | 'launch' | 'live';
 
-const SCENE_ORDER: Scene[] = ['welcome', 'website', 'intel', 'pain', 'voice', 'launch'];
+const SCENE_ORDER: Scene[] = ['welcome', 'website', 'intel', 'pain', 'voice', 'launch', 'live'];
 
 const DRAFT_KEY = 'boltcall_start_draft';
 
@@ -67,7 +74,7 @@ const RAIL_PHASES: Array<{ label: string; scenes: Scene[] }> = [
   { label: 'Business', scenes: ['welcome', 'website', 'intel'] },
   { label: 'Focus', scenes: ['pain'] },
   { label: 'Voice', scenes: ['voice'] },
-  { label: 'Launch', scenes: ['launch'] },
+  { label: 'Launch', scenes: ['launch', 'live'] },
 ];
 
 const PAIN_POINTS = [
@@ -816,12 +823,110 @@ const LaunchScene: React.FC<{
 };
 
 
+// go-live only: the paid firm's new number, a test call, and one-time forwarding codes.
+// No SMS promise here: missed-call text-back is not live until A2P 10DLC clears.
+const LiveScene: React.FC<{
+  firm: string;
+  result: ActivationResult | null;
+  onRetry: () => void;
+}> = ({ firm, result, onRetry }) => {
+  if (result?.status === 'ready') {
+    const number = result.number;
+    return (
+      <SceneShell id="live">
+        <Reveal>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300/80">You&rsquo;re live</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-4xl">
+            {firm ? `${firm} now answers every call.` : 'Your line now answers every call.'}
+          </h2>
+          <p className="mt-5 text-sm text-white/60">Your Boltcall number</p>
+          <p className="text-3xl font-semibold tracking-tight text-white">{prettyNumber(number)}</p>
+        </Reveal>
+        <Reveal delay={0.15} className="mt-6">
+          <a
+            href={`tel:${number}`}
+            className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-white text-lg font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          >
+            <Phone className="h-5 w-5" aria-hidden />
+            Call it now to test
+          </a>
+        </Reveal>
+        <Reveal delay={0.25} className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <h3 className="text-base font-semibold text-white">Send your missed calls here</h3>
+          <p className="mt-1 text-sm leading-relaxed text-white/60">
+            Dial one code from your firm&rsquo;s phone to forward calls to this number when no one answers or the line is busy.
+            It is a one-time step and takes about 30 seconds.
+          </p>
+          <ul className="mt-4 space-y-2.5">
+            {forwardingCodes(number).map((c) => (
+              <li key={c.carrier}>
+                <a
+                  href={c.href}
+                  className="flex min-h-[52px] flex-col items-start justify-center gap-0.5 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                >
+                  <span className="text-sm text-white/70">{c.carrier}</span>
+                  <span className="font-mono text-sm font-semibold text-white">{c.display}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-white/60">
+            Another carrier? Ask them for conditional call forwarding (no answer and busy) to {prettyNumber(number)}.
+          </p>
+        </Reveal>
+        <Reveal delay={0.35} className="mt-6">
+          <Link to="/dashboard" className="text-sm text-white/50 underline-offset-4 hover:text-white/80 hover:underline">
+            Go to your dashboard
+          </Link>
+        </Reveal>
+      </SceneShell>
+    );
+  }
+
+  if (result === null) {
+    return (
+      <SceneShell id="live-working">
+        <div className="flex flex-col items-center text-center" role="status" aria-live="polite">
+          <Loader2 className="h-8 w-8 animate-spin text-white/60" aria-hidden />
+          <h2 className="mt-6 text-2xl font-semibold tracking-[-0.03em] text-white">Getting your number ready…</h2>
+          <p className="mt-2 text-sm text-white/55">This takes a few seconds. Keep this page open.</p>
+        </div>
+      </SceneShell>
+    );
+  }
+
+  return (
+    <SceneShell id="live-issue">
+      <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-6" role="alert">
+        <h2 className="text-xl font-semibold text-white">
+          {result.status === 'payment_pending' ? 'We are still confirming your payment' : 'Your number is not ready yet'}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-white/65">
+          {result.status === 'payment_pending'
+            ? 'Your agent is built. As soon as PayPal confirms the payment, we set up your number. This can take a minute.'
+            : `${result.message} Your agent is built, so nothing is lost.`}
+        </p>
+        <GhostButton onClick={onRetry} className="mt-5">Check again</GhostButton>
+        <p className="mt-4 text-xs text-white/45">
+          Still stuck? Email <a className="underline" href="mailto:support@boltcall.org">support@boltcall.org</a>.
+        </p>
+      </div>
+    </SceneShell>
+  );
+};
+
 // ─── Page ─────────────────────────────────────────────────────────────────
 
 const StartOnboarding: React.FC = () => {
   useNoindex();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, user } = useAuth();
+  const [searchParams] = useSearchParams();
+  // /start?from=go-live&website=&firm= : a firm that just paid on /go-live. Same flow, fewer questions.
+  const goLive = searchParams.get('from') === 'go-live';
+  const [live, setLive] = useState<ActivationResult | null>(null);
+  const activationStarted = useRef(false);
+  const goLiveInit = useRef(false);
 
   const [draft, setDraft] = useState<Draft>(() => readDraft());
   const [googleName, setGoogleName] = useState<string | null>(null);
@@ -876,8 +981,8 @@ const StartOnboarding: React.FC = () => {
   // NOAMYAKOBY6" showing up.
   const firstName = useMemo(() => firstNameOf(googleName), [googleName]);
 
-  function submitWebsite() {
-    const normalized = normalizeWebsite(draft.websiteInput);
+  function submitWebsite(raw: string = draft.websiteInput, extra: Partial<Draft> = {}) {
+    const normalized = normalizeWebsite(raw);
     if (!normalized) {
       setWebsiteError('Enter a valid website, like yourbusiness.com');
       return;
@@ -889,6 +994,7 @@ const StartOnboarding: React.FC = () => {
       domain: normalized.domain,
       logoUrl: logos.primary,
       logoFallbackUrl: logos.fallback,
+      ...extra,
       scene: 'intel',
     });
     if (user?.id) {
@@ -905,6 +1011,27 @@ const StartOnboarding: React.FC = () => {
       });
     }
   }
+
+  // go-live: prefill what the go-live link already told us and jump past the questions
+  // it answers (welcome, website, pain, voice). Only the business confirm screen remains.
+  useEffect(() => {
+    if (!goLive || goLiveInit.current || isLoading || !isAuthenticated || !user?.id) return;
+    if (draft.scene !== 'welcome') return; // a resumed draft wins
+    goLiveInit.current = true;
+    const base: Partial<Draft> = {
+      businessName: (searchParams.get('firm') || '').trim().slice(0, 80),
+      industry: 'law_firm',
+      pain: 'slow_followup',
+    };
+    const site = searchParams.get('website') || '';
+    if (normalizeWebsite(site)) {
+      patch({ websiteInput: site });
+      submitWebsite(site, base);
+    } else {
+      patch({ ...base, scene: 'website' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goLive, isLoading, isAuthenticated, user?.id, draft.scene]);
 
   function skipWebsite() {
     setManualMode(true);
@@ -959,6 +1086,10 @@ const StartOnboarding: React.FC = () => {
           });
         }
         setTimeout(() => {
+          if (goLive) {
+            goTo('live'); // draft stays so a refresh resumes here
+            return;
+          }
           sessionStorage.removeItem(DRAFT_KEY);
           navigate('/setup/talk-to-agent');
         }, 500);
@@ -970,7 +1101,7 @@ const StartOnboarding: React.FC = () => {
           error instanceof Error ? error.message : 'Something went wrong while deploying. Try again.',
         );
       });
-  }, [user, googleName, draft, navigate]);
+  }, [user, googleName, draft, navigate, goLive, goTo]);
 
   // Kick provisioning exactly once when entering the launch scene.
   useEffect(() => {
@@ -979,11 +1110,24 @@ const StartOnboarding: React.FC = () => {
     runLaunch();
   }, [draft.scene, runLaunch]);
 
+  const runActivation = useCallback(() => {
+    if (!user?.id) return;
+    setLive(null);
+    void activateNumber(user.id, draft.businessName).then(setLive);
+  }, [user?.id, draft.businessName]);
+
+  // Buy the firm's number once the agent exists (guards live in activateNumber).
+  useEffect(() => {
+    if (draft.scene !== 'live' || activationStarted.current) return;
+    activationStarted.current = true;
+    runActivation();
+  }, [draft.scene, runActivation]);
+
   if (isLoading) {
     return <div className="min-h-screen bg-[#050507]" />;
   }
   if (!isAuthenticated) {
-    return <Navigate to="/signup?redirect=%2Fstart" replace />;
+    return <Navigate to={`/signup?redirect=${encodeURIComponent(`/start${window.location.search}`)}`} replace />;
   }
 
   return (
@@ -1034,7 +1178,7 @@ const StartOnboarding: React.FC = () => {
               patch({ websiteInput: v });
               if (websiteError) setWebsiteError(null);
             }}
-            onSubmit={submitWebsite}
+            onSubmit={() => submitWebsite()}
             onSkip={skipWebsite}
             error={websiteError}
           />
@@ -1047,7 +1191,7 @@ const StartOnboarding: React.FC = () => {
             manual={manualMode}
             degraded={websiteIntel.degraded}
             onPatch={patch}
-            onConfirm={() => goTo('pain')}
+            onConfirm={() => goTo(goLive ? 'launch' : 'pain')}
             onChangeWebsite={() => {
               // Full reset of website-derived data — the old site's intel
               // must not bleed into the new one.
@@ -1089,6 +1233,9 @@ const StartOnboarding: React.FC = () => {
             error={launchError}
             onRetry={() => runLaunch()}
           />
+        )}
+        {draft.scene === 'live' && (
+          <LiveScene key="live" firm={draft.businessName} result={live} onRetry={runActivation} />
         )}
       </AnimatePresence>
       </main>

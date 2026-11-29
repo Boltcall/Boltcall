@@ -129,6 +129,7 @@ export default function GoLivePage() {
   const [params] = useSearchParams();
   const firm = params.get('firm')?.trim().slice(0, 80) || '';
   const demoUrl = safeDemoUrl(params.get('demo'));
+  const site = safeDemoUrl(params.get('site'));
 
   useEffect(() => {
     document.title = 'Your demo is ready to go live | Boltcall';
@@ -147,6 +148,7 @@ export default function GoLivePage() {
   const checkoutUrl = (plan: string) => {
     const q = new URLSearchParams({ plan, slug });
     if (firm) q.set('firm', firm);
+    if (site) q.set('site', site);
     return `/go-live-checkout?${q.toString()}`;
   };
   const onCta = (plan: string) => track('go_live_cta_click', { slug, plan, has_firm: !!firm });

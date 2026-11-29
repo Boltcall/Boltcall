@@ -17,6 +17,7 @@ export default function GoLiveCheckout() {
   const plan = params.get('plan') as Plan;
   const firm = params.get('firm')?.trim().slice(0, 80) || '';
   const slug = params.get('slug') || '';
+  const site = params.get('site') || '';
   const [error, setError] = useState('');
   const started = useRef(false);
 
@@ -32,12 +33,20 @@ export default function GoLiveCheckout() {
           await supabase.auth.updateUser({ data: { company: firm } }).catch(() => undefined);
         }
         window.gtag?.('event', 'go_live_checkout_start', { slug, plan });
-        await redirectToPayPalCheckout({ plan, interval: 'monthly' });
+        // After PayPal approval, drop the firm into /start with its website and name prefilled.
+        const back = new URLSearchParams({ from: 'go-live' });
+        if (site) back.set('website', site);
+        if (firm) back.set('firm', firm);
+        await redirectToPayPalCheckout({
+          plan,
+          interval: 'monthly',
+          successUrl: `${window.location.origin}/start?${back.toString()}`,
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not start checkout.');
       }
     })();
-  }, [validPlan, isAuthenticated, firm, slug, plan, user?.company]);
+  }, [validPlan, isAuthenticated, firm, site, slug, plan, user?.company]);
 
   if (!validPlan) return <Navigate to={slug ? `/go-live/${slug}` : '/pricing'} replace />;
   if (!isLoading && !isAuthenticated) {
