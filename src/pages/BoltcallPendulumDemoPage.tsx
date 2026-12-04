@@ -17,7 +17,7 @@ const questions = [
 const answers = [
   ['JOBS', 'BOOKED.'],
   ['FAST', 'REPLY.'],
-  ['CALLS', 'COVERED.'],
+  ['STILL', 'ON CALL.'],
 ] as const;
 
 export default function BoltcallPendulumDemoPage() {
