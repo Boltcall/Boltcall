@@ -30,6 +30,7 @@ const EXCLUDE_PREFIXES = [
   '/payment', '/checkout', '/reset-password', '/login', '/signup',
   '/go-live-checkout', // Per-lead close page bridge to billing; /go-live/:slug is dynamic and noindex.
   '/demo/speed-to-lead', // Simulated demo, noindex (see generate-sitemap.mjs:14); was failing the drift guard on main.
+  '/demo/pendulum', // Direct-link interactive demo.
   // Demo / component playgrounds — not indexable.
   '/demo/speed-to-lead', // Direct-link noindex 3D simulation, not an SEO page.
   '/glass-demo', '/button-demo', '/logo-demo', '/metric-cards-demo',
