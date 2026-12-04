@@ -52,23 +52,24 @@ const plans = [
     },
     {
         name: "Ultimate",
-        description: "White-glove setup with VIP support and maximum capacity",
+        description: "Done for you: we run your intake, then your Google and Meta ads",
         price: PLAN_LIMITS.ultimate.monthlyPrice,
         yearlyPrice: PLAN_LIMITS.ultimate.yearlyPrice,
         buttonText: "Get started",
         buttonVariant: "outline" as const,
         features: [
-            { text: "Multi-location support", icon: <Briefcase size={20} /> },
-            { text: "We set it up for you", icon: <Database size={20} /> },
-            { text: "VIP support", icon: <Server size={20} /> },
+            { text: "Done-for-you intake scripts", icon: <Briefcase size={20} /> },
+            { text: "24/7 calls, forms, and texts", icon: <Database size={20} /> },
+            { text: "Google + Meta ads from month 2", icon: <Server size={20} /> },
         ],
         includes: [
             "Everything in Pro, plus:",
-            "Multi-location support",
-            "AI audits",
-            "We set it up for you",
-            "VIP support",
-            "Call transcripts",
+            "Intake scripts per case type, English + Spanish",
+            "24/7 coverage on calls, forms, and texts",
+            "Urgent matters texted to the partner",
+            "Weekly transcript review",
+            "Google + Meta ads management from month 2 (ad spend paid by you to the platforms)",
+            "Monthly report",
         ],
     },
 ];
@@ -166,8 +167,8 @@ export default function PricingSection5() {
                     transition={{ duration: 0.5, delay: 0.1 }}
                     className="md:text-sm text-xs text-gray-600 w-full"
                 >
-                    Trusted by millions, We help teams all around the world, Explore which
-                    option is right for you.
+                    Every plan includes a free law firm website and AI receptionist setup
+                    ($3,500 value), yours to keep after 6 months.
                 </motion.p>
 
                 <motion.div

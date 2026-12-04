@@ -27,6 +27,7 @@ export interface PricingPlan {
   tokens?: string
   ctaLabel?: string
   note?: string
+  bonus?: { title: string; note: string }
 }
 
 export interface PricingTableProps
@@ -156,6 +157,12 @@ export function PricingTable({
                 <p className={cn("text-xs mt-2", plan.isCustom ? "text-gray-300" : "text-zinc-600 dark:text-zinc-400")}>
                   {plan.description}
                 </p>
+              )}
+              {plan.bonus && (
+                <div className="mt-3 rounded-lg bg-green-50 border border-green-200 px-3 py-2">
+                  <p className="text-xs font-semibold text-green-800">{plan.bonus.title}</p>
+                  <p className="text-xs text-green-700">{plan.bonus.note}</p>
+                </div>
               )}
               {plan.tokens && (
                 <div className={cn("mt-2 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold", plan.isCustom ? "bg-blue-900/50 text-blue-300" : "bg-blue-50 text-blue-700")}>

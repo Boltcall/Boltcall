@@ -41,10 +41,16 @@ const Pricing: React.FC = () => {
     { name: "Google + Meta ads management (from month 2)", included: "ultimate" },
   ];
 
+  const setupBonus = {
+    title: "Free website + AI receptionist setup ($3,500 value)",
+    note: "Yours to keep after 6 months.",
+  };
+
   const pricingPlans = [
     {
       name: "Starter",
       level: "starter",
+      bonus: setupBonus,
       price: { monthly: 549, yearly: 4941 },
       description: "Answer and book every new inquiry.",
       tokens: "1,000 tokens/mo",
@@ -52,6 +58,7 @@ const Pricing: React.FC = () => {
     {
       name: "Pro",
       level: "pro",
+      bonus: setupBonus,
       price: { monthly: 897, yearly: 8073 },
       popular: true,
       description: "Everything in Starter plus:",
@@ -60,6 +67,7 @@ const Pricing: React.FC = () => {
     {
       name: "Ultimate",
       level: "all",
+      bonus: setupBonus,
       price: { monthly: 4997, yearly: 44973 },
       description: "Done for you: intake, then ads.",
       tokens: "10,000 tokens/mo",

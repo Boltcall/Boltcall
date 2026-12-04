@@ -129,7 +129,7 @@ const PricingPage: React.FC = () => {
           "name": "How much does Boltcall cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Boltcall starts at $549/month for the Starter plan, $897/month for Pro, and $4,997/month for Ultimate (done for you: intake scripts, 24/7 coverage, and Google and Meta ads management from month 2). All plans include free setup and a 30-day money-back guarantee. Each plan includes a monthly credit pool shared across calls, texts, and chat. Boltcall is a flat subscription with no per-case fees and no share of your fees."
+            "text": "Boltcall starts at $549/month for the Starter plan, $897/month for Pro, and $4,997/month for Ultimate (done for you: intake scripts, 24/7 coverage, and Google and Meta ads management from month 2). All plans include a free law firm website and AI receptionist setup ($3,500 value) and a 30-day money-back guarantee. Each plan includes a monthly credit pool shared across calls, texts, and chat. Boltcall is a flat subscription with no per-case fees and no share of your fees."
           }
         },
         {
@@ -158,6 +158,14 @@ const PricingPage: React.FC = () => {
         },
         {
           "@type": "Question",
+          "name": "Is the website really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every plan includes a law firm website (a $2,500 value) and AI receptionist setup (a $1,000 value) at no charge, $3,500 in total. We host the site while you are subscribed. After 6 paid months, the site is yours to keep. If you cancel or are refunded within the first 6 months, the site comes down. Every site includes an attorney advertising label and a past-results disclaimer."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "What is the difference between Boltcall Starter and Pro?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -171,7 +179,7 @@ const PricingPage: React.FC = () => {
       "@type": "WebPage",
       "name": "Boltcall Pricing: Speed-to-Lead Plans for Law Firms",
       "url": "https://boltcall.org/pricing",
-      "description": "Compare Boltcall pricing plans for law firms. Speed-to-lead software starting at $549/month. Free setup included.",
+      "description": "Compare Boltcall pricing plans for law firms. Speed-to-lead software starting at $549/month. Free website and AI receptionist setup included ($3,500 value).",
       "datePublished": SITE_DATE_PUBLISHED,
       "dateModified": SITE_DATE_MODIFIED,
       "publisher": DEFAULT_PUBLISHER,
@@ -193,7 +201,7 @@ const PricingPage: React.FC = () => {
         <AnswerBlock
           query="How much does Boltcall cost"
           definition="Boltcall pricing has three tiers: Starter at $549/month (24/7 AI call answering, missed-call text-back, instant lead reply, consultation booking), Pro at $897/month (everything in Starter plus full lead follow-up sequences, SMS conversations, and a website widget), and Ultimate at $4,997/month (done for you: we write your intake scripts per case type in English and Spanish, cover calls, forms, and texts 24/7, review transcripts weekly, and manage Google and Meta ads from month 2, with ad spend paid by the firm directly to Google and Meta)."
-          stat="Every plan includes free setup, a monthly credit pool shared across calls, texts, and chat, no long-term contracts, and a 30-day money-back guarantee. Boltcall is a flat subscription with no per-case fees."
+          stat="Every plan includes a free law firm website and AI receptionist setup ($3,500 value), a monthly credit pool shared across calls, texts, and chat, no long-term contracts, and a 30-day money-back guarantee. Boltcall is a flat subscription with no per-case fees."
           outcome="A new inquiry can be worth $2,500 or more to a law firm, so one extra signed case every few months can cover a plan. Use your own average fee in the break-even calculator below."
           cta="Compare plans below, start Starter or Pro at boltcall.org/setup, or book a call for Ultimate."
         />
@@ -213,7 +221,7 @@ const PricingPage: React.FC = () => {
         <Pricing />
 
         <p className="max-w-3xl mx-auto px-4 -mt-2 mb-8 text-center text-sm text-gray-600">
-          Ultimate ads start in month 2, once intake is proven. Ad spend (about $3,000/month minimum) is paid by your firm directly to Google and Meta, and you own the ad accounts. Every plan has free setup, no contract, and a <Link to="/terms-of-service#guarantee" className="text-blue-600 hover:text-blue-700 underline">30-day money-back guarantee</Link>.
+          Ultimate ads start in month 2, once intake is proven. Ad spend (about $3,000/month minimum) is paid by your firm directly to Google and Meta, and you own the ad accounts. Every plan includes the free website and AI receptionist setup ($3,500 value, yours to keep after 6 months), no contract, and a <Link to="/terms-of-service#guarantee" className="text-blue-600 hover:text-blue-700 underline">30-day money-back guarantee</Link>.
         </p>
 
         {/* What one signed case pays for */}
@@ -253,7 +261,7 @@ const PricingPage: React.FC = () => {
               What's included in every plan
             </h3>
             <p className="text-gray-600 mb-6">
-              Every Boltcall plan includes setup and an AI intake assistant configured for your firm. It tells every caller it is an AI and that the call is recorded, and it never gives legal advice. Here is what you get regardless of tier:
+              Every Boltcall plan includes a free law firm website ($2,500 value) and AI receptionist setup ($1,000 value), and an AI intake assistant configured for your firm. It tells every caller it is an AI and that the call is recorded, and it never gives legal advice. Here is what you get regardless of tier:
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
               {[
@@ -278,7 +286,7 @@ const PricingPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-gray-600">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-              <span>Free setup, no credit card to start</span>
+              <span>Free website + AI receptionist setup ($3,500 value) on every plan. Yours to keep after 6 months.</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
@@ -396,6 +404,13 @@ const PricingPage: React.FC = () => {
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Is it appropriate for a law firm to use an AI intake agent?</h3>
               <p className="text-gray-700 leading-relaxed">
                 You remain responsible for your own professional obligations, including your state bar's guidance on AI and call recording. Boltcall opens every call by saying it is an AI assistant and that the call is recorded, handles intake only, and never gives legal advice. See the <Link to="/law-firm-security" className="text-blue-600 hover:text-blue-700 underline">security page for law firms</Link> for how client information is handled.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Is the website really free?</h3>
+              <p className="text-gray-700 leading-relaxed">
+                Yes. Every plan includes a law firm website (a $2,500 value) and AI receptionist setup (a $1,000 value) at no charge, $3,500 in total. We host the site while you are subscribed. After 6 paid months, the site is yours to keep. If you cancel or are refunded within the first 6 months, the site comes down. Every site includes an attorney advertising label and a past-results disclaimer.
               </p>
             </div>
 

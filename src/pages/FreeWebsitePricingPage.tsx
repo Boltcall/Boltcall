@@ -48,16 +48,16 @@ const FreeWebsitePricingPage: React.FC = () => {
               </thead>
               <tbody>
                 {[
-                  ['Custom website design', 'Included free', '$2,500 – $10,000'],
+                  ['Custom website design ($2,500 value)', 'Included free with any plan', '$2,500 – $10,000'],
                   ['Mobile-responsive layout', 'Included', 'Included (usually)'],
                   ['SEO-optimized pages', 'Included', '$500 – $2,000 add-on'],
                   ['Contact form with lead capture', 'Included', 'Included'],
                   ['Google Business Profile setup', 'Included', '$300 – $500 add-on'],
-                  ['AI phone receptionist', 'Included (Boltcall Pro plan)', 'Not offered'],
+                  ['AI receptionist setup ($1,000 value)', 'Included free with any plan', 'Not offered'],
                   ['SSL certificate', 'Included', '$50 – $200/year'],
-                  ['Monthly hosting', 'Included', '$20 – $100/month'],
+                  ['Monthly hosting', 'Included while subscribed; yours to keep after 6 paid months', '$20 – $100/month'],
                   ['Delivery time', '7–14 days', '4–12 weeks'],
-                  ['Ongoing maintenance', 'Included', '$100 – $500/month'],
+                  ['Ongoing maintenance', 'Included while subscribed', '$100 – $500/month'],
                 ].map(([component, boltcall, agency]) => (
                   <tr key={component} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-3 text-gray-700 font-medium">{component}</td>
