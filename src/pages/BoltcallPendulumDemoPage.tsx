@@ -8,6 +8,18 @@ const links = [
   { label: 'Pricing', href: '/pricing' },
 ];
 
+const questions = [
+  ['MISSED', 'CALLS?'],
+  ['NEW', 'LEAD?'],
+  ['AFTER', 'HOURS?'],
+] as const;
+
+const answers = [
+  ['JOBS', 'BOOKED.'],
+  ['FAST', 'REPLY.'],
+  ['STILL', 'ON CALL.'],
+] as const;
+
 export default function BoltcallPendulumDemoPage() {
   useEffect(() => {
     const title = document.title;
@@ -34,8 +46,8 @@ export default function BoltcallPendulumDemoPage() {
           brand="Boltcall"
           mark="/boltcall_small_logo.webp"
           headline="Turn missed calls into booked jobs"
-          question={['MISSED', 'CALLS?']}
-          answer={['JOBS', 'BOOKED.']}
+          questions={questions}
+          answers={answers}
           tagline="Answer calls, follow up in seconds, and book more jobs while you're on the job."
           links={links}
           cta={{ label: 'Try the speed-to-lead demo', href: '/demo/speed-to-lead' }}
