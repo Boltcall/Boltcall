@@ -174,4 +174,30 @@ describe('StartOnboarding', () => {
     expect(setup.painPoint).toBe('after_hours');
     expect(setup.logoUrl).toBe('https://logo.clearbit.com/smithdental.com');
   });
+  it('go-live link prefills firm and website, skips pain and voice, and launches in one click', { timeout: 20000 }, async () => {
+    mocks.authedFetch.mockImplementation(async (url: string) => {
+      if (String(url).includes('scrape-url')) {
+        return { ok: true, json: async () => ({ title: 'Some Other Title', description: 'Law', content: 'Personal injury attorneys.'.repeat(5) }) };
+      }
+      return { ok: false, json: async () => ({}) };
+    });
+    mocks.provision.mockResolvedValue({});
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/start?from=go-live&website=acmelaw.com&firm=Acme%20Injury%20Law']}>
+        <StartOnboarding />
+      </MemoryRouter>,
+    );
+
+    // Firm name from the link survives the website scan; no welcome, website, pain or voice screens.
+    await screen.findByDisplayValue('Acme Injury Law', {}, { timeout: 5000 });
+    await user.click(await screen.findByRole('button', { name: /Looks right/i }));
+    await screen.findByText(/Building Acme Injury Law/i);
+
+    expect(mocks.provision).toHaveBeenCalledTimes(1);
+    const [, setup] = mocks.provision.mock.calls[0] as [string, Record<string, unknown>];
+    expect(setup.businessName).toBe('Acme Injury Law');
+    expect(setup.industry).toBe('law_firm');
+    expect(setup.painPoint).toBe('slow_followup');
+  });
 });

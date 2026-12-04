@@ -6,6 +6,7 @@ import ErrorBoundary from '../components/ErrorBoundary';
 import { BoltcallLoader } from '../components/ui/boltcall-loader';
 import AuthRedirectRecovery from '../components/auth/AuthRedirectRecovery';
 import { readPendingAuthRedirect } from '../lib/authRedirect';
+import { recoverSmsPreviewImport } from '../lib/recoverSmsPreviewImport';
 import { useAuth } from '../contexts/AuthContext';
 // AuthProvider is lazy — this keeps @supabase/supabase-js (127 KB) out of the
 // critical-path modulepreload list on marketing pages.
@@ -36,6 +37,8 @@ const AeoMarkdownArticlePage = React.lazy(() => import('../pages/AeoMarkdownArti
 // ── Auth pages — lazy-loaded (not on typical landing path) ──────────────
 const Login = React.lazy(() => import('../pages/Login'));
 const Signup = React.lazy(() => import('../pages/Signup'));
+const GoLivePage = React.lazy(() => import('../pages/GoLivePage'));
+const GoLiveCheckout = React.lazy(() => import('../pages/GoLiveCheckout'));
 const AuthCallback = React.lazy(() => import('../pages/AuthCallback'));
 const ResetPassword = React.lazy(() => import('../pages/ResetPassword'));
 
@@ -237,6 +240,9 @@ const FreeWebsitePage = React.lazy(() => import('../pages/FreeWebsitePage'));
 // LeadMagnetPage is the reusable template used by the named children (e.g.
 // LeadMagnetClaudeCodeOvernightKitPage), not mounted directly as a route.
 const LeadMagnetHub = React.lazy(() => import('../pages/LeadMagnetHub'));
+const LeadMagnetSmsIntakeAgentPage = React.lazy(() =>
+  import('../pages/LeadMagnetSmsIntakeAgentPage').catch(recoverSmsPreviewImport)
+);
 const MagnanFamilyLawReportPage = React.lazy(() => import('../pages/MagnanFamilyLawReportPage'));
 const LeadMagnetThankYouPage = React.lazy(() => import('../pages/LeadMagnetThankYouPage'));
 const LeadMagnetClaudeCodeOvernightKitPage = React.lazy(() => import('../pages/LeadMagnetClaudeCodeOvernightKitPage'));
@@ -337,6 +343,7 @@ const ChallengeWinner = React.lazy(() => import('../pages/ChallengeWinner'));
 const ButtonDemoPage = React.lazy(() => import('../pages/ButtonDemoPage'));
 const MetricCardsDemoPage = React.lazy(() => import('../pages/MetricCardsDemoPage'));
 const OriginButtonDemoPage = React.lazy(() => import('../pages/OriginButtonDemoPage'));
+const BoltcallPendulumDemoPage = React.lazy(() => import('../pages/BoltcallPendulumDemoPage'));
 const GlowHorizonDemoPage = React.lazy(() => import('../pages/GlowHorizonDemoPage'));
 const DemoFlowPage = React.lazy(() => import('../pages/DemoFlowPage'));
 const LiveCallPrototypePage = React.lazy(() => import('../pages/LiveCallPrototypePage'));
@@ -347,6 +354,7 @@ const RockerSwitchDemoPage = React.lazy(() => import('../pages/RockerSwitchDemoP
 const ReceptionistDemo = React.lazy(() => import('../pages/ReceptionistDemo'));
 // Keep Three.js off the homepage's critical path.
 const SpeedToLeadDemoPage = React.lazy(() => import('../pages/SpeedToLeadDemoPage'));
+const BlackFridayPage = React.lazy(() => import('../pages/BlackFridayPage'));
 
 // ── Lazy loads — V2 SaaS dashboard surface (page wave 1) ─────────────────
 // V2OptInGate is already imported above with the V2 shell.
@@ -424,6 +432,8 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/loading-demo" element={<LoadingDemo />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/go-live/:slug" element={<GoLivePage />} />
+        <Route path="/go-live-checkout" element={<GoLiveCheckout />} />
         <Route path="/tools/pi-sms-intake-agent" element={<PiIntakeLanding />} />
         <Route path="/pi-intake" element={<PiIntakeDashboard />} />
         <Route
@@ -712,6 +722,7 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/book-a-call" element={<BookCall />} />
+        <Route path="/black-friday" element={<BlackFridayPage />} />
         <Route path="/about" element={<About />} />
         <Route path="/credits" element={<CreditsPage />} />
         <Route path="/partners" element={<Partners />} />
@@ -729,6 +740,7 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/payment/elite-starter" element={<Navigate to="/dashboard/settings/plan-billing" replace />} />
         <Route path="/giveaway" element={<Giveaway />} />
         <Route path="/lead-magnet" element={<LeadMagnetHub />} />
+        <Route path="/lead-magnet/sms-intake-agent" element={<LeadMagnetSmsIntakeAgentPage />} />
         <Route path="/reports/magnan-family-law" element={<MagnanFamilyLawReportPage />} />
         <Route path="/lead-magnet/thank-you" element={<LeadMagnetThankYouPage />} />
         <Route path="/lead-magnet/claude-code-overnight-kit" element={<LeadMagnetClaudeCodeOvernightKitPage />} />
@@ -804,7 +816,6 @@ const NavigationWrapper: React.FC = () => {
             <Route path="/speed-to-lead" element={<SpeedToLeadPillar />} />
             <Route path="/speed-to-lead/statistics" element={<SpeedToLeadStatistics />} />
             <Route path="/blog/speed-to-lead-local-business" element={<CanonicalBlogArticlePage />} />
-            <Route path="/blog/ai-receptionist-cost-pricing" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/ai-vs-human-receptionist" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/ai-chatbot-vs-live-chat-phone-answering" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/best-ai-receptionist-small-business" element={<CanonicalBlogArticlePage />} />
@@ -874,6 +885,7 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/challenge/call" element={<ChallengeCall />} />
         <Route path="/challenge/winner" element={<ChallengeWinner />} />
         <Route path="/receptionist-demo" element={<ReceptionistDemo />} />
+        <Route path="/demo/pendulum" element={<BoltcallPendulumDemoPage />} />
         <Route path="/demo/speed-to-lead" element={<SpeedToLeadDemoPage />} />
         <Route path="/button-demo" element={<ButtonDemoPage />} />
         <Route path="/metric-cards-demo" element={<MetricCardsDemoPage />} />
