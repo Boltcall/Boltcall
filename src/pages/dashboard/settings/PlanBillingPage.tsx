@@ -345,7 +345,7 @@ const PlanBillingPage: React.FC = () => {
                   Switch to annual
                 </PopButton>
                 <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300">
-                  Save 20%
+                  3 months free
                 </span>
               </div>
             )}

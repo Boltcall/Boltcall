@@ -129,7 +129,7 @@ const PricingSwitch = ({
                     <span className="relative z-10 flex items-center gap-2">
                         Yearly Billing
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-600">
-                            Save 20%
+                            3 months free
                         </span>
                     </span>
                 </button>
