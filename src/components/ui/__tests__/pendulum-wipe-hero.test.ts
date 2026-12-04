@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { pumpTorque, rightOfLine, stepSwing, SWING } from '../pendulum-wipe-hero';
+import { advanceHeadline, pumpTorque, rightOfLine, stepSwing, SWING } from '../pendulum-wipe-hero';
 
 describe('pendulum wipe', () => {
   it('clips the face on the same side as the cord', () => {
@@ -9,6 +9,19 @@ describe('pendulum wipe', () => {
     ]);
     expect(rightOfLine([50, -100], 0.6, 100, 100)).toEqual([]);
     expect(rightOfLine([50, -100], -0.6, 100, 100)).toHaveLength(4);
+  });
+
+  it('changes copy once per full reveal and only while completely hidden', () => {
+    const cycle = { index: 0, shown: false };
+    expect(advanceHeadline(cycle, false, true, 2)).toBe(false);
+
+    for (const next of [1, 0]) {
+      expect(advanceHeadline(cycle, true, false, 2)).toBe(false);
+      expect(advanceHeadline(cycle, false, false, 2)).toBe(false);
+      expect(advanceHeadline(cycle, false, true, 2)).toBe(true);
+      expect(cycle.index).toBe(next);
+      expect(advanceHeadline(cycle, false, true, 2)).toBe(false);
+    }
   });
 
   it('keeps swinging in both directions at desktop and mobile amplitudes', () => {

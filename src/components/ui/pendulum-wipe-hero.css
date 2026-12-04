@@ -36,10 +36,13 @@
 
 .pwh-head {
   position: absolute;
-  inset-inline: var(--pwh-gutter);
+  inset-inline: 0;
   top: 40%;
+  display: grid;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--pwh-gutter));
   transform: translateY(-50%);
-  margin: 0;
+  margin: 0 auto;
   color: #fff;
   font: 900 clamp(2.85rem, min(11vw, 17cqh), 7rem) / .81 Heebo, "Arial Black", sans-serif;
   letter-spacing: -.055em;
@@ -47,18 +50,28 @@
   user-select: none;
 }
 
-.pwh-head span {
+.pwh-copy {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.pwh-copy:not([data-active]) {
+  visibility: hidden;
+}
+
+.pwh-copy span {
   display: block;
   margin-inline: auto;
   width: max-content;
   max-width: 100%;
 }
 
-.pwh-head span + span {
+.pwh-copy span + span {
   margin-top: .12em;
 }
 
-.pwh-problem .pwh-head span + span {
+.pwh-problem .pwh-copy span + span {
   color: #a6c3ff;
 }
 

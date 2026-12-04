@@ -3,14 +3,15 @@ import { ArrowRight, Menu, Pause, Play, X } from "lucide-react"
 
 import "./pendulum-wipe-hero.css"
 
+type Headline = readonly [string, string]
 type WipeLink = { label: string; href: string }
 
 type PendulumWipeHeroProps = {
   brand: string
   mark: string
   headline: string
-  question: [string, string]
-  answer: [string, string]
+  questions: readonly [Headline, ...Headline[]]
+  answers: readonly [Headline, ...Headline[]]
   links: WipeLink[]
   tagline: string
   cta: WipeLink
@@ -146,6 +147,20 @@ export function rightOfLine(p: Pt, a: number, w: number, h: number): Pt[] {
   return out
 }
 
+export function advanceHeadline(
+  cycle: { index: number; shown: boolean },
+  fullyVisible: boolean,
+  fullyHidden: boolean,
+  count: number,
+): boolean {
+  if (fullyVisible) cycle.shown = true
+  if (!fullyHidden || !cycle.shown || count < 2) return false
+
+  cycle.index = (cycle.index + 1) % count
+  cycle.shown = false
+  return true
+}
+
 function geometry(w: number, h: number, paused = false) {
   const pivotHeight = Math.max(h * 0.55, w * 0.62)
   const p: Pt = [paused ? w * 0.23 : w / 2, -pivotHeight]
@@ -159,8 +174,8 @@ export default function PendulumWipeHero({
   brand,
   mark,
   headline,
-  question,
-  answer,
+  questions,
+  answers,
   links,
   tagline,
   cta,
@@ -169,6 +184,8 @@ export default function PendulumWipeHero({
   const [paused, setPaused] = React.useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const faceRRef = React.useRef<HTMLDivElement>(null)
+  const questionHeadRef = React.useRef<HTMLDivElement>(null)
+  const answerHeadRef = React.useRef<HTMLDivElement>(null)
   const shadeRef = React.useRef<HTMLDivElement>(null)
   const ropeRef = React.useRef<SVGLineElement>(null)
   const ropeShRef = React.useRef<SVGLineElement>(null)
@@ -206,6 +223,18 @@ export default function PendulumWipeHero({
     let last = start
     let accumulated = 0
     let visible = true
+    const heads = [questionHeadRef.current!, answerHeadRef.current!].map((head, index) => {
+      const slides = Array.from(head.children) as HTMLElement[]
+      return {
+        head,
+        slides,
+        lines: Array.from(head.querySelectorAll("span")),
+        cycle: { index: Math.max(0, slides.findIndex((slide) => slide.hasAttribute("data-active"))), shown: false },
+        problem: index === 0,
+        minAngle: -Infinity,
+        maxAngle: Infinity,
+      }
+    })
 
     const draw = (t: number) => {
       const { w, h } = st
@@ -221,6 +250,17 @@ export default function PendulumWipeHero({
         fr.style.clipPath = poly.length
           ? "polygon(" + poly.map((q) => q[0].toFixed(2) + "px " + q[1].toFixed(2) + "px").join(",") + ")"
           : "polygon(0 0,0 0,0 0)"
+      }
+      if (!paused) {
+        for (const { slides, cycle, problem, minAngle, maxAngle } of heads) {
+          const fullyLeft = a < minAngle
+          const fullyRight = a > maxAngle
+          const previous = cycle.index
+          if (advanceHeadline(cycle, problem ? fullyLeft : fullyRight, problem ? fullyRight : fullyLeft, slides.length)) {
+            slides[previous].removeAttribute("data-active")
+            slides[cycle.index].setAttribute("data-active", "")
+          }
+        }
       }
       const sh = shadeRef.current
       if (sh && !paused) {
@@ -258,7 +298,27 @@ export default function PendulumWipeHero({
     const measure = () => {
       st.w = el.clientWidth
       st.h = el.clientHeight
-      const { charm, amplitude } = geometry(st.w, st.h)
+      const { charm, amplitude: defaultAmplitude, p } = geometry(st.w, st.h)
+      const root = el.getBoundingClientRect()
+      let amplitude = defaultAmplitude
+      for (const item of heads) {
+        // Include both lines of every variant in the concealment sweep.
+        const angles = item.lines.flatMap((line) => {
+          const text = line.getBoundingClientRect()
+          const left = text.left - root.left - 3
+          const right = text.right - root.left + 3
+          const top = text.top - root.top - 3
+          const bottom = text.bottom - root.top + 3
+          return [
+            angleFrom(p, [left, top]), angleFrom(p, [right, top]),
+            angleFrom(p, [left, bottom]), angleFrom(p, [right, bottom]),
+          ]
+        })
+        item.minAngle = Math.min(...angles)
+        item.maxAngle = Math.max(...angles)
+        // Leave enough travel past the text to absorb idle damping.
+        amplitude = Math.max(amplitude, -item.minAngle + 0.028, item.maxAngle + 0.028)
+      }
       if (st.amplitude !== amplitude) {
         Object.assign(s, { a1: -amplitude, w1: 0, a2: -amplitude, w2: 0 })
         st.amplitude = amplitude
@@ -287,6 +347,7 @@ export default function PendulumWipeHero({
     measure()
     const resize = new ResizeObserver(measure)
     resize.observe(el)
+    for (const { head } of heads) resize.observe(head)
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
     })
@@ -388,21 +449,25 @@ export default function PendulumWipeHero({
     suppressClick.current = false
   }
 
-  const renderFace = (copy: [string, string], problem: boolean) => (
+  const renderFace = (copy: readonly Headline[], problem: boolean) => (
     <div ref={problem ? faceRRef : undefined} className={"pwh-face " + (problem ? "pwh-problem" : "pwh-answer")} aria-hidden="true">
-      <p className="pwh-head">
-        <span>{copy[0]}</span>
-        <span>{copy[1]}</span>
-      </p>
+      <div ref={problem ? questionHeadRef : answerHeadRef} className="pwh-head">
+        {copy.map(([first, second], index) => (
+          <p key={first + second} className="pwh-copy" data-active={index === 0 ? "" : undefined}>
+            <span>{first}</span>
+            <span>{second}</span>
+          </p>
+        ))}
+      </div>
     </div>
   )
 
   return (
     <div ref={rootRef} className="pwh-root" data-paused={paused} onPointerMove={onRootMove}>
       <h1 className="sr-only">{headline}</h1>
-      {renderFace(answer, false)}
+      {renderFace(answers, false)}
       <div ref={shadeRef} className="pwh-shade" hidden={paused} />
-      {renderFace(question, true)}
+      {renderFace(questions, true)}
 
       <header className="pwh-bar">
         <a href="/" className="pwh-brand">
