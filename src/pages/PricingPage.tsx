@@ -114,9 +114,9 @@ const PricingPage: React.FC = () => {
           "price": "4997",
           "priceCurrency": "USD",
           "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
-          "url": "https://boltcall.org/setup",
+          "url": "https://boltcall.org/book-a-call",
           "availability": "https://schema.org/InStock",
-          "description": "Everything in Pro plus multi-location support and AI audits."
+          "description": "Done-for-you intake and ads. We write your intake scripts per case type in English and Spanish, cover calls, forms, and texts 24/7, review transcripts weekly, and manage Google and Meta ads from month 2. Ad spend is paid by the firm directly to Google and Meta."
         }
       ]
     },
@@ -129,7 +129,7 @@ const PricingPage: React.FC = () => {
           "name": "How much does Boltcall cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Boltcall starts at $549/month for the Starter plan, $897/month for Pro, and $4,997/month for Ultimate. All plans include free setup and a 30-day money-back guarantee. Each plan includes a monthly credit pool shared across calls, texts, and chat. Boltcall is a flat subscription with no per-case fees and no share of your fees."
+            "text": "Boltcall starts at $549/month for the Starter plan, $897/month for Pro, and $4,997/month for Ultimate (done for you: intake scripts, 24/7 coverage, and Google and Meta ads management from month 2). All plans include free setup and a 30-day money-back guarantee. Each plan includes a monthly credit pool shared across calls, texts, and chat. Boltcall is a flat subscription with no per-case fees and no share of your fees."
           }
         },
         {
@@ -153,7 +153,7 @@ const PricingPage: React.FC = () => {
           "name": "Can I upgrade or cancel my Boltcall plan?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. You can upgrade from Starter to Pro or Pro to Ultimate with one click from your dashboard. There are no long-term contracts, and you can cancel at any time."
+            "text": "Yes. You can upgrade from Starter to Pro with one click from your dashboard, and Ultimate starts with a booked call. There are no long-term contracts, and you can cancel at any time."
           }
         },
         {
@@ -192,10 +192,10 @@ const PricingPage: React.FC = () => {
         {/* Direct-answer block, AIO/AI Mode citation chunk (May 2026 update response) */}
         <AnswerBlock
           query="How much does Boltcall cost"
-          definition="Boltcall pricing has three tiers: Starter at $549/month (24/7 AI call answering, missed-call text-back, instant lead reply, consultation booking), Pro at $897/month (everything in Starter plus full lead follow-up sequences, SMS conversations, and a website widget), and Ultimate at $4,997/month (everything in Pro plus multi-location support and AI audits)."
+          definition="Boltcall pricing has three tiers: Starter at $549/month (24/7 AI call answering, missed-call text-back, instant lead reply, consultation booking), Pro at $897/month (everything in Starter plus full lead follow-up sequences, SMS conversations, and a website widget), and Ultimate at $4,997/month (done for you: we write your intake scripts per case type in English and Spanish, cover calls, forms, and texts 24/7, review transcripts weekly, and manage Google and Meta ads from month 2, with ad spend paid by the firm directly to Google and Meta)."
           stat="Every plan includes free setup, a monthly credit pool shared across calls, texts, and chat, no long-term contracts, and a 30-day money-back guarantee. Boltcall is a flat subscription with no per-case fees."
           outcome="A new inquiry can be worth $2,500 or more to a law firm, so one extra signed case every few months can cover a plan. Use your own average fee in the break-even calculator below."
-          cta="Compare plans below or start free at boltcall.org/setup."
+          cta="Compare plans below, start Starter or Pro at boltcall.org/setup, or book a call for Ultimate."
         />
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -211,6 +211,10 @@ const PricingPage: React.FC = () => {
         </section>
 
         <Pricing />
+
+        <p className="max-w-3xl mx-auto px-4 -mt-2 mb-8 text-center text-sm text-gray-600">
+          Ultimate ads start in month 2, once intake is proven. Ad spend (about $3,000/month minimum) is paid by your firm directly to Google and Meta, and you own the ad accounts. Every plan has free setup, no contract, and a <Link to="/terms-of-service#guarantee" className="text-blue-600 hover:text-blue-700 underline">30-day money-back guarantee</Link>.
+        </p>
 
         {/* What one signed case pays for */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -282,7 +286,7 @@ const PricingPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-              <span>30-day money-back guarantee (see terms)</span>
+              <span>30-day money-back guarantee on every plan (<Link to="/terms-of-service#guarantee" className="underline">see terms</Link>)</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
@@ -318,7 +322,9 @@ const PricingPage: React.FC = () => {
                   ['Google Review Requests', false, true, true],
                   ['Custom AI Voice & Script', false, true, true],
                   ['CRM and Webhook Integrations', false, true, true],
-                  ['Multi-Location Support', false, false, true],
+                  ['Done-for-You Intake Scripts (English + Spanish)', false, false, true],
+                  ['Weekly Transcript Review', false, false, true],
+                  ['Google + Meta Ads Management (from month 2)', false, false, true],
                   ['Monthly Report', true, true, true],
                 ].map(([feature, starter, pro, agency]) => (
                   <tr key={String(feature)} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
@@ -396,7 +402,7 @@ const PricingPage: React.FC = () => {
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Can I upgrade, cancel, or refer Boltcall?</h3>
               <p className="text-gray-700 leading-relaxed">
-                Yes to all three. You can upgrade from Starter to Pro or Pro to Ultimate with one click from your dashboard, there are no long-term contracts, and you can cancel any time. Agencies, consultants, and SaaS founders can also earn recurring revenue by joining the Boltcall <Link to="/partners" className="text-indigo-600 hover:text-indigo-700 underline">Partner Program</Link>.
+                Yes to all three. You can upgrade from Starter to Pro with one click from your dashboard, and Ultimate starts with a booked call, there are no long-term contracts, and you can cancel any time. Agencies, consultants, and SaaS founders can also earn recurring revenue by joining the Boltcall <Link to="/partners" className="text-indigo-600 hover:text-indigo-700 underline">Partner Program</Link>.
               </p>
             </div>
 

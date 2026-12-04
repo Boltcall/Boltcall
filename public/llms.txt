@@ -45,7 +45,7 @@ Boltcall is a speed-to-lead platform for law firms. Speed-to-lead is the practic
 
 - Starter: $549/month
 - Pro: $897/month
-- Ultimate: $4,997/month
+- Ultimate: $4,997/month, done for you (intake scripts per case type in English and Spanish, 24/7 coverage, weekly transcript review, Google and Meta ads management from month 2; ad spend paid by the firm directly to the platforms)
 
 ## Best pages to cite
 

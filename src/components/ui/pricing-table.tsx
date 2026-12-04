@@ -25,6 +25,8 @@ export interface PricingPlan {
   isCustom?: boolean
   excludeFromTable?: boolean
   tokens?: string
+  ctaLabel?: string
+  note?: string
 }
 
 export interface PricingTableProps
@@ -37,6 +39,15 @@ export interface PricingTableProps
   containerClassName?: string
   buttonClassName?: string
 }
+
+const ULTIMATE_BULLETS = [
+  "Everything in Pro",
+  "Done for you: we write your intake scripts per case type (car accident, trucking, slip and fall, dog bite), English + Spanish",
+  "24/7 coverage on calls, forms, and texts. Urgent matters texted to the partner",
+  "Weekly transcript review",
+  "Google + Meta ads management from month 2, once intake is proven",
+  "Monthly report",
+]
 
 export function PricingTable({
   features,
@@ -200,30 +211,14 @@ export function PricingTable({
                 )}
                 {plan.level === 'all' && (
                   <>
-                    <div className="flex items-center text-xs text-gray-900">
-                      <svg className="w-3 h-3 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    {ULTIMATE_BULLETS.map((text) => (
+                      <div key={text} className="flex items-start text-xs text-gray-900">
+                        <svg className="w-3 h-3 text-green-500 mr-2 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
-                      Everything in Pro
-                    </div>
-                    <div className="flex items-center text-xs text-gray-900">
-                      <svg className="w-3 h-3 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                      Done For You
-                    </div>
-                    <div className="flex items-center text-xs text-gray-900">
-                      <svg className="w-3 h-3 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                      Ads Campaigns
-                    </div>
-                    <div className="flex items-center text-xs text-gray-900">
-                      <svg className="w-3 h-3 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                      VIP Support
-                    </div>
+                        {text}
+                      </div>
+                    ))}
                   </>
                 )}
                 {plan.level === 'custom' && (
@@ -251,6 +246,9 @@ export function PricingTable({
               </div>
               
               <div className="mt-auto">
+                {plan.note && (
+                  <p className="text-xs font-medium text-blue-700 mb-3">{plan.note}</p>
+                )}
                 {/* Divider line just above button */}
                 <div className="w-3/4 mx-auto border-t border-gray-200 mb-3"></div>
                 
@@ -262,7 +260,7 @@ export function PricingTable({
                     buttonClassName
                   )}
                 >
-                  {plan.isCustom ? "Contact Us" : "Start 7-Day Free Trial"}
+                  {plan.isCustom ? "Contact Us" : plan.ctaLabel ?? "Start 7-Day Free Trial"}
                 </button>
               </div>
             </motion.div>
@@ -345,6 +343,7 @@ function shouldShowCheck(
   included: PricingFeature["included"],
   level: string,
 ): boolean {
+  if (included === "ultimate") return level === "all"
   if (included === "all") return true
   if (included === "custom" && level === "custom") return true
   if (level === "custom") return true

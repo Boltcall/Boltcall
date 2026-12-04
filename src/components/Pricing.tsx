@@ -9,13 +9,13 @@ const Pricing: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation('marketing');
 
-  // Self-serve plans (Starter / Pro / Ultimate) start at signup, then continue to /setup.
+  // Self-serve plans (Starter / Pro) start at signup, then continue to /setup.
   // payment is handled inside the dashboard once the user is signed in.
-  // High-touch plans (Enterprise / Custom) route to /book-a-call for sales.
+  // High-touch plans (Ultimate done-for-you / Custom) route to /book-a-call for sales.
   const PLAN_ROUTES: Record<string, string> = {
     starter: '/signup?redirect=/setup',
     pro: '/signup?redirect=/setup',
-    ultimate: '/signup?redirect=/setup',
+    ultimate: '/book-a-call',
     custom: '/book-a-call',
   };
 
@@ -35,8 +35,10 @@ const Pricing: React.FC = () => {
     { name: "Website chat widget", included: "pro" },
     
     // Agency Plan Features (includes everything from Pro)
-    { name: "Locations", included: "all" },
-    { name: "AI audits", included: "all" },
+    { name: "Done-for-you intake scripts (English + Spanish)", included: "ultimate" },
+    { name: "Urgent matters texted to the partner", included: "ultimate" },
+    { name: "Weekly transcript review", included: "ultimate" },
+    { name: "Google + Meta ads management (from month 2)", included: "ultimate" },
   ];
 
   const pricingPlans = [
@@ -59,8 +61,10 @@ const Pricing: React.FC = () => {
       name: "Ultimate",
       level: "all",
       price: { monthly: 4997, yearly: 44973 },
-      description: "Everything in Pro plus:",
+      description: "Done for you: intake, then ads.",
       tokens: "10,000 tokens/mo",
+      ctaLabel: "Book a call",
+      note: "Founding firms: the first 5 firms lock their rate for life.",
     },
     {
       name: "Enterprise",
