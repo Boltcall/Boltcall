@@ -343,6 +343,7 @@ const ChallengeWinner = React.lazy(() => import('../pages/ChallengeWinner'));
 const ButtonDemoPage = React.lazy(() => import('../pages/ButtonDemoPage'));
 const MetricCardsDemoPage = React.lazy(() => import('../pages/MetricCardsDemoPage'));
 const OriginButtonDemoPage = React.lazy(() => import('../pages/OriginButtonDemoPage'));
+const BoltcallPendulumDemoPage = React.lazy(() => import('../pages/BoltcallPendulumDemoPage'));
 const GlowHorizonDemoPage = React.lazy(() => import('../pages/GlowHorizonDemoPage'));
 const DemoFlowPage = React.lazy(() => import('../pages/DemoFlowPage'));
 const LiveCallPrototypePage = React.lazy(() => import('../pages/LiveCallPrototypePage'));
@@ -884,6 +885,7 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/challenge/call" element={<ChallengeCall />} />
         <Route path="/challenge/winner" element={<ChallengeWinner />} />
         <Route path="/receptionist-demo" element={<ReceptionistDemo />} />
+        <Route path="/demo/pendulum" element={<BoltcallPendulumDemoPage />} />
         <Route path="/demo/speed-to-lead" element={<SpeedToLeadDemoPage />} />
         <Route path="/button-demo" element={<ButtonDemoPage />} />
         <Route path="/metric-cards-demo" element={<MetricCardsDemoPage />} />
