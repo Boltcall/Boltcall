@@ -228,6 +228,7 @@ export default function PendulumWipeHero({
       return {
         head,
         slides,
+        lines: Array.from(head.querySelectorAll("span")),
         cycle: { index: Math.max(0, slides.findIndex((slide) => slide.hasAttribute("data-active"))), shown: false },
         problem: index === 0,
         minAngle: -Infinity,
@@ -297,21 +298,26 @@ export default function PendulumWipeHero({
     const measure = () => {
       st.w = el.clientWidth
       st.h = el.clientHeight
-      const { charm, amplitude, p } = geometry(st.w, st.h)
+      const { charm, amplitude: defaultAmplitude, p } = geometry(st.w, st.h)
       const root = el.getBoundingClientRect()
+      let amplitude = defaultAmplitude
       for (const item of heads) {
-        const text = item.head.getBoundingClientRect()
-        // The stacked slides give this box the dimensions of the widest headline.
-        const left = text.left - root.left - 3
-        const right = text.right - root.left + 3
-        const top = text.top - root.top - 3
-        const bottom = text.bottom - root.top + 3
-        const angles = [
-          angleFrom(p, [left, top]), angleFrom(p, [right, top]),
-          angleFrom(p, [left, bottom]), angleFrom(p, [right, bottom]),
-        ]
+        // Include both lines of every variant in the concealment sweep.
+        const angles = item.lines.flatMap((line) => {
+          const text = line.getBoundingClientRect()
+          const left = text.left - root.left - 3
+          const right = text.right - root.left + 3
+          const top = text.top - root.top - 3
+          const bottom = text.bottom - root.top + 3
+          return [
+            angleFrom(p, [left, top]), angleFrom(p, [right, top]),
+            angleFrom(p, [left, bottom]), angleFrom(p, [right, bottom]),
+          ]
+        })
         item.minAngle = Math.min(...angles)
         item.maxAngle = Math.max(...angles)
+        // Leave enough travel past the text to absorb idle damping.
+        amplitude = Math.max(amplitude, -item.minAngle + 0.028, item.maxAngle + 0.028)
       }
       if (st.amplitude !== amplitude) {
         Object.assign(s, { a1: -amplitude, w1: 0, a2: -amplitude, w2: 0 })
