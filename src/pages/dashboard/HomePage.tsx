@@ -172,7 +172,7 @@ const HomePage: React.FC = () => {
     hasPhoneNumber: progress.loading || progress.hasPhoneNumber,
   });
 
-  const daysLive = daysLiveSince(user?.createdAt, now);
+  const daysLive = daysLiveSince(progress.verifiedAt, now);
 
   // Zone D — exactly ONE primary action on the page (P3):
   // next setup step → feature-trigger suggestion → review calls

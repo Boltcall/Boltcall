@@ -72,6 +72,7 @@ export interface PendingAgentSetup {
   transferNumber: string;
   kbFileNames?: string[];
   createdAt: string;
+  skipWebsiteScrape?: boolean;
   // Optional enrichment from the /start onboarding — website-extracted
   // knowledge that seeds the agents' KB instead of launching them empty.
   services?: Array<{ name: string; duration: number; price: number }>;
@@ -80,24 +81,35 @@ export interface PendingAgentSetup {
   painPoint?: string;
 }
 
-export function savePendingAgentSetup(data: PendingAgentSetup) {
-  localStorage.setItem(PENDING_SETUP_STORAGE_KEY, JSON.stringify(data));
+export function savePendingAgentSetup(userId: string, data: PendingAgentSetup) {
+  localStorage.setItem(`${PENDING_SETUP_STORAGE_KEY}:${userId}`, JSON.stringify(data));
 }
 
-export function readPendingAgentSetup(): PendingAgentSetup | null {
-  const raw = localStorage.getItem(PENDING_SETUP_STORAGE_KEY);
+export function readPendingAgentSetup(userId: string): PendingAgentSetup | null {
+  const key = `${PENDING_SETUP_STORAGE_KEY}:${userId}`;
+  const raw = localStorage.getItem(key);
   if (!raw) return null;
 
   try {
     return JSON.parse(raw) as PendingAgentSetup;
   } catch {
-    localStorage.removeItem(PENDING_SETUP_STORAGE_KEY);
+    localStorage.removeItem(key);
     return null;
   }
 }
 
-export function clearPendingAgentSetup() {
-  localStorage.removeItem(PENDING_SETUP_STORAGE_KEY);
+export function clearPendingAgentSetup(userId: string) {
+  localStorage.removeItem(`${PENDING_SETUP_STORAGE_KEY}:${userId}`);
+}
+
+export function normalizeSetupTransferNumber(raw: string, country = 'US'): string | null {
+  const value = raw.trim().replace(/[().\s-]/g, '');
+  if (!value) return '';
+  if (/^\+[1-9]\d{6,14}$/.test(value)) return value;
+  if (/^(US|CA)$/i.test(country) && /^1?[2-9]\d{9}$/.test(value)) {
+    return `+1${value.slice(-10)}`;
+  }
+  return null;
 }
 
 export function getIndustryLabel(value: string) {

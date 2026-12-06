@@ -144,6 +144,7 @@ export function useWebsiteIntel() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: normalized.url }),
+        signal: AbortSignal.timeout(12_000),
       });
       if (!scrapeRes.ok) {
         setDegraded(true);
@@ -168,6 +169,7 @@ export function useWebsiteIntel() {
           const extractRes = await authedFetch(`${FUNCTIONS_BASE}/ai-extract-kb`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(12_000),
             body: JSON.stringify({
               content,
               businessName: enriched.businessName,

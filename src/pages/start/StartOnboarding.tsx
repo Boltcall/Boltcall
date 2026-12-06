@@ -22,7 +22,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -44,6 +44,7 @@ import { AnimatedTitleFM } from '../../components/ui/glow-horizon-utils/animated
 import {
   VOICE_OPTIONS,
   INDUSTRY_OPTIONS,
+  normalizeSetupTransferNumber,
   savePendingAgentSetup,
   clearPendingAgentSetup,
   type PendingAgentSetup,
@@ -150,6 +151,7 @@ interface Draft {
   tone: PendingAgentSetup['tone'];
   transferNumber: string;
   intelDone: boolean;
+  numberCountry: 'US' | 'CA';
 }
 
 const EMPTY_DRAFT: Draft = {
@@ -168,11 +170,12 @@ const EMPTY_DRAFT: Draft = {
   tone: 'friendly_concise',
   transferNumber: '',
   intelDone: false,
+  numberCountry: 'US',
 };
 
-function readDraft(): Draft {
+function readDraft(key: string): Draft {
   try {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return EMPTY_DRAFT;
     const parsed = JSON.parse(raw) as Partial<Draft>;
     // Never resume into transient scenes.
@@ -452,10 +455,11 @@ const IntelScene: React.FC<{
   loading: boolean;
   manual: boolean;
   degraded: boolean;
+  paid: boolean;
   onPatch: (patch: Partial<Draft>) => void;
   onConfirm: () => void;
   onChangeWebsite: () => void;
-}> = ({ draft, loading, manual, degraded, onPatch, onConfirm, onChangeWebsite }) => {
+}> = ({ draft, loading, manual, degraded, paid, onPatch, onConfirm, onChangeWebsite }) => {
   const [lineIdx, setLineIdx] = useState(0);
 
   useEffect(() => {
@@ -553,6 +557,20 @@ const IntelScene: React.FC<{
         </div>
       </Reveal>
 
+      {paid && (
+        <label className="mt-4 block text-sm text-white/80">
+          Country for your Boltcall number
+          <select
+            className="mt-2 w-full rounded-xl border border-white/20 bg-[#0b0b12] p-2 text-white"
+            value={draft.numberCountry}
+            onChange={(e) => onPatch({ numberCountry: e.target.value === 'CA' ? 'CA' : 'US' })}
+          >
+            <option value="US">United States</option>
+            <option value="CA">Canada</option>
+          </select>
+        </label>
+      )}
+
       {degraded && !manual && (
         <Reveal delay={0.2}>
           <p className="mt-4 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs leading-relaxed text-white/70">
@@ -561,18 +579,23 @@ const IntelScene: React.FC<{
         </Reveal>
       )}
 
+      {draft.faqs.length > 0 && (
+        <details className="mt-5 text-sm text-white/80">
+          <summary className="cursor-pointer">Review imported questions and answers</summary>
+          <dl className="mt-2 space-y-3">
+            {draft.faqs.map((faq) => <div key={faq.question}><dt className="font-semibold">{faq.question}</dt><dd>{faq.answer}</dd></div>)}
+          </dl>
+        </details>
+      )}
       {draft.services.length > 0 && (
         <Reveal delay={0.22}>
           <ul className="mt-6 space-y-1.5">
-            {draft.services.slice(0, 4).map((svc, i) => (
+            {draft.services.map((svc, i) => (
               <li key={i} className="flex items-center gap-2 text-sm text-white/75">
                 <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300/70" />
                 <span className="truncate">{svc.name}</span>
               </li>
             ))}
-            {draft.services.length > 4 && (
-              <li className="pl-5 text-xs text-white/40">+ {draft.services.length - 4} more</li>
-            )}
           </ul>
         </Reveal>
       )}
@@ -725,7 +748,7 @@ const VoiceScene: React.FC<{
               required
               className="h-12 w-full rounded-xl border border-white/15 bg-white/[0.05] px-4 text-sm text-white placeholder-white/25 outline-none transition-colors focus:border-white/50"
             />
-            <p className="mt-1.5 text-xs text-white/40">Overflow calls we can&rsquo;t handle route here.</p>
+            <p className="mt-1.5 text-xs text-white/70">Calls needing a person will route here. Include the country code for international numbers.</p>
           </div>
         </Reveal>
       )}
@@ -733,7 +756,7 @@ const VoiceScene: React.FC<{
       <Reveal delay={0.4} className="mt-8">
         <PrimaryButton
           onClick={onLaunch}
-          disabled={draft.pain === 'front_desk' && !draft.transferNumber.trim()}
+          disabled={draft.pain === 'front_desk' && !normalizeSetupTransferNumber(draft.transferNumber)}
         >
           Build my agent
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -828,16 +851,17 @@ const LaunchScene: React.FC<{
 const LiveScene: React.FC<{
   firm: string;
   result: ActivationResult | null;
+  country: 'US' | 'CA';
   onRetry: () => void;
-}> = ({ firm, result, onRetry }) => {
+}> = ({ firm, result, country, onRetry }) => {
   if (result?.status === 'ready') {
     const number = result.number;
     return (
       <SceneShell id="live">
         <Reveal>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300/80">You&rsquo;re live</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300/80">Number ready</p>
           <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-4xl">
-            {firm ? `${firm} now answers every call.` : 'Your line now answers every call.'}
+            {firm ? `Connect ${firm}'s incoming calls` : 'Connect your incoming calls'}
           </h2>
           <p className="mt-5 text-sm text-white/60">Your Boltcall number</p>
           <p className="text-3xl font-semibold tracking-tight text-white">{prettyNumber(number)}</p>
@@ -848,17 +872,17 @@ const LiveScene: React.FC<{
             className="flex h-16 w-full items-center justify-center gap-3 rounded-full bg-white text-lg font-semibold text-zinc-950 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
             <Phone className="h-5 w-5" aria-hidden />
-            Call it now to test
+            Test the Boltcall number
           </a>
         </Reveal>
         <Reveal delay={0.25} className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
           <h3 className="text-base font-semibold text-white">Send your missed calls here</h3>
           <p className="mt-1 text-sm leading-relaxed text-white/60">
             Dial one code from your firm&rsquo;s phone to forward calls to this number when no one answers or the line is busy.
-            It is a one-time step and takes about 30 seconds.
+            Then call your firm&rsquo;s published number from another phone, let it ring through, and confirm Boltcall answers.
           </p>
           <ul className="mt-4 space-y-2.5">
-            {forwardingCodes(number).map((c) => (
+            {(country === 'US' ? forwardingCodes(number) : []).map((c) => (
               <li key={c.carrier}>
                 <a
                   href={c.href}
@@ -874,7 +898,8 @@ const LiveScene: React.FC<{
             Another carrier? Ask them for conditional call forwarding (no answer and busy) to {prettyNumber(number)}.
           </p>
         </Reveal>
-        <Reveal delay={0.35} className="mt-6">
+        <Reveal delay={0.35} className="mt-6 flex flex-wrap gap-4">
+          <Link to="/setup/verify-source?source=phone" className="text-sm font-semibold text-white underline">Verify forwarding and intake</Link>
           <Link to="/dashboard" className="text-sm text-white/50 underline-offset-4 hover:text-white/80 hover:underline">
             Go to your dashboard
           </Link>
@@ -903,10 +928,11 @@ const LiveScene: React.FC<{
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-white/65">
           {result.status === 'payment_pending'
-            ? 'Your agent is built. As soon as PayPal confirms the payment, we set up your number. This can take a minute.'
+            ? 'Your agent is ready. Once PayPal confirms your payment, select Check again to set up your number.'
             : `${result.message} Your agent is built, so nothing is lost.`}
         </p>
         <GhostButton onClick={onRetry} className="mt-5">Check again</GhostButton>
+        <Link to="/dashboard/settings/plan-billing" className="ml-4 text-sm text-white underline">View billing</Link>
         <p className="mt-4 text-xs text-white/45">
           Still stuck? Email <a className="underline" href="mailto:support@boltcall.org">support@boltcall.org</a>.
         </p>
@@ -919,6 +945,22 @@ const LiveScene: React.FC<{
 
 const StartOnboarding: React.FC = () => {
   useNoindex();
+  const location = useLocation();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const [params] = useSearchParams();
+  if (isLoading) return <div className="min-h-screen bg-[#050507]" />;
+  if (!isAuthenticated || !user?.id) {
+    return <Navigate to={`/signup?redirect=${encodeURIComponent(`${location.pathname}${location.search}`)}`} replace />;
+  }
+
+  const paidContext = params.get('from') === 'go-live'
+    ? JSON.stringify([params.get('firm'), params.get('website')])
+    : 'standard';
+  const draftKey = `${DRAFT_KEY}:${user.id}:${paidContext}`;
+  return <StartOnboardingFlow key={draftKey} draftKey={draftKey} />;
+};
+
+function StartOnboardingFlow({ draftKey }: { draftKey: string }) {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -926,9 +968,10 @@ const StartOnboarding: React.FC = () => {
   const goLive = searchParams.get('from') === 'go-live';
   const [live, setLive] = useState<ActivationResult | null>(null);
   const activationStarted = useRef(false);
+  const activationRequest = useRef<AbortController | null>(null);
   const goLiveInit = useRef(false);
 
-  const [draft, setDraft] = useState<Draft>(() => readDraft());
+  const [draft, setDraft] = useState<Draft>(() => readDraft(draftKey));
   const [googleName, setGoogleName] = useState<string | null>(null);
   const [websiteError, setWebsiteError] = useState<string | null>(null);
   const [manualMode, setManualMode] = useState(false);
@@ -948,9 +991,9 @@ const StartOnboarding: React.FC = () => {
   // Persist the draft so a refresh resumes mid-flow.
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      sessionStorage.setItem(draftKey, JSON.stringify(draft));
     } catch { /* quota — skip */ }
-  }, [draft]);
+  }, [draft, draftKey]);
 
   // OAuth full_name lives in user_metadata (Google/Microsoft only). Email
   // signups have no name — welcome falls back to the plain "WELCOME TO BOLTCALL".
@@ -1047,12 +1090,14 @@ const StartOnboarding: React.FC = () => {
       ownerName: googleName || user.name || undefined,
       businessName: draft.businessName.trim(),
       websiteUrl: draft.websiteUrl,
+      skipWebsiteScrape: true,
+      ...(goLive ? { country: draft.numberCountry } : {}),
       country: 'us',
       industry: draft.industry,
       voiceId: draft.voiceId,
       goal: 'book-appointments',
       tone: draft.tone,
-      transferNumber: draft.transferNumber.trim(),
+      transferNumber: normalizeSetupTransferNumber(draft.transferNumber) ?? '',
       services: draft.services.filter((s) => s.name.trim()),
       faqs: draft.faqs,
       logoUrl: draft.logoUrl || undefined,
@@ -1061,18 +1106,16 @@ const StartOnboarding: React.FC = () => {
     };
     // Same recovery contract as /setup: a failed launch leaves the pending
     // setup persisted so retry / the legacy loader can resume it.
-    savePendingAgentSetup(setup);
+    savePendingAgentSetup(user.id, setup);
 
     // Narrate real work: advance one step every ~1.6s but hold the last step
     // until provisioning actually resolves.
     const stepTimer = window.setInterval(() => {
       setLaunchStepIdx((i) => Math.min(i + 1, LAUNCH_STEP_COUNT - 1));
     }, 1600);
-    const minimumShow = new Promise((r) => setTimeout(r, LAUNCH_STEP_COUNT * 1600));
-
-    Promise.all([provisionAgentSetup(user.id, setup), minimumShow])
+    provisionAgentSetup(user.id, setup)
       .then(() => {
-        clearPendingAgentSetup();
+        clearPendingAgentSetup(user.id);
         window.clearInterval(stepTimer);
         setLaunchStepIdx(LAUNCH_STEP_COUNT);
         // Bridge the /start pain choice onto the dashboard checklist. The
@@ -1090,7 +1133,7 @@ const StartOnboarding: React.FC = () => {
             goTo('live'); // draft stays so a refresh resumes here
             return;
           }
-          sessionStorage.removeItem(DRAFT_KEY);
+          sessionStorage.removeItem(draftKey);
           navigate('/setup/talk-to-agent');
         }, 500);
       })
@@ -1101,7 +1144,7 @@ const StartOnboarding: React.FC = () => {
           error instanceof Error ? error.message : 'Something went wrong while deploying. Try again.',
         );
       });
-  }, [user, googleName, draft, navigate, goLive, goTo]);
+  }, [user, googleName, draft, draftKey, navigate, goLive, goTo]);
 
   // Kick provisioning exactly once when entering the launch scene.
   useEffect(() => {
@@ -1112,23 +1155,29 @@ const StartOnboarding: React.FC = () => {
 
   const runActivation = useCallback(() => {
     if (!user?.id) return;
+    activationRequest.current?.abort();
+    const controller = new AbortController();
+    activationRequest.current = controller;
     setLive(null);
-    void activateNumber(user.id, draft.businessName).then(setLive);
-  }, [user?.id, draft.businessName]);
+    void activateNumber(user.id, draft.businessName, {
+      country: draft.numberCountry,
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(65_000)]),
+    }).then((result) => {
+      if (!controller.signal.aborted) setLive(result);
+    });
+  }, [user?.id, draft.businessName, draft.numberCountry]);
 
   // Buy the firm's number once the agent exists (guards live in activateNumber).
   useEffect(() => {
-    if (draft.scene !== 'live' || activationStarted.current) return;
+    if (draft.scene !== 'live' || isLoading || !isAuthenticated || !user?.id || activationStarted.current) return;
     activationStarted.current = true;
     runActivation();
-  }, [draft.scene, runActivation]);
+  }, [draft.scene, isLoading, isAuthenticated, user?.id, runActivation]);
 
-  if (isLoading) {
-    return <div className="min-h-screen bg-[#050507]" />;
-  }
-  if (!isAuthenticated) {
-    return <Navigate to={`/signup?redirect=${encodeURIComponent(`/start${window.location.search}`)}`} replace />;
-  }
+  useEffect(() => () => {
+    activationRequest.current?.abort();
+    activationStarted.current = false;
+  }, []);
 
   return (
     <div className="dark relative isolate flex min-h-screen flex-col overflow-hidden bg-[#050507] text-white">
@@ -1166,7 +1215,7 @@ const StartOnboarding: React.FC = () => {
           Sized to sit just below the widest arc curve. */}
       <div aria-hidden className="h-44 flex-shrink-0 sm:h-56 md:h-64" />
       <main className="relative flex flex-1 items-start justify-center px-4 pb-16 sm:pb-20">
-      <AnimatePresence mode="wait">
+      <React.Fragment key={draft.scene}>
         {draft.scene === 'welcome' && (
           <WelcomeScene key="welcome" firstName={firstName} />
         )}
@@ -1190,6 +1239,7 @@ const StartOnboarding: React.FC = () => {
             loading={!draft.intelDone && websiteIntel.status === 'scanning'}
             manual={manualMode}
             degraded={websiteIntel.degraded}
+            paid={goLive}
             onPatch={patch}
             onConfirm={() => goTo(goLive ? 'launch' : 'pain')}
             onChangeWebsite={() => {
@@ -1235,12 +1285,12 @@ const StartOnboarding: React.FC = () => {
           />
         )}
         {draft.scene === 'live' && (
-          <LiveScene key="live" firm={draft.businessName} result={live} onRetry={runActivation} />
+          <LiveScene key="live" firm={draft.businessName} result={live} country={draft.numberCountry} onRetry={runActivation} />
         )}
-      </AnimatePresence>
+      </React.Fragment>
       </main>
     </div>
   );
-};
+}
 
 export default StartOnboarding;

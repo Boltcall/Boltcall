@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { resetPassword } from "../../lib/auth";
-import { savePendingAuthRedirect } from "../../lib/authRedirect";
+import { confirmationRedirectUrl, normalizeAuthRedirectPath, savePendingAuthRedirect } from "../../lib/authRedirect";
 import { supabase } from "../../lib/supabase";
 import PasswordInput from "./password-input";
 
@@ -77,6 +77,8 @@ const PillInput = ({
     <div className="relative">
       <input
         {...props}
+        aria-invalid={!!fieldError}
+        aria-describedby={fieldError && props.id ? `${props.id}-error` : undefined}
         className={cn(
           "w-full px-5 py-3 bg-gray-100/80 rounded-full text-sm text-gray-800 placeholder-gray-400 border-none outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white transition-all duration-200",
           rightElement && "pr-11",
@@ -90,7 +92,7 @@ const PillInput = ({
       )}
     </div>
     {fieldError && (
-      <p className="mt-1 ml-4 text-xs text-red-500">{fieldError}</p>
+      <p id={props.id ? `${props.id}-error` : undefined} role="alert" className="mt-1 ml-4 text-xs text-red-600">{fieldError}</p>
     )}
   </div>
 );
@@ -114,10 +116,7 @@ export default function AuthSwitch({
   const navigate = useNavigate();
   const location = useLocation();
   const rawRedirect = new URLSearchParams(location.search).get("redirect");
-  const baseRedirect = rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
-    ? rawRedirect
-    : defaultRedirect;
-  const redirectTo = baseRedirect;
+  const redirectTo = normalizeAuthRedirectPath(rawRedirect) || defaultRedirect;
 
   const loginForm = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
   const signupForm = useForm<SignupFormData>({
@@ -198,8 +197,8 @@ export default function AuthSwitch({
     try {
       setIsLoading(true);
       setError("");
-      savePendingAuthRedirect(redirectTo);
-      await signup({ name: '', email: data.email, password: data.password, company: "" });
+      savePendingAuthRedirect(redirectTo, data.email);
+      await signup({ name: '', email: data.email, password: data.password, company: "", ...(redirectTo !== '/dashboard' && redirectTo !== '/setup' ? { redirectTo } : {}) });
       if (onAuthenticated) {
         await onAuthenticated({ mode: "signup", email: data.email });
       } else {
@@ -233,6 +232,7 @@ export default function AuthSwitch({
       const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email: confirmationEmail,
+        options: { emailRedirectTo: confirmationRedirectUrl(redirectTo) },
       });
       if (resendError) {
         setResendMessage({ text: resendError.message || "Failed to resend. Please try again.", isError: true });
@@ -549,9 +549,16 @@ export default function AuthSwitch({
                     <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-6 sm:mb-8">
                       Sign up
                     </h2>
+                    <p className="mb-4 text-center text-sm text-gray-600">
+                      {redirectTo.startsWith('/go-live-checkout')
+                        ? 'Create your account to continue to secure checkout.'
+                        : 'Set up your business and try a call with your Boltcall agent.'}
+                    </p>
                     <form noValidate onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-3 sm:space-y-4">
                       <PillInput
                         {...signupForm.register("email")}
+                        id="signup-email"
+                        autoComplete="email"
                         type="email"
                         placeholder="Email"
                         aria-label="Email"
@@ -561,15 +568,18 @@ export default function AuthSwitch({
                         {...signupForm.register("password")}
                         placeholder="Password"
                         id="signup-password"
+                        autoComplete="new-password"
                         aria-label="Password"
+                        aria-invalid={!!signupForm.formState.errors.password}
+                        aria-describedby={signupForm.formState.errors.password ? 'signup-password-error' : undefined}
                       />
                       {signupForm.formState.errors.password && (
-                        <p className="ml-4 text-xs text-red-500 -mt-2">
+                        <p id="signup-password-error" role="alert" className="ml-4 text-xs text-red-600 -mt-2">
                           {signupForm.formState.errors.password.message}
                         </p>
                       )}
                       {error && (
-                        <div className="bg-red-50 rounded-full px-4 py-2">
+                        <div role="alert" className="bg-red-50 rounded-full px-4 py-2">
                           <p className="text-red-500 text-xs text-center">{error}</p>
                         </div>
                       )}
@@ -609,22 +619,6 @@ export default function AuthSwitch({
               </motion.div>
             )}
           </AnimatePresence>
-
-          <div className="mt-4 text-center lg:hidden">
-            <p className="text-gray-500 text-sm">
-              {isLogin ? (
-                <>
-                  Don&apos;t have an account?{" "}
-                  <button type="button" onClick={() => switchMode("signup")} className="text-blue-600 font-medium">Sign up</button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{" "}
-                  <button type="button" onClick={() => switchMode("login")} className="text-blue-600 font-medium">Sign in</button>
-                </>
-              )}
-            </p>
-          </div>
         </motion.div>
       </motion.div>
     </div>

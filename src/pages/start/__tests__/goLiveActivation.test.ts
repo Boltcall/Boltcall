@@ -6,7 +6,7 @@ vi.mock('../../../lib/supabase', () => ({
   supabase: {
     from: (table: string) => {
       const chain: Record<string, unknown> = {};
-      for (const m of ['select', 'eq', 'in', 'order', 'limit']) chain[m] = () => chain;
+      for (const m of ['select', 'eq', 'in', 'order', 'limit', 'abortSignal']) chain[m] = () => chain;
       chain.maybeSingle = async () => ({ data: table === 'phone_numbers' ? mocks.existing : mocks.sub });
       return chain;
     },
@@ -34,12 +34,12 @@ describe('activateNumber', () => {
     expect(mocks.authedFetch).not.toHaveBeenCalled();
   });
 
-  it('buys once for a paid user and returns the number', async () => {
+  it('requests idempotent onboarding activation in the selected country', async () => {
     mocks.sub = { id: 's1' };
     mocks.authedFetch.mockResolvedValue({ ok: true, json: async () => ({ phone_number: '+15125559999' }) });
-    expect(await activateNumber('u1', 'Acme Law')).toEqual({ status: 'ready', number: '+15125559999' });
+    expect(await activateNumber('u1', 'Acme Law', { country: 'CA' })).toEqual({ status: 'ready', number: '+15125559999' });
     expect(mocks.authedFetch).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(mocks.authedFetch.mock.calls[0][1].body).action).toBe('purchase');
+    expect(JSON.parse(mocks.authedFetch.mock.calls[0][1].body)).toMatchObject({ action: 'purchase', onboarding: true, country_code: 'CA' });
   });
 
   it('reports a purchase failure without throwing', async () => {

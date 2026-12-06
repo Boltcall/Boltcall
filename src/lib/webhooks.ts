@@ -88,6 +88,8 @@ export const createAgentAndKnowledgeBase = async (data: {
   transferNumber?: string;
   voiceId?: string;
   kbFolderId?: string;
+  refreshSetupDraft?: boolean;
+  skipWebsiteScrape?: boolean;
 }): Promise<CreateAgentResponse> => {
   // Build rich knowledge base texts from business data
   const knowledgeBaseTexts = [
@@ -145,11 +147,14 @@ export const createAgentAndKnowledgeBase = async (data: {
 
   const response = await authedFetch(`${FUNCTIONS_BASE}/retell-agents`, {
     method: 'POST',
+    signal: AbortSignal.timeout(60_000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       action: 'create_full',
+      ...(data.refreshSetupDraft ? { refresh_setup_draft: true } : {}),
       business_name: data.businessName,
       website_url: data.websiteUrl,
+      ...(data.skipWebsiteScrape ? { skip_website_scrape: true } : {}),
       country: data.country,
       language: data.languages.includes('en') ? 'en-US' : data.languages[0] || 'en-US',
       knowledge_base_texts: knowledgeBaseTexts,

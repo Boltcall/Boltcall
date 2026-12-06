@@ -7,10 +7,11 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useWebsiteIntel } from '../../pages/start/useWebsiteIntel';
 import { useNavigate } from 'react-router-dom';
 import { authedFetch } from '../../lib/authedFetch';
 import { FUNCTIONS_BASE } from '../../lib/api';
-import { savePendingAgentSetup, INDUSTRY_OPTIONS as INDUSTRY_SOURCE_OPTIONS, type PendingAgentSetup } from '../../lib/setup/onboarding';
+import { normalizeSetupTransferNumber, savePendingAgentSetup, INDUSTRY_OPTIONS as INDUSTRY_SOURCE_OPTIONS, type PendingAgentSetup } from '../../lib/setup/onboarding';
 import { cn } from '../../lib/utils';
 import { Input } from '../ui/input';
 import { recordTosAcceptance } from '../../lib/tosAcceptance';
@@ -52,6 +53,15 @@ const STORAGE_KEY = 'boltcall_v2_setup_conversation_id';
 const OPENING_DRAFTS_KEY = 'boltcall_v2_setup_opening_drafts';
 
 type OpeningDrafts = {
+  step?: OpeningStep;
+  termsAccepted?: boolean;
+  voice?: (typeof VOICE_OPTIONS)[number]['id'];
+  style?: (typeof AGENT_STYLE_OPTIONS)[number]['id'];
+  practiceAreas?: string[];
+  practiceAreaOther?: string;
+  websiteReviewed?: string;
+  services?: PendingAgentSetup['services'];
+  faqs?: PendingAgentSetup['faqs'];
   ownerName?: string;
   country?: string;
   businessName?: string;
@@ -60,10 +70,10 @@ type OpeningDrafts = {
   transferNumber?: string;
 };
 
-function readOpeningDrafts(): OpeningDrafts {
+function readOpeningDrafts(key: string): OpeningDrafts {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = sessionStorage.getItem(OPENING_DRAFTS_KEY);
+    const raw = sessionStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return typeof parsed === 'object' && parsed ? (parsed as OpeningDrafts) : {};
@@ -72,10 +82,10 @@ function readOpeningDrafts(): OpeningDrafts {
   }
 }
 
-function writeOpeningDrafts(drafts: OpeningDrafts): void {
+function writeOpeningDrafts(key: string, drafts: OpeningDrafts): void {
   if (typeof window === 'undefined') return;
   try {
-    sessionStorage.setItem(OPENING_DRAFTS_KEY, JSON.stringify(drafts));
+    sessionStorage.setItem(key, JSON.stringify(drafts));
   } catch { /* quota / disabled — skip */ }
 }
 
@@ -222,25 +232,21 @@ function normalizeOptionalWebsite(rawValue: string) {
   }
 }
 
-const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> = ({
+const V2SetupChat: React.FC<{ userId: string; onSpeakingChange?: (speaking: boolean) => void }> = ({
+  userId,
   onSpeakingChange,
 }) => {
   const navigate = useNavigate();
+  const storageKey = `${STORAGE_KEY}:${userId}`;
+  const draftsKey = `${OPENING_DRAFTS_KEY}:${userId}`;
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(
-    typeof window !== 'undefined' ? sessionStorage.getItem(STORAGE_KEY) : null,
+    typeof window !== 'undefined' ? sessionStorage.getItem(storageKey) : null,
   );
-  // Rehydrate the three opening fields from sessionStorage so a mid-wizard
-  // refresh, back-nav, or session expiry does not restart the user at step 1.
-  const restoredDrafts = readOpeningDrafts();
-  const [openingStep, setOpeningStep] = useState<OpeningStep>(() => {
-    // Rewind to the earliest incomplete opening step so the user picks up
-    // where they left off after a refresh.
-    if (restoredDrafts.businessName) return 'agent';
-    if (restoredDrafts.ownerName && restoredDrafts.country) return 'business';
-    return 'owner';
-  });
+  const websiteIntel = useWebsiteIntel();
+  const [restoredDrafts] = useState(() => readOpeningDrafts(draftsKey));
+  const [openingStep, setOpeningStep] = useState<OpeningStep>(restoredDrafts.step ?? 'owner');
   const [isOpeningTransitioning, setIsOpeningTransitioning] = useState(false);
   const [ownerNameDraft, setOwnerNameDraft] = useState(restoredDrafts.ownerName || '');
   // Guard against a stale free-text draft (e.g. "United States") from before
@@ -253,12 +259,14 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
   );
   const [businessNameDraft, setBusinessNameDraft] = useState(restoredDrafts.businessName || '');
   const [websiteDraft, setWebsiteDraft] = useState(restoredDrafts.website || '');
-  const [acceptTermsDraft, setAcceptTermsDraft] = useState(false);
+  const [websiteReviewed, setWebsiteReviewed] = useState(restoredDrafts.websiteReviewed ?? '');
+  const [websiteFacts, setWebsiteFacts] = useState({ services: restoredDrafts.services ?? [], faqs: restoredDrafts.faqs ?? [] });
+  const [acceptTermsDraft, setAcceptTermsDraft] = useState(restoredDrafts.termsAccepted ?? false);
   const [voiceDraft, setVoiceDraft] = useState<(typeof VOICE_OPTIONS)[number]['id']>(
-    VOICE_OPTIONS[0].id,
+    restoredDrafts.voice ?? VOICE_OPTIONS[0].id,
   );
   const [agentStyleDraft, setAgentStyleDraft] =
-    useState<(typeof AGENT_STYLE_OPTIONS)[number]['id']>('friendly_concise');
+    useState<(typeof AGENT_STYLE_OPTIONS)[number]['id']>(restoredDrafts.style ?? 'friendly_concise');
   // F10: no silent default — '' means "not chosen yet" and blocks Finish
   // until the owner explicitly picks one (see canContinueOpening).
   const [industryDraft, setIndustryDraft] = useState<PendingAgentSetup['industry'] | ''>(
@@ -267,8 +275,8 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
   const industryPrefilled = useRef(false);
   const [transferNumberDraft, setTransferNumberDraft] = useState<string>(restoredDrafts.transferNumber || '');
   // Law-firm-only, optional — no draft persistence needed (matches voiceDraft/agentStyleDraft).
-  const [practiceAreasDraft, setPracticeAreasDraft] = useState<string[]>([]);
-  const [practiceAreaOtherDraft, setPracticeAreaOtherDraft] = useState('');
+  const [practiceAreasDraft, setPracticeAreasDraft] = useState<string[]>(restoredDrafts.practiceAreas ?? []);
+  const [practiceAreaOtherDraft, setPracticeAreaOtherDraft] = useState(restoredDrafts.practiceAreaOther ?? '');
   const [playingVoiceId, setPlayingVoiceId] = useState<(typeof VOICE_OPTIONS)[number]['id'] | null>(
     null,
   );
@@ -289,7 +297,16 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
 
   // Persist opening drafts every keystroke so a refresh doesn't wipe them.
   useEffect(() => {
-    writeOpeningDrafts({
+    writeOpeningDrafts(draftsKey, {
+      step: openingStep,
+      termsAccepted: acceptTermsDraft,
+      websiteReviewed,
+      services: websiteFacts.services,
+      faqs: websiteFacts.faqs,
+      voice: voiceDraft,
+      style: agentStyleDraft,
+      practiceAreas: practiceAreasDraft,
+      practiceAreaOther: practiceAreaOtherDraft,
       ownerName: ownerNameDraft || undefined,
       country: countryDraft || undefined,
       businessName: businessNameDraft || undefined,
@@ -297,7 +314,9 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
       industry: industryDraft || undefined,
       transferNumber: transferNumberDraft || undefined,
     });
-  }, [ownerNameDraft, countryDraft, businessNameDraft, websiteDraft, industryDraft, transferNumberDraft]);
+  }, [draftsKey, openingStep, acceptTermsDraft, voiceDraft, agentStyleDraft, practiceAreasDraft, practiceAreaOtherDraft,
+    ownerNameDraft, countryDraft, businessNameDraft, websiteDraft, websiteReviewed, websiteFacts,
+    industryDraft, transferNumberDraft]);
 
   useEffect(() => {
     let cancelled = false;
@@ -306,7 +325,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
         const url = conversationId
           ? `${FUNCTIONS_BASE}/saas-v2-setup-state?conversation_id=${encodeURIComponent(conversationId)}`
           : `${FUNCTIONS_BASE}/saas-v2-setup-state`;
-        const res = await authedFetch(url, { method: 'GET' });
+        const res = await authedFetch(url, { method: 'GET', signal: AbortSignal.timeout(10_000) });
         if (cancelled) return;
 
         if (res.ok) {
@@ -334,7 +353,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
             }
             if (data.conversation_id) {
               setConversationId(data.conversation_id);
-              sessionStorage.setItem(STORAGE_KEY, data.conversation_id);
+              sessionStorage.setItem(storageKey, data.conversation_id);
             }
           } else {
             seedOpening();
@@ -463,7 +482,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
 
       if (data.conversation_id) {
         setConversationId(data.conversation_id);
-        sessionStorage.setItem(STORAGE_KEY, data.conversation_id);
+        sessionStorage.setItem(storageKey, data.conversation_id);
       }
       setExtracted(data.extracted || {});
       if (typeof data.state_version === 'number') {
@@ -519,7 +538,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
         setIsFinalizing(false);
         return;
       }
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(storageKey);
       const redirect = data.redirect_to || '/v2';
       navigate(redirect);
     } catch (e) {
@@ -596,7 +615,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
     }
   }
 
-  function submitOpeningStep() {
+  async function submitOpeningStep() {
     if (openingStep === 'owner') {
       if (!ownerNameDraft.trim() || !countryDraft.trim()) return;
       advanceOpeningStep('business');
@@ -604,7 +623,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
     }
 
     if (openingStep === 'business') {
-      if (!businessNameDraft.trim()) return;
+      if (!businessNameDraft.trim() || !acceptTermsDraft) return;
       const normalizedWebsite = normalizeOptionalWebsite(websiteDraft);
       if (normalizedWebsite.error) {
         setError(normalizedWebsite.error);
@@ -612,6 +631,19 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
       }
       setWebsiteDraft(normalizedWebsite.value);
       setError(null);
+      if (normalizedWebsite.value && websiteReviewed !== normalizedWebsite.value) {
+        if (websiteIntel.status === 'scanning') return;
+        if (websiteIntel.intel?.websiteUrl !== normalizedWebsite.value) {
+          const preview = await websiteIntel.run(normalizedWebsite.value, userId);
+          if (!preview) {
+            setWebsiteReviewed(normalizedWebsite.value);
+            setError('We could not read that website. You can continue with your business details.');
+          }
+          return;
+        }
+        setWebsiteFacts({ services: websiteIntel.intel.services, faqs: websiteIntel.intel.faqs });
+        setWebsiteReviewed(normalizedWebsite.value);
+      }
       // F10: pre-fill (not silently default) Law firm when the name/website
       // reads as a law firm, so the legal-guardrail prompt applies without
       // making the owner hunt for it — still editable, still explicit.
@@ -629,6 +661,10 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
 
     if (openingStep === 'agent') {
       if (!ownerNameDraft.trim() || !countryDraft.trim() || !businessNameDraft.trim() || !industryDraft) return;
+      if (normalizeSetupTransferNumber(transferNumberDraft, countryDraft) === null) {
+        setError('Enter a transfer number with its country code, like +1 202 555 0123.');
+        return;
+      }
       const normalizedWebsite = normalizeOptionalWebsite(websiteDraft);
       if (normalizedWebsite.error) {
         setError(normalizedWebsite.error);
@@ -659,8 +695,14 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
       advanceOpeningStep('business');
       return;
     }
+    const transferNumber = normalizeSetupTransferNumber(transferNumberDraft, country);
+    if (transferNumber === null) {
+      setError('Enter a transfer number with its country code, like +1 202 555 0123.');
+      advanceOpeningStep('agent');
+      return;
+    }
     const website = normalizedWebsite.value;
-    if (!ownerName || !country || !companyName || !industryDraft) return;
+    if (!ownerName || !country || !companyName || !industryDraft || !acceptTermsDraft) return;
     const voice = VOICE_OPTIONS.find((option) => option.id === voiceDraft) ?? VOICE_OPTIONS[0];
     setError(null);
     // Practice-area chips become named services (no price/duration — just
@@ -668,26 +710,28 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
     // provisionAgentSetup's Number.isFinite checks writing null instead of a
     // fake $0 price.
     const practiceAreaServices = [
+      ...websiteFacts.services,
       ...practiceAreasDraft.filter((label) => label !== 'Other'),
       ...(practiceAreasDraft.includes('Other') && practiceAreaOtherDraft.trim()
         ? [practiceAreaOtherDraft.trim()]
         : []),
-    ].map((name) => ({ name, duration: Number.NaN, price: Number.NaN }));
-    savePendingAgentSetup({
+    ].map((service) => typeof service === 'string' ? { name: service, duration: Number.NaN, price: Number.NaN } : service);
+    savePendingAgentSetup(userId, {
       ownerName,
       businessName: companyName,
       websiteUrl: website,
+      skipWebsiteScrape: true,
+      faqs: websiteFacts.faqs,
       country,
       industry: industryDraft,
       voiceId: voice.id,
       goal: 'book-appointments',
       tone: agentStyleDraft,
-      transferNumber: transferNumberDraft.trim(),
+      transferNumber,
       createdAt: new Date().toISOString(),
       ...(practiceAreaServices.length ? { services: practiceAreaServices } : {}),
     });
-    sessionStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(OPENING_DRAFTS_KEY);
+    sessionStorage.removeItem(storageKey);
     setIsOpeningTransitioning(true);
     if (finishTimer.current) window.clearTimeout(finishTimer.current);
     finishTimer.current = window.setTimeout(() => {
@@ -774,9 +818,7 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
       )}
 
       <div className="mx-auto flex w-full max-w-2xl flex-col items-start space-y-7 overflow-visible px-1 py-4" aria-live="polite">
-        {!hasHydrated && (
-          <div className="py-12" aria-hidden="true" />
-        )}
+        {!hasHydrated && <p role="status">Loading your setup&hellip;</p>}
         {!showOpeningFields && messages.map((m) => <MessageText key={m.id} message={m} />)}
 
         {showOpeningFields && (
@@ -866,6 +908,8 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
                     value={websiteDraft}
                     onChange={(e) => {
                       setWebsiteDraft(e.target.value);
+                      setWebsiteReviewed('');
+                      setWebsiteFacts({ services: [], faqs: [] });
                       if (error) setError(null);
                     }}
                     className="w-full"
@@ -873,6 +917,18 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
                     aria-invalid={error ? true : undefined}
                   />
                 </div>
+                {websiteIntel.status === 'scanning' && <p role="status" className="col-span-full">Reading your website&hellip;</p>}
+                {websiteIntel.intel?.websiteUrl === websiteDraft && websiteReviewed !== websiteDraft && (
+                  <div className="col-span-full space-y-2 rounded-xl border border-white/20 p-4 text-sm" role="region" aria-label="Imported website information">
+                    <p className="font-semibold">Review the details your agent would use</p>
+                    {websiteIntel.degraded && <p>Some website information was unavailable. You can continue with the details you entered.</p>}
+                    {websiteIntel.intel.services.map((service, index) => <p key={index}>{service.name}</p>)}
+                    {websiteIntel.intel.faqs.map((faq, index) => <p key={index}><strong>{faq.question}</strong><br />{faq.answer}</p>)}
+                    {(websiteIntel.intel.services.length > 0 || websiteIntel.intel.faqs.length > 0) && (
+                      <button type="button" className="underline" onClick={() => setWebsiteReviewed(websiteDraft)}>Continue without importing</button>
+                    )}
+                  </div>
+                )}
                 <label
                   htmlFor="v2-accept-terms"
                   className="col-span-full flex items-start gap-2.5 pt-1 text-sm text-white/60 opacity-0"
@@ -947,74 +1003,77 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
                   </label>
                 </div>
 
-                <fieldset
-                  aria-label="Choose voice"
-                  className="grid gap-3 opacity-0 sm:grid-cols-3"
-                  style={{ animation: 'v2SetupFieldFadeIn 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both' }}
-                >
-                  <legend className="col-span-full text-sm font-semibold text-white/80">
-                    Voice
-                  </legend>
-                  {VOICE_OPTIONS.map((voice) => (
-                    <button
-                      key={voice.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={voiceDraft === voice.id}
-                      aria-label={`${voice.name} voice`}
-                      onClick={() => void selectAndPreviewVoice(voice)}
-                      className={cn(
-                        'rounded-2xl border px-4 py-4 text-left transition',
-                        voiceDraft === voice.id
-                          ? 'border-white bg-white/20 shadow-[0_16px_50px_rgba(255,255,255,0.10)]'
-                          : 'border-white/25 bg-white/10 hover:bg-white/15',
-                      )}
-                    >
-                      <span className="flex items-center justify-between gap-3 text-sm font-semibold text-white">
-                        {voice.name}
-                        <span className="rounded-full border border-white/15 bg-black/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white/65">
-                          {playingVoiceId === voice.id ? 'Playing' : 'Play'}
-                        </span>
-                      </span>
-                      <span className="mt-1 block text-xs text-white/65">{voice.description}</span>
-                    </button>
-                  ))}
-                </fieldset>
-                {voicePreviewError && (
-                  <p className="text-left text-xs text-amber-200/85">{voicePreviewError}</p>
-                )}
-                <div
-                  className="opacity-0"
-                  style={{ animation: 'v2SetupFieldFadeIn 700ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both' }}
-                >
+                <details className="space-y-4">
+                  <summary className="cursor-pointer text-sm text-white/80">Customize voice and call style</summary>
                   <fieldset
-                    aria-label="Agent call style"
-                    className="grid gap-3 sm:grid-cols-3"
+                    aria-label="Choose voice"
+                    className="grid gap-3 opacity-0 sm:grid-cols-3"
+                    style={{ animation: 'v2SetupFieldFadeIn 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both' }}
                   >
                     <legend className="col-span-full text-sm font-semibold text-white/80">
-                      Call style
+                      Voice
                     </legend>
-                    {AGENT_STYLE_OPTIONS.map((style) => (
+                    {VOICE_OPTIONS.map((voice) => (
                       <button
-                        key={style.id}
+                        key={voice.id}
                         type="button"
                         role="radio"
-                        aria-checked={agentStyleDraft === style.id}
-                        aria-label={style.title}
-                        onClick={() => setAgentStyleDraft(style.id)}
+                        aria-checked={voiceDraft === voice.id}
+                        aria-label={`${voice.name} voice`}
+                        onClick={() => void selectAndPreviewVoice(voice)}
                         className={cn(
                           'rounded-2xl border px-4 py-4 text-left transition',
-                          agentStyleDraft === style.id
+                          voiceDraft === voice.id
                             ? 'border-white bg-white/20 shadow-[0_16px_50px_rgba(255,255,255,0.10)]'
                             : 'border-white/25 bg-white/10 hover:bg-white/15',
                         )}
                       >
-                        <span className="block text-sm font-semibold text-white">{style.title}</span>
-                        <span className="mt-1 block text-xs text-white/65">{style.description}</span>
+                        <span className="flex items-center justify-between gap-3 text-sm font-semibold text-white">
+                          {voice.name}
+                          <span className="rounded-full border border-white/15 bg-black/20 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white/65">
+                            {playingVoiceId === voice.id ? 'Playing' : 'Play'}
+                          </span>
+                        </span>
+                        <span className="mt-1 block text-xs text-white/65">{voice.description}</span>
                       </button>
                     ))}
                   </fieldset>
-                </div>
+                  {voicePreviewError && (
+                    <p className="text-left text-xs text-amber-200/85">{voicePreviewError}</p>
+                  )}
+                  <div
+                    className="opacity-0"
+                    style={{ animation: 'v2SetupFieldFadeIn 700ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both' }}
+                  >
+                    <fieldset
+                      aria-label="Agent call style"
+                      className="grid gap-3 sm:grid-cols-3"
+                    >
+                      <legend className="col-span-full text-sm font-semibold text-white/80">
+                        Call style
+                      </legend>
+                      {AGENT_STYLE_OPTIONS.map((style) => (
+                        <button
+                          key={style.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={agentStyleDraft === style.id}
+                          aria-label={style.title}
+                          onClick={() => setAgentStyleDraft(style.id)}
+                          className={cn(
+                            'rounded-2xl border px-4 py-4 text-left transition',
+                            agentStyleDraft === style.id
+                              ? 'border-white bg-white/20 shadow-[0_16px_50px_rgba(255,255,255,0.10)]'
+                              : 'border-white/25 bg-white/10 hover:bg-white/15',
+                          )}
+                        >
+                          <span className="block text-sm font-semibold text-white">{style.title}</span>
+                          <span className="mt-1 block text-xs text-white/65">{style.description}</span>
+                        </button>
+                      ))}
+                    </fieldset>
+                  </div>
+                </details>
               </div>
             )}
 
@@ -1078,12 +1137,14 @@ const V2SetupChat: React.FC<{ onSpeakingChange?: (speaking: boolean) => void }> 
               <button
                 type="button"
                 onClick={submitOpeningStep}
-                disabled={!canContinueOpening || isStreaming || isFinalizing}
+                disabled={!canContinueOpening || isOpeningTransitioning || isStreaming || isFinalizing || websiteIntel.status === 'scanning'}
                 className={SETUP_BUTTON_PRIMARY}
               >
                 {openingStep === 'practiceAreas' || (openingStep === 'agent' && industryDraft !== 'law_firm')
                   ? 'Finish'
-                  : 'Continue'}
+                  : openingStep === 'business' && websiteIntel.intel?.websiteUrl === websiteDraft && websiteReviewed !== websiteDraft
+                    ? 'Use these details and continue'
+                    : 'Continue'}
               </button>
             </div>
           </div>

@@ -7,6 +7,9 @@ describe('resolveCompletedStepIds', () => {
     const signals: CompletionSignals = {
       hasKnowledgeBase: true,
       hasPhoneNumber: true,
+      verifiedPhone: true,
+      verifiedForm: true,
+      hasMissedCallDelivery: true,
       hasInboundAgent: true,
       hasSpeedToLeadAgent: true,
       hasLeadTracking: true,
@@ -21,6 +24,7 @@ describe('resolveCompletedStepIds', () => {
       'after_hours',
       'feedback',
       'knowledge_base',
+      'live_source',
       'manual_booking',
       'missed_calls',
       'no_system',
@@ -48,10 +52,10 @@ describe('resolveCompletedStepIds', () => {
     expect(completed.has('test_agent')).toBe(false);
   });
 
-  it('keeps 24/7 receptionist open until the agent has a phone number', () => {
+  it('keeps 24/7 receptionist open until the phone source is verified', () => {
     const signals: CompletionSignals = {
       hasKnowledgeBase: false,
-      hasPhoneNumber: false,
+      hasPhoneNumber: true,
       hasInboundAgent: true,
       hasSpeedToLeadAgent: false,
       hasLeadTracking: false,

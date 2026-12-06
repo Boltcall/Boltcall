@@ -13,7 +13,8 @@ type Plan = (typeof SELF_SERVE)[number];
 export default function GoLiveCheckout() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const cancelled = params.get('cancelled') === '1';
   const plan = params.get('plan') as Plan;
   const firm = params.get('firm')?.trim().slice(0, 80) || '';
   const slug = params.get('slug') || '';
@@ -24,7 +25,7 @@ export default function GoLiveCheckout() {
   const validPlan = SELF_SERVE.includes(plan);
 
   useEffect(() => {
-    if (!validPlan || !isAuthenticated || started.current) return;
+    if (!validPlan || !isAuthenticated || cancelled || started.current) return;
     started.current = true;
     (async () => {
       try {
@@ -37,16 +38,19 @@ export default function GoLiveCheckout() {
         const back = new URLSearchParams({ from: 'go-live' });
         if (site) back.set('website', site);
         if (firm) back.set('firm', firm);
+        const cancel = new URLSearchParams(location.search);
+        cancel.set('cancelled', '1');
         await redirectToPayPalCheckout({
           plan,
           interval: 'monthly',
           successUrl: `${window.location.origin}/start?${back.toString()}`,
+          cancelUrl: `${window.location.origin}${location.pathname}?${cancel.toString()}`,
         });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not start checkout.');
       }
     })();
-  }, [validPlan, isAuthenticated, firm, site, slug, plan, user?.company]);
+  }, [validPlan, isAuthenticated, cancelled, location.pathname, location.search, firm, site, slug, plan, user?.company]);
 
   if (!validPlan) return <Navigate to={slug ? `/go-live/${slug}` : '/pricing'} replace />;
   if (!isLoading && !isAuthenticated) {
@@ -56,7 +60,17 @@ export default function GoLiveCheckout() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-4 text-center" role="status" aria-live="polite">
-      {error ? (
+      {cancelled ? (
+        <div className="max-w-sm">
+          <h1 className="text-xl font-bold text-gray-900">Checkout cancelled</h1>
+          <p className="mt-2 text-gray-600">Your {plan === 'pro' ? 'Pro' : 'Starter'} selection is saved.</p>
+          <button type="button" className="mt-5 rounded-full bg-blue-600 px-5 py-3 text-white" onClick={() => {
+            const next = new URLSearchParams(params);
+            next.delete('cancelled');
+            setParams(next, { replace: true });
+          }}>Resume checkout</button>
+        </div>
+      ) : error ? (
         <div className="max-w-sm">
           <h1 className="text-xl font-bold text-gray-900">We could not open checkout</h1>
           <p className="mt-2 text-gray-600">{error} Your account is saved, so nothing is lost.</p>

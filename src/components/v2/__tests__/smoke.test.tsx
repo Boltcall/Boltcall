@@ -364,7 +364,7 @@ describe('V2SetupChat — smoke', () => {
   it('renders setup as inline questions without chat chrome', async () => {
     vi.useFakeTimers();
     await act(async () => {
-      renderInRouter(<V2SetupChat />);
+      renderInRouter(<V2SetupChat userId="user-1" />);
     });
 
     const openingPrompt = screen.getByText(/I'll get your instant lead response system ready/i);
@@ -395,7 +395,7 @@ describe('V2SetupChat — smoke', () => {
   it('walks through owner, business, and AI agent opening setup steps', async () => {
     vi.useFakeTimers();
     await act(async () => {
-      renderInRouter(<V2SetupChat />);
+      renderInRouter(<V2SetupChat userId="user-1" />);
     });
 
     await act(async () => {
@@ -434,10 +434,15 @@ describe('V2SetupChat — smoke', () => {
       target: { value: 'https://boltcall.org' },
     });
     fireEvent.click(screen.getByLabelText(/I agree to the/i));
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+    });
+    expect(screen.getByRole('region', { name: /imported website information/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /use these details and continue/i }));
     await act(async () => {
       vi.advanceTimersByTime(360);
     });
+    fireEvent.click(screen.getByText('Customize voice and call style'));
 
     expect(screen.getByLabelText(/choose voice/i)).toBeInTheDocument();
     expect(screen.getByText('Voice')).toBeInTheDocument();
@@ -460,7 +465,7 @@ describe('V2SetupChat — smoke', () => {
   it('saves all opening setup fields and fades into the loading step on Finish', async () => {
     vi.useFakeTimers();
     await act(async () => {
-      renderInRouter(<V2SetupChat />);
+      renderInRouter(<V2SetupChat userId="user-1" />);
     });
 
     await act(async () => {
@@ -485,10 +490,15 @@ describe('V2SetupChat — smoke', () => {
       target: { value: 'https://boltcall.org' },
     });
     fireEvent.click(screen.getByLabelText(/I agree to the/i));
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^continue$/i }));
+    });
+    expect(screen.getByRole('region', { name: /imported website information/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /use these details and continue/i }));
     await act(async () => {
       vi.advanceTimersByTime(360);
     });
+    fireEvent.click(screen.getByText('Customize voice and call style'));
 
     fireEvent.click(screen.getByRole('radio', { name: /Leland/i }));
     // F10: Industry has no silent default — Finish stays disabled until
@@ -505,7 +515,7 @@ describe('V2SetupChat — smoke', () => {
     );
     expect(conversationCalls).toHaveLength(0);
 
-    expect(JSON.parse(window.localStorage.getItem('boltcall_pending_agent_setup') || '{}')).toMatchObject({
+    expect(JSON.parse(window.localStorage.getItem('boltcall_pending_agent_setup:user-1') || '{}')).toMatchObject({
       ownerName: 'Noam Yakoby',
       country: 'IL',
       businessName: 'Boltcall Plumbing',

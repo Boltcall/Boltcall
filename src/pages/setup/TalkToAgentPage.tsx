@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PhoneOff, ArrowRight } from 'lucide-react';
 import type { RetellWebClient } from 'retell-client-js-sdk';
 import { supabase } from '../../lib/supabase';
 import { FUNCTIONS_BASE } from '../../lib/api';
 import { authedFetch } from '../../lib/authedFetch';
+import { useIndustry } from '../../hooks/useIndustry';
 import { useAuth } from '../../contexts/AuthContext';
 import { VoicePoweredOrb } from '../../components/ui/voice-powered-orb';
 import { SetupGradientBackground } from '../../components/setup/SetupGradientBackground';
@@ -17,6 +18,7 @@ type Phase = 'idle' | 'provisioning' | 'connecting' | 'live' | 'ended' | 'error'
 const TalkToAgentPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { lawFirm } = useIndustry();
   const [phase, setPhase] = useState<Phase>('idle');
   const [agentName, setAgentName] = useState('your agent');
   const [errorMessage, setErrorMessage] = useState('');
@@ -27,19 +29,26 @@ const TalkToAgentPage: React.FC = () => {
   const rafRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startedAtRef = useRef<number>(0);
+  const pendingCall = useRef<AbortController | null>(null);
+  const connectTimer = useRef<number | null>(null);
 
   useEffect(() => {
     document.title = 'Meet your agent — Boltcall';
   }, []);
 
   const cleanup = useCallback(() => {
+    pendingCall.current?.abort();
+    pendingCall.current = null;
+    if (connectTimer.current !== null) window.clearTimeout(connectTimer.current);
+    connectTimer.current = null;
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = null;
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = null;
-    if (clientRef.current) {
-      try { clientRef.current.stopCall(); } catch { /* ignore */ }
-      clientRef.current = null;
+    const client = clientRef.current;
+    clientRef.current = null;
+    if (client) {
+      try { client.stopCall(); } catch { /* ignore */ }
     }
   }, []);
 
@@ -52,8 +61,18 @@ const TalkToAgentPage: React.FC = () => {
       return;
     }
 
+    if (pendingCall.current) return;
+    const controller = new AbortController();
+    pendingCall.current = controller;
     setPhase('provisioning');
     setErrorMessage('');
+    setCallSeconds(0);
+    startedAtRef.current = 0;
+    connectTimer.current = window.setTimeout(() => {
+      cleanup();
+      setPhase('error');
+      setErrorMessage('The call took too long to connect. Try again or continue to setup.');
+    }, 30_000);
 
     try {
       // Find the inbound agent for this user — most recent
@@ -66,6 +85,7 @@ const TalkToAgentPage: React.FC = () => {
         .order('created_at', { ascending: false })
         .limit(1);
 
+      if (controller.signal.aborted) return;
       if (agentErr) throw new Error(agentErr.message);
       const agent = agents?.[0];
       if (!agent?.retell_agent_id) {
@@ -88,11 +108,14 @@ const TalkToAgentPage: React.FC = () => {
         throw new Error('Microphone access is required to speak with your agent.');
       }
 
+      if (controller.signal.aborted) return;
+
       // Create web call session via Netlify function
       const response = await authedFetch(`${FUNCTIONS_BASE}/retell-agents`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'create_web_call', agent_id: agent.retell_agent_id }),
+        signal: controller.signal,
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -104,10 +127,14 @@ const TalkToAgentPage: React.FC = () => {
       }
 
       const { RetellWebClient } = await import('retell-client-js-sdk');
+      if (controller.signal.aborted) return;
       const client = new RetellWebClient();
       clientRef.current = client;
 
       client.on('call_started', () => {
+        if (controller.signal.aborted) return;
+        if (connectTimer.current !== null) window.clearTimeout(connectTimer.current);
+        connectTimer.current = null;
         setPhase('live');
         setIsLive(true);
         startedAtRef.current = Date.now();
@@ -117,12 +144,31 @@ const TalkToAgentPage: React.FC = () => {
       });
 
       client.on('call_ended', () => {
+        if (controller.signal.aborted) return;
+        const connected = startedAtRef.current > 0;
         cleanup();
         setIsLive(false);
-        setPhase('ended');
+        setPhase(connected ? 'ended' : 'error');
+        if (!connected) {
+          setErrorMessage('The call ended before it connected. Try again.');
+          return;
+        }
+        void (async () => {
+          const { error } = await supabase.from('agent_test_runs').insert({
+            agent_id: agent.retell_agent_id,
+            user_id: user.id,
+            test_type: 'manual',
+            scenarios_total: 0,
+            results: [],
+            trigger_source: 'onboarding',
+            status: 'completed',
+          });
+          if (error) console.error('Could not record onboarding test call:', error);
+        })().catch((error) => console.error('Could not record onboarding test call:', error));
       });
 
       client.on('error', (err: unknown) => {
+        if (controller.signal.aborted) return;
         console.error('Retell call error:', err);
         cleanup();
         setIsLive(false);
@@ -131,7 +177,9 @@ const TalkToAgentPage: React.FC = () => {
       });
 
       await client.startCall({ accessToken: access_token });
+      if (controller.signal.aborted) client.stopCall();
     } catch (err: unknown) {
+      if (controller.signal.aborted) return;
       console.error('Talk-to-agent start failed:', err);
       cleanup();
       setPhase('error');
@@ -165,7 +213,7 @@ const TalkToAgentPage: React.FC = () => {
     provisioning: 'Waking your agent up...',
     connecting: 'Connecting...',
     live: '',
-    ended: 'Nice. Your agent is live and ready.',
+    ended: 'Test call complete. Connect a lead source to start receiving real inquiries.',
     error: errorMessage || 'Something went wrong.',
   };
 
@@ -245,6 +293,12 @@ const TalkToAgentPage: React.FC = () => {
           )}
         </AnimatePresence>
 
+        {phase === 'idle' && lawFirm && (
+          <p className="max-w-md px-4 text-center text-sm text-white/80">
+            Try a fictional new client with a hearing tomorrow. Listen for a conflict check and ask how the firm will receive the urgent intake.
+          </p>
+        )}
+
         {/* Action buttons */}
         <div className="mt-10 flex flex-col items-center gap-4 min-h-[80px]">
           {phase === 'idle' && (
@@ -303,6 +357,10 @@ const TalkToAgentPage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {phase === 'ended' && (
+          <Link className="mt-4 text-blue-700 underline" to="/setup/verify-source">Connect and verify a lead source</Link>
+        )}
 
         {/* Skip link — always available except in ended state (uses enter dashboard) */}
         {phase !== 'ended' && (

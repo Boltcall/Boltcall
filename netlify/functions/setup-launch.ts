@@ -99,26 +99,6 @@ const handler: Handler = async (event) => {
       if (profile?.business_name) rename = { name: profile.business_name };
     }
 
-    // Mark workspace setup as complete.
-    const { error: wsError } = await supabase
-      .from('workspaces')
-      .update({
-        ...rename,
-        setup_completed: true,
-        setup_completed_at: now,
-        updated_at: now,
-      })
-      .eq('id', workspaceId);
-
-    if (wsError) {
-      console.error('Workspace update error:', wsError);
-      return {
-        statusCode: 500,
-        headers,
-        body: JSON.stringify({ error: 'Failed to mark workspace setup complete', details: wsError.message }),
-      };
-    }
-
     const { error: featuresError } = await supabase
       .from('business_features')
       .upsert(
@@ -143,6 +123,26 @@ const handler: Handler = async (event) => {
           error: 'Failed to activate dashboard features',
           details: featuresError.message,
         }),
+      };
+    }
+
+    // Mark workspace setup as complete.
+    const { error: wsError } = await supabase
+      .from('workspaces')
+      .update({
+        ...rename,
+        setup_completed: true,
+        setup_completed_at: now,
+        updated_at: now,
+      })
+      .eq('id', workspaceId);
+
+    if (wsError) {
+      console.error('Workspace update error:', wsError);
+      return {
+        statusCode: 500,
+        headers,
+        body: JSON.stringify({ error: 'Failed to mark workspace setup complete', details: wsError.message }),
       };
     }
 

@@ -28,6 +28,7 @@ vi.mock('../../webhooks', () => ({
 vi.mock('../../locations', () => ({
   LocationService: {
     create: mocks.createLocation,
+    listByBusinessProfile: async () => [],
   },
 }));
 
@@ -112,6 +113,7 @@ describe('provisionAgentSetup', () => {
       createdAt: '2026-06-19T10:00:00.000Z',
     });
 
+    expect(localStorage.getItem('boltcall_setup_complete')).toBe('user-1');
     expect(mocks.createUserWorkspaceAndProfile).toHaveBeenCalledWith('user-1', {
       business_name: 'Summit Solar',
       owner_name: null,
@@ -173,6 +175,7 @@ describe('provisionAgentSetup', () => {
       transferNumber: '',
       createdAt: '2026-09-24T10:00:00.000Z',
     })).rejects.toThrow(/couldn't finish setting up.*support@boltcall.org/);
+    expect(localStorage.getItem('boltcall_setup_complete')).toBeNull();
 
     expect(mocks.createUserWorkspaceAndProfile).toHaveBeenCalledWith('user-1', expect.objectContaining({
       country: 'us',

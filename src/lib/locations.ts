@@ -27,6 +27,7 @@ export class LocationService {
       .from('locations')
       .insert([params])
       .select('*')
+      .abortSignal(AbortSignal.timeout(12_000))
       .single();
     if (error) throw new Error(error.message);
     return data as Location;
@@ -37,7 +38,8 @@ export class LocationService {
       .select('*')
       .eq('business_profile_id', businessProfileId)
       .order('is_primary', { ascending: false })
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .abortSignal(AbortSignal.timeout(12_000));
     if (error) throw new Error(error.message);
     return data || [];
   }

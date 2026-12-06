@@ -25,6 +25,7 @@ export interface CreatedWorkspace {
   slug: string;
   user_id: string;
   created_at: string;
+  setup_completed?: boolean;
 }
 
 export interface CreatedBusinessProfile {
@@ -50,7 +51,7 @@ export async function createWorkspace(data: WorkspaceData): Promise<CreatedWorks
       .from('workspaces')
       .insert([data])
       .select()
-      .single();
+      .abortSignal(AbortSignal.timeout(12_000)).single();
 
     if (error) {
       console.error('Error creating workspace:', error);
@@ -66,7 +67,7 @@ export async function createWorkspace(data: WorkspaceData): Promise<CreatedWorks
             .from('workspaces')
             .select('*')
             .eq('user_id', data.user_id)
-            .single();
+            .abortSignal(AbortSignal.timeout(12_000)).single();
           if (existing) return existing;
         }
       }
@@ -90,7 +91,7 @@ export async function createBusinessProfile(data: BusinessProfileData): Promise<
       .from('business_profiles')
       .insert([data])
       .select()
-      .single();
+      .abortSignal(AbortSignal.timeout(12_000)).single();
 
     if (error) {
       console.error('Error creating business profile:', error);
@@ -101,7 +102,7 @@ export async function createBusinessProfile(data: BusinessProfileData): Promise<
           .from('business_profiles')
           .select('*')
           .eq('user_id', data.user_id)
-          .single();
+          .abortSignal(AbortSignal.timeout(12_000)).single();
         if (existing) return existing;
       }
 
@@ -164,7 +165,8 @@ export async function getUserWorkspaces(userId: string): Promise<CreatedWorkspac
       .from('workspaces')
       .select('*')
       .eq('user_id', userId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .abortSignal(AbortSignal.timeout(12_000));
 
     if (error) {
       console.error('Error fetching workspaces:', error);
@@ -187,7 +189,8 @@ export async function getUserBusinessProfiles(userId: string): Promise<CreatedBu
       .from('business_profiles')
       .select('*')
       .eq('user_id', userId)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .abortSignal(AbortSignal.timeout(12_000));
 
     if (error) {
       console.error('Error fetching business profiles:', error);

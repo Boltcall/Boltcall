@@ -123,7 +123,9 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
   // documented recovery is "refresh and try again" — reuse anything already
   // created instead of provisioning duplicates (workspace, profile, agents).
   let workspace = (await getUserWorkspaces(userId))[0];
-  let businessProfile = (await getUserBusinessProfiles(userId))[0];
+  let businessProfile = (await getUserBusinessProfiles(userId)).find((profile) =>
+    !workspace || profile.workspace_id === workspace.id,
+  );
 
   if (!workspace) {
     // No workspace yet — mint both workspace + profile.
@@ -157,6 +159,15 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
       workspace_id: workspace.id,
       user_id: userId,
     });
+  } else if (!workspace.setup_completed) {
+    const { error } = await supabase.from('business_profiles').update({
+      business_name: setup.businessName,
+      website_url: setup.websiteUrl.trim() || null,
+      owner_name: ownerName,
+      main_category: setup.industry,
+      country,
+    }).eq('id', businessProfile.id);
+    if (error) throw error;
   }
 
   // Persist the services catalog — prices power the booked-revenue
@@ -190,42 +201,41 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
     }
   }
 
-  const { data: existingAgents } = await supabase
+  const { data: existingAgents, error: agentsError } = await supabase
     .from('agents')
-    .select('id, agent_type')
+    .select('id, agent_type, retell_agent_id')
     .eq('user_id', userId);
+  if (agentsError) throw agentsError;
   const hasAgent = (type: string) =>
-    (existingAgents || []).some((a) => a.agent_type === type);
+    (existingAgents || []).some((a) => a.agent_type === type && a.retell_agent_id);
 
   const locationKey = locationCacheKey(userId);
-  let locationId: string | undefined =
-    localStorage.getItem(locationKey) || undefined;
-  if (!locationId) {
-    try {
-      const location = await LocationService.create({
-        business_profile_id: businessProfile.id,
-        user_id: userId,
-        name: setup.businessName,
-        slug: null,
-        phone: setup.transferNumber.trim() || null,
-        email: null,
-        address_line1: null,
-        address_line2: null,
-        city: null,
-        state: null,
-        postal_code: null,
-        // Address field: Settings > General selects countries by display name.
-        country: new Intl.DisplayNames(['en'], { type: 'region' }).of(country.toUpperCase()) || country,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        is_primary: true,
-        is_active: true,
-      } as never);
-      locationId = location.id;
-      localStorage.setItem(locationKey, locationId);
-    } catch (error) {
-      console.warn('Could not create primary location:', error);
-      reportHandledError('provisionAgentSetup: location create', error, { userId });
-    }
+  let locationId: string | undefined;
+  try {
+    const locations = await LocationService.listByBusinessProfile(businessProfile.id);
+    const location = locations.find((item) => item.is_primary && item.is_active) ?? await LocationService.create({
+      business_profile_id: businessProfile.id,
+      user_id: userId,
+      name: setup.businessName,
+      slug: null,
+      phone: setup.transferNumber.trim() || null,
+      email: null,
+      address_line1: null,
+      address_line2: null,
+      city: null,
+      state: null,
+      postal_code: null,
+      // Address field: Settings > General selects countries by display name.
+      country: new Intl.DisplayNames(['en'], { type: 'region' }).of(country.toUpperCase()) || country,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      is_primary: true,
+      is_active: true,
+    } as never);
+    locationId = location.id;
+    localStorage.setItem(locationKey, locationId);
+  } catch (error) {
+    console.warn('Could not verify primary location:', error);
+    reportHandledError('provisionAgentSetup: location lookup', error, { userId });
   }
 
   // Pain-specific DB defaults BEFORE agent creation so the KB/prompt is
@@ -235,12 +245,14 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
   const commonAgentData = {
     businessName: setup.businessName,
     websiteUrl: setup.websiteUrl.trim(),
+    skipWebsiteScrape: setup.skipWebsiteScrape,
     mainCategory: setup.industry,
     country,
     serviceAreas: [],
     openingHours: {},
     languages: ['en'],
     clientId: userId,
+    refreshSetupDraft: !workspace.setup_completed,
     businessProfileId: businessProfile.id,
     locationId,
     services: setup.services ?? [],
@@ -260,7 +272,7 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
   };
 
   let primaryResult: { kb_folder_id?: string } | undefined;
-  if (!hasAgent('inbound')) {
+  if (!hasAgent('inbound') || !workspace.setup_completed) {
     primaryResult = await createAgentAndKnowledgeBase({
       ...commonAgentData,
       agentType: 'inbound',
@@ -269,7 +281,7 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
     });
   }
 
-  if (!hasAgent('speed_to_lead')) {
+  if (!hasAgent('speed_to_lead') || !workspace.setup_completed) {
     await createAgentAndKnowledgeBase({
       ...commonAgentData,
       agentType: 'speed_to_lead',
@@ -277,8 +289,6 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
       kbFolderId: primaryResult?.kb_folder_id || undefined,
     });
   }
-
-  localStorage.setItem('boltcall_setup_complete', userId);
 
   const {
     data: { session },
@@ -306,6 +316,7 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
     try {
       await fetch(`${FUNCTIONS_BASE}/saas-v2-settings-update`, {
         method: 'POST',
+        signal: AbortSignal.timeout(8_000),
         headers: {
           'Content-Type': 'application/json',
           ...(session?.access_token
@@ -321,6 +332,7 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
   }
   const launchRes = await fetch(`${FUNCTIONS_BASE}/setup-launch`, {
     method: 'POST',
+    signal: AbortSignal.timeout(15_000),
     headers: {
       'Content-Type': 'application/json',
       ...(session?.access_token
@@ -341,6 +353,8 @@ async function runProvisioning(userId: string, setup: PendingAgentSetup) {
       }`,
     );
   }
+
+  localStorage.setItem('boltcall_setup_complete', userId);
 
   return {
     workspace,

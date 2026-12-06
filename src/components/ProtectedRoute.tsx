@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { readPendingAgentSetup } from '../lib/setup/onboarding';
 import { useAuth } from '../contexts/AuthContext';
 
 interface ProtectedRouteProps {
@@ -11,13 +12,7 @@ const SETUP_COMPLETE_KEY = 'boltcall_setup_complete';
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const { isLoading, isAuthenticated, user } = useAuth();
   const location = useLocation();
-  const [setupCheck, setSetupCheck] = useState<'loading' | 'completed' | 'needed'>(() => {
-    // If we already verified setup for this user, skip the loading state entirely
-    if (user?.id && localStorage.getItem(SETUP_COMPLETE_KEY) === user.id) {
-      return 'completed';
-    }
-    return 'loading';
-  });
+  const [setupCheck, setSetupCheck] = useState<'loading' | 'completed' | 'needed'>('loading');
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
@@ -31,11 +26,8 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       return;
     }
 
-    // If we already verified setup for this user, skip the DB check
-    if (localStorage.getItem(SETUP_COMPLETE_KEY) === user.id) {
-      setSetupCheck('completed');
-      return;
-    }
+    let cancelled = false;
+    setSetupCheck('loading');
 
     // F7: a business_profiles row is written before the agents are
     // provisioned (provisionAgentSetup.ts creates the profile, then the
@@ -70,13 +62,20 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
         if (error) {
           console.error('Setup check error (retry failed):', error);
-          setSetupCheck('completed'); // Fail open — better than blocking
+          if (!cancelled) setSetupCheck('completed'); // Fail open — better than blocking
           return;
         }
 
+        if (cancelled) return;
         if (data?.setup_completed) {
           localStorage.setItem(SETUP_COMPLETE_KEY, user.id);
           setSetupCheck('completed');
+          return;
+        }
+
+        if (readPendingAgentSetup(user.id) || data?.setup_completed === false) {
+          localStorage.removeItem(SETUP_COMPLETE_KEY);
+          setSetupCheck('needed');
           return;
         }
 
@@ -91,6 +90,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
           .not('retell_agent_id', 'is', null)
           .limit(1);
 
+        if (cancelled) return;
         if (agents?.length) {
           localStorage.setItem(SETUP_COMPLETE_KEY, user.id);
           setSetupCheck('completed');
@@ -100,11 +100,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         localStorage.removeItem(SETUP_COMPLETE_KEY);
         setSetupCheck('needed');
       } catch {
-        setSetupCheck('completed'); // Don't block on error
+        if (!cancelled) setSetupCheck('completed'); // Don't block on error
       }
     };
 
-    checkSetup();
+    void checkSetup();
+    return () => { cancelled = true; };
   }, [isAuthenticated, user?.id]);
 
   if (isLoading || (isAuthenticated && setupCheck === 'loading')) {
