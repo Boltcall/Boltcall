@@ -78,6 +78,7 @@ const AUDITS = [
 
 const INDUSTRY_TOOLS = [
   { title: 'SMS Intake Agent Preview',                href: '/lead-magnet/sms-intake-agent',                icon: MessageSquare },
+  { title: 'Stalled Intake Recovery Kit', href: '/lead-magnet/stalled-intake-recovery-kit', icon: ClipboardCheck },
   { title: 'Lawyer Intake Calculator',             href: '/tools/lawyer-intake-calculator',           icon: Scale },
   { title: '5-Minute Response Playbook',           href: '/tools/5-minute-response-playbook',         icon: Zap },
 ];

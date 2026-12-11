@@ -62,6 +62,7 @@ const ROUTES = [
   { path: "/lead-magnet/sms-intake-agent",                        priority: "0.7", changefreq: "monthly" },
   { path: "/lead-magnet/claude-code-overnight-kit",              priority: "0.7", changefreq: "monthly" },
   { path: "/lead-magnet/ai-receptionist-buyers-guide",           priority: "0.7", changefreq: "monthly" },
+  { path: "/lead-magnet/stalled-intake-recovery-kit", priority: "0.7", changefreq: "monthly" },
   { path: "/lead-magnet/vanishing-client-report",                    priority: "0.7", changefreq: "monthly" },
   { path: "/lead-magnet/intake-agent-playbook",                   priority: "0.7", changefreq: "monthly" },
   { path: "/after-hours-lead-rescue",                            priority: "0.8", changefreq: "monthly" },
