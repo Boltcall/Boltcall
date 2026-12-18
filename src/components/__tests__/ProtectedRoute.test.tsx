@@ -54,6 +54,7 @@ vi.mock('../../lib/supabase', () => ({
 }));
 
 import ProtectedRoute from '../ProtectedRoute';
+import { PENDING_SETUP_STORAGE_KEY } from '../../lib/setup/onboarding';
 
 const renderAt = (initialPath: string) =>
   render(
@@ -98,6 +99,15 @@ describe('ProtectedRoute setup gate', () => {
     });
     expect(screen.getByTestId('setup-page')).toBeInTheDocument();
     expect(screen.queryByTestId('dashboard-content')).not.toBeInTheDocument();
+  });
+
+  it('resumes unfinished setup even when an inbound agent was already created', async () => {
+    localStorage.setItem(`${PENDING_SETUP_STORAGE_KEY}:test-user`, JSON.stringify({ businessName: 'Test' }));
+    mockWorkspaceMaybeSingle.mockResolvedValue({ data: { setup_completed: false }, error: null });
+    mockAgentsLimit.mockResolvedValue({ data: [{ id: 'agent-1' }], error: null });
+    renderAt('/dashboard');
+    expect(await screen.findByTestId('setup-page')).toBeInTheDocument();
+    expect(mockAgentsLimit).not.toHaveBeenCalled();
   });
 
   it('lets a legacy workspace through when setup_completed is false but an inbound agent already exists', async () => {

@@ -73,7 +73,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
           return;
         }
 
-        if (readPendingAgentSetup(user.id) || data?.setup_completed === false) {
+        if (readPendingAgentSetup(user.id)) {
           localStorage.removeItem(SETUP_COMPLETE_KEY);
           setSetupCheck('needed');
           return;

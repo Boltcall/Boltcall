@@ -46,7 +46,7 @@ describe('LocationService', () => {
 
       // Setup chain: insert -> select -> single
       mockSingle.mockResolvedValue({ data: newLocation, error: null });
-      mockSelect.mockReturnValue({ single: mockSingle });
+      mockSelect.mockReturnValue({ abortSignal: vi.fn().mockReturnThis(), single: mockSingle });
       mockInsert.mockReturnValue({ select: mockSelect });
 
       const result = await LocationService.create({
@@ -63,7 +63,7 @@ describe('LocationService', () => {
 
     it('should throw on supabase error', async () => {
       mockSingle.mockResolvedValue({ data: null, error: { message: 'Insert failed' } });
-      mockSelect.mockReturnValue({ single: mockSingle });
+      mockSelect.mockReturnValue({ abortSignal: vi.fn().mockReturnThis(), single: mockSingle });
       mockInsert.mockReturnValue({ select: mockSelect });
 
       await expect(
@@ -86,7 +86,8 @@ describe('LocationService', () => {
       ];
 
       // Chain: select -> eq -> order -> order
-      const secondOrder = vi.fn().mockResolvedValue({ data: locations, error: null });
+      const abortSignal = vi.fn().mockResolvedValue({ data: locations, error: null });
+      const secondOrder = vi.fn().mockReturnValue({ abortSignal });
       const firstOrder = vi.fn().mockReturnValue({ order: secondOrder });
       mockEq.mockReturnValue({ order: firstOrder });
       mockSelect.mockReturnValue({ eq: mockEq });
@@ -97,7 +98,8 @@ describe('LocationService', () => {
     });
 
     it('should return empty array when no locations found', async () => {
-      const secondOrder = vi.fn().mockResolvedValue({ data: null, error: null });
+      const abortSignal = vi.fn().mockResolvedValue({ data: null, error: null });
+      const secondOrder = vi.fn().mockReturnValue({ abortSignal });
       const firstOrder = vi.fn().mockReturnValue({ order: secondOrder });
       mockEq.mockReturnValue({ order: firstOrder });
       mockSelect.mockReturnValue({ eq: mockEq });
@@ -107,7 +109,8 @@ describe('LocationService', () => {
     });
 
     it('should throw on error', async () => {
-      const secondOrder = vi.fn().mockResolvedValue({ data: null, error: { message: 'Query failed' } });
+      const abortSignal = vi.fn().mockResolvedValue({ data: null, error: { message: 'Query failed' } });
+      const secondOrder = vi.fn().mockReturnValue({ abortSignal });
       const firstOrder = vi.fn().mockReturnValue({ order: secondOrder });
       mockEq.mockReturnValue({ order: firstOrder });
       mockSelect.mockReturnValue({ eq: mockEq });
