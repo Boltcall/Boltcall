@@ -4,6 +4,7 @@ import { render, waitFor } from '@testing-library/react';
 
 const {
   mockNavigate,
+  mockSearch,
   mockGetSession,
   mockMaybeSingle,
   mockConsumePendingAuthRedirect,
@@ -11,6 +12,7 @@ const {
   mockClearPendingAgentSetup,
 } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
+  mockSearch: vi.fn(),
   mockGetSession: vi.fn(),
   mockMaybeSingle: vi.fn(),
   mockConsumePendingAuthRedirect: vi.fn(),
@@ -23,6 +25,7 @@ vi.mock('react-router-dom', async () => {
   return {
     ...actual,
     useNavigate: () => mockNavigate,
+    useLocation: () => ({ search: mockSearch() }),
   };
 });
 
@@ -47,6 +50,7 @@ vi.mock('../../lib/supabase', () => ({
 
 vi.mock('../../lib/authRedirect', () => ({
   consumePendingAuthRedirect: mockConsumePendingAuthRedirect,
+  normalizeAuthRedirectPath: (path: string | null) => path,
 }));
 
 vi.mock('../../lib/setup/onboarding', () => ({
@@ -68,8 +72,16 @@ describe('AuthCallback', () => {
       error: null,
     });
     mockMaybeSingle.mockResolvedValue({ data: null });
+    mockSearch.mockReturnValue('');
     mockConsumePendingAuthRedirect.mockReturnValue(null);
     mockReadPendingAgentSetup.mockReturnValue(null);
+  });
+
+  it('continues to the selected checkout from a confirmation link in a fresh browser', async () => {
+    const target = '/go-live-checkout?plan=pro&firm=Example';
+    mockSearch.mockReturnValue(`?redirect=${encodeURIComponent(target)}`);
+    render(<AuthCallback />);
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith(target, { replace: true }));
   });
 
   it('uses the pending auth redirect when OAuth returns from signup', async () => {
@@ -82,7 +94,7 @@ describe('AuthCallback', () => {
     });
   });
 
-  it('falls back to the setup entry for a user without a business profile', async () => {
+  it('falls back to the setup entry for a user without a completed workspace', async () => {
     render(<AuthCallback />);
 
     await waitFor(() => {
@@ -90,8 +102,16 @@ describe('AuthCallback', () => {
     });
   });
 
-  it('sends existing profiled users to the dashboard when no setup redirect is pending', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: { id: 'profile-1' } });
+  it('retains a partial setup draft and reopens the loader', async () => {
+    mockReadPendingAgentSetup.mockReturnValue({ businessName: 'Example Firm' });
+    mockMaybeSingle.mockResolvedValue({ data: { setup_completed: false } });
+    render(<AuthCallback />);
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/setup/loading', { replace: true }));
+    expect(mockClearPendingAgentSetup).not.toHaveBeenCalled();
+  });
+
+  it('sends users with a completed workspace to the dashboard when no setup redirect is pending', async () => {
+    mockMaybeSingle.mockResolvedValue({ data: { setup_completed: true } });
 
     render(<AuthCallback />);
 

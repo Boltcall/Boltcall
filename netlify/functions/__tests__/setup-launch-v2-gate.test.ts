@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const failure = vi.hoisted(() => ({ features: false }));
 const updates = vi.hoisted(() => [] as Array<{ table: string; patch: any }>);
 
 function chain(table: string) {
@@ -12,7 +13,10 @@ function chain(table: string) {
   });
   c.update = vi.fn((patch: any) => { updates.push({ table, patch }); return c; });
   c.upsert = vi.fn(() => c);
-  c.then = (res: any, rej: any) => Promise.resolve({ data: null, error: null }).then(res, rej);
+  c.then = (res: any, rej: any) => Promise.resolve({
+    data: null,
+    error: table === 'business_features' && failure.features ? { message: 'Write failed' } : null,
+  }).then(res, rej);
   return c;
 }
 
@@ -33,6 +37,7 @@ describe('setup-launch', () => {
   beforeEach(() => {
     vi.resetModules();
     updates.length = 0;
+    failure.features = false;
     process.env.SUPABASE_URL = 'https://sb.example';
     process.env.SUPABASE_SERVICE_KEY = 's';
     delete process.env.V2_DEFAULT_ON;
@@ -46,6 +51,13 @@ describe('setup-launch', () => {
     const wsPatches = updates.filter((u) => u.table === 'workspaces').map((u) => u.patch);
     expect(wsPatches.some((p) => 'v2_enabled' in p)).toBe(false);
     expect(wsPatches[0]).toMatchObject({ name: 'Harper & Cole Law PLLC', setup_completed: true });
+  });
+
+  it('keeps setup incomplete if business features fail to activate', async () => {
+    failure.features = true;
+    const { testHandler } = await import('../setup-launch');
+    expect((await testHandler(launch(), {} as any)).statusCode).toBe(500);
+    expect(updates.some((entry) => entry.patch.setup_completed === true)).toBe(false);
   });
 
   it('flips v2_enabled only when V2_DEFAULT_ON=true', async () => {

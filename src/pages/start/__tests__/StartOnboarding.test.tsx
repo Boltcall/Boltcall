@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   authedFetch: vi.fn(),
   provision: vi.fn(),
   getUser: vi.fn(),
+  activateNumber: vi.fn(),
+  authenticated: true,
+  loading: false,
 }));
 
 vi.mock('react-router-dom', async () => {
@@ -19,8 +22,8 @@ vi.mock('react-router-dom', async () => {
 vi.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({
     user: { id: 'user-1', email: 'owner@boltcall.org', name: 'Noam Test' },
-    isAuthenticated: true,
-    isLoading: false,
+    isAuthenticated: mocks.authenticated,
+    isLoading: mocks.loading,
   }),
 }));
 
@@ -30,6 +33,11 @@ vi.mock('../../../lib/supabase', () => ({
 
 vi.mock('../../../lib/authedFetch', () => ({
   authedFetch: (...args: unknown[]) => mocks.authedFetch(...args),
+}));
+
+vi.mock('../goLiveActivation', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../goLiveActivation')>(),
+  activateNumber: mocks.activateNumber,
 }));
 
 vi.mock('../../../lib/api', () => ({ FUNCTIONS_BASE: '/.netlify/functions' }));
@@ -77,6 +85,8 @@ import StartOnboarding from '../StartOnboarding';
 describe('StartOnboarding', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.authenticated = true;
+    mocks.loading = false;
     sessionStorage.clear();
     localStorage.clear();
     mocks.getUser.mockResolvedValue({
@@ -90,6 +100,39 @@ describe('StartOnboarding', () => {
       },
     });
     mocks.authedFetch.mockResolvedValue({ ok: false, json: async () => ({}) });
+  });
+
+  it('preserves the exact paid return path when the visitor needs to sign up', () => {
+    mocks.authenticated = false;
+    const returnTo = '/start?from=go-live&firm=Acme&website=acme.com';
+    const SignupDestination = () => <p>{new URLSearchParams(useLocation().search).get('redirect')}</p>;
+    render(
+      <MemoryRouter initialEntries={[returnTo]}>
+        <Routes>
+          <Route path="/start" element={<StartOnboarding />} />
+          <Route path="/signup" element={<SignupDestination />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(returnTo)).toBeInTheDocument();
+  });
+
+  it('resumes phone activation after auth resolves on a reload', async () => {
+    mocks.authenticated = false;
+    mocks.loading = true;
+    mocks.activateNumber.mockResolvedValue({ status: 'ready', number: '+12025550101' });
+    const route = '/start?from=go-live&firm=Acme';
+    sessionStorage.setItem(`boltcall_start_draft:user-1:${JSON.stringify(['Acme', null])}`, JSON.stringify({
+      scene: 'live', businessName: 'Acme',
+    }));
+    const renderRoute = () => <MemoryRouter initialEntries={[route]}><StartOnboarding /></MemoryRouter>;
+    const { rerender } = render(renderRoute());
+    expect(mocks.activateNumber).not.toHaveBeenCalled();
+    mocks.authenticated = true;
+    mocks.loading = false;
+    rerender(renderRoute());
+    expect(await screen.findByText('Number ready')).toBeInTheDocument();
+    expect(mocks.activateNumber).toHaveBeenCalledTimes(1);
   });
 
   it('greets the user by their Google first name, then advances to the website scene', async () => {

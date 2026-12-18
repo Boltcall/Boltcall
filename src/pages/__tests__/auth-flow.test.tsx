@@ -81,7 +81,8 @@ vi.mock('../../lib/auth', () => ({
   resetPassword: vi.fn(),
 }));
 
-vi.mock('../../lib/authRedirect', () => ({
+vi.mock('../../lib/authRedirect', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../lib/authRedirect')>(),
   savePendingAuthRedirect: mockSavePendingAuthRedirect,
 }));
 
@@ -194,7 +195,7 @@ describe('Auth flow — Signup', () => {
     });
 
     await waitFor(() => {
-      expect(mockSavePendingAuthRedirect).toHaveBeenCalledWith('/dashboard');
+      expect(mockSavePendingAuthRedirect).toHaveBeenCalledWith('/dashboard', 'new@example.com');
       expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
     });
   });
@@ -225,7 +226,7 @@ describe('Auth flow — Signup', () => {
     await user.click(submitBtn);
 
     await waitFor(() => {
-      expect(mockSavePendingAuthRedirect).toHaveBeenCalledWith('/setup');
+      expect(mockSavePendingAuthRedirect).toHaveBeenCalledWith('/setup', 'new@example.com');
       expect(mockNavigate).toHaveBeenCalledWith('/setup', { replace: true });
     });
   });
@@ -276,7 +277,7 @@ describe('Auth flow — Signup email confirmation resend', () => {
     await user.click(resendBtn);
 
     await waitFor(() => {
-      expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new@example.com' });
+      expect(mockResend).toHaveBeenCalledWith({ type: 'signup', email: 'new@example.com', options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
     });
 
     // Cooldown engaged — button disabled and relabeled, can't be clicked again

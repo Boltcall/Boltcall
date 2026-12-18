@@ -1,11 +1,15 @@
 import React, { useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { updateMetaDescription } from '../lib/utils';
 import { useAuth } from '../contexts/AuthContext';
+import { normalizeAuthRedirectPath } from '../lib/authRedirect';
 import AuthSwitch from '../components/ui/auth-switch';
 
 const Signup: React.FC = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
+
+  const [params] = useSearchParams();
+  const requestedRedirect = normalizeAuthRedirectPath(params.get('redirect'));
 
   useEffect(() => {
     document.title = 'Sign Up for Boltcall - Start Your Free Trial Today';
@@ -20,7 +24,7 @@ const Signup: React.FC = () => {
     const setupCompleteFor = user?.id
       ? localStorage.getItem('boltcall_setup_complete')
       : null;
-    const target = setupCompleteFor === user?.id ? '/dashboard' : '/setup';
+    const target = requestedRedirect || (user?.id && setupCompleteFor === user.id ? '/dashboard' : '/setup');
     return <Navigate to={target} replace />;
   }
 

@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { confirmationRedirectUrl } from './authRedirect';
 import { TOS_VERSION } from './tosAcceptance';
 
 export interface User {
@@ -27,6 +28,7 @@ export interface SignupCredentials {
   email: string;
   password: string;
   company: string;
+  redirectTo?: string;
 }
 
 // Helper function to transform Supabase user to our User interface
@@ -77,7 +79,7 @@ export const signup = async (credentials: SignupCredentials): Promise<User> => {
       email: credentials.email,
       password: credentials.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: confirmationRedirectUrl(credentials.redirectTo),
         data: {
           name: credentials.name,
           company: credentials.company,

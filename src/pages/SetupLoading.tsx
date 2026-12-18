@@ -12,7 +12,7 @@ import { useToast } from '../contexts/ToastContext';
 import { reportHandledError } from '../lib/errorReporting';
 
 const TOTAL_SEGMENTS = 20;
-const TOTAL_DURATION_MS = 10000;
+const TOTAL_DURATION_MS = 6000;
 
 const LOADER_WORDS = [
   'Analyzing',
@@ -30,7 +30,7 @@ const LOADING_STEPS = [
   { at: 40, text: 'Connecting your business website and knowledge...' },
   { at: 60, text: 'Configuring call handling...' },
   { at: 80, text: 'Preparing your dashboard...' },
-  { at: 100, text: 'Done!' },
+  { at: 90, text: 'Waiting for your agent to finish building...' },
 ];
 
 const SetupLoading: React.FC = () => {
@@ -46,7 +46,6 @@ const SetupLoading: React.FC = () => {
   const [provisioningDone, setProvisioningDone] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [redirectTo, setRedirectTo] = useState<string>('/setup/talk-to-agent');
-  const [minDurationMet, setMinDurationMet] = useState(false);
   const wordLoaderRef = useRef<HTMLDivElement>(null);
   const wordLoaderStopped = useRef(false);
   const segmentsBuilt = useRef(false);
@@ -177,10 +176,9 @@ const SetupLoading: React.FC = () => {
 
     const interval = setInterval(() => {
       current += increment;
-      if (current >= 100) {
-        current = 100;
+      if (current >= 90) {
+        current = 90;
         clearInterval(interval);
-        setMinDurationMet(true);
       }
 
       setProgress(current);
@@ -195,7 +193,7 @@ const SetupLoading: React.FC = () => {
 
   const runProvisioning = () => {
     if (!user?.id) return;
-    const pendingSetup = readPendingAgentSetup();
+    const pendingSetup = readPendingAgentSetup(user.id);
     if (!pendingSetup) {
       // Dead-end guard: no pending setup means the user landed here without
       // completing the wizard. If they already have an inbound agent
@@ -232,7 +230,7 @@ const SetupLoading: React.FC = () => {
     setProvisioningError(null);
     void provisionAgentSetup(user.id, pendingSetup)
       .then((result) => {
-        clearPendingAgentSetup();
+        clearPendingAgentSetup(user.id);
         if (result?.phone?.error) {
           setPhoneError(result.phone.error);
           reportHandledError(
@@ -261,11 +259,14 @@ const SetupLoading: React.FC = () => {
   }, [user?.id]);
 
   useEffect(() => {
-    if (hasNavigated.current || provisioningError || !minDurationMet || !provisioningDone) {
+    if (hasNavigated.current || provisioningError || !provisioningDone) {
       return;
     }
 
     hasNavigated.current = true;
+    setProgress(100);
+    updateSegments(100);
+    setCurrentStep('Agent ready');
     setTimeout(() => {
       wordLoaderStopped.current = true;
       setFadeOut(true);
@@ -287,7 +288,7 @@ const SetupLoading: React.FC = () => {
         navigate(redirectTo, { replace: true });
       }, 800);
     }, 600);
-  }, [minDurationMet, navigate, provisioningDone, provisioningError, phoneError, redirectTo, showToast]);
+  }, [navigate, provisioningDone, provisioningError, phoneError, redirectTo, showToast, updateSegments]);
 
   return (
     <>
@@ -445,6 +446,13 @@ const SetupLoading: React.FC = () => {
                   }}
                 >
                   Try again
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/setup?edit=1', { replace: true })}
+                  className="ml-3 underline"
+                >
+                  Edit setup
                 </button>
               </div>
             )}

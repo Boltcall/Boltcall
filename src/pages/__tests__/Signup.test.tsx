@@ -41,6 +41,21 @@ describe('Signup page', () => {
     expect(screen.getByText('signup form')).toBeInTheDocument();
   });
 
+  it('keeps paid checkout context for an authenticated visitor', () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: true, isLoading: false, user: { id: 'owner' } });
+    const checkout = '/go-live-checkout?plan=starter&firm=Acme';
+    render(
+      <MemoryRouter initialEntries={[`/signup?redirect=${encodeURIComponent(checkout)}`]}>
+        <Routes>
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/go-live-checkout" element={<div>paid checkout</div>} />
+          <Route path="/setup" element={<div>setup page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('paid checkout')).toBeInTheDocument();
+  });
+
   it('redirects authenticated users straight to setup', () => {
     mockUseAuth.mockReturnValue({
       isAuthenticated: true,

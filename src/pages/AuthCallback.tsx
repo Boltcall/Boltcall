@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { updateMetaDescription } from '../lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { consumePendingAuthRedirect } from '../lib/authRedirect';
+import { consumePendingAuthRedirect, normalizeAuthRedirectPath } from '../lib/authRedirect';
 import {
   clearPendingAgentSetup,
   readPendingAgentSetup,
@@ -11,6 +11,8 @@ import { reportHandledError } from '../lib/errorReporting';
 
 const AuthCallback: React.FC = () => {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const requestedRedirect = normalizeAuthRedirectPath(new URLSearchParams(search).get('redirect'));
 
   useEffect(() => {
     document.title = 'Authentication Callback | Boltcall';
@@ -18,11 +20,13 @@ const AuthCallback: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const handleAuthCallback = async () => {
       try {
         // Get the session from the URL hash
         const { data: { session }, error } = await supabase.auth.getSession();
 
+        if (cancelled) return;
         if (error) {
           console.error('Auth callback error:', error);
           reportHandledError('AuthCallback: getSession error', error);
@@ -31,52 +35,53 @@ const AuthCallback: React.FC = () => {
         }
 
         if (session) {
-          const pendingSetup = readPendingAgentSetup();
-          const pendingAuthRedirect = consumePendingAuthRedirect();
-
-          // Check if user has completed setup
-          const { data: profile, error: profileError } = await supabase
-            .from('business_profiles')
-            .select('id')
-            .eq('user_id', session.user.id)
-            .maybeSingle();
-
-          if (profileError) {
-            // Transient DB/RLS error — do NOT treat as "no profile" (would send an
-            // existing user to /setup or re-run provisioning). Dashboard is safe:
-            // ProtectedRoute re-checks the profile once the DB recovers.
-            console.error('Auth callback profile check failed:', profileError);
-            navigate(pendingAuthRedirect || '/dashboard', { replace: true });
-            return;
-          }
-
-          if (!profile && pendingSetup) {
-            navigate('/setup/loading', { replace: true });
-            return;
-          }
-
-          if (profile) {
-            clearPendingAgentSetup();
-          }
-
-          if (pendingAuthRedirect) {
+          const userId = session.user.id;
+          const pendingSetup = readPendingAgentSetup(userId);
+          const savedRedirect = consumePendingAuthRedirect(session.user.email ?? null);
+          const pendingAuthRedirect = requestedRedirect || savedRedirect;
+          if (pendingAuthRedirect && pendingAuthRedirect !== '/setup') {
             navigate(pendingAuthRedirect, { replace: true });
             return;
           }
 
-          navigate(profile ? '/dashboard' : '/setup', { replace: true });
+          // Check if user has completed setup
+          const { data: workspace, error: workspaceError } = await supabase
+            .from('workspaces')
+            .select('setup_completed')
+            .eq('user_id', userId)
+            .maybeSingle();
+
+          if (cancelled) return;
+          if (workspaceError) {
+            // Transient DB/RLS error — do NOT treat as "no profile" (would send an
+            // existing user to /setup or re-run provisioning). Dashboard is safe:
+            // ProtectedRoute re-checks the profile once the DB recovers.
+            console.error('Auth callback workspace check failed:', workspaceError);
+            navigate(pendingAuthRedirect || '/dashboard', { replace: true });
+            return;
+          }
+
+          if (!workspace?.setup_completed && pendingSetup) {
+            navigate('/setup/loading', { replace: true });
+            return;
+          }
+
+          if (workspace?.setup_completed) clearPendingAgentSetup(userId);
+          navigate(workspace?.setup_completed ? '/dashboard' : '/setup', { replace: true });
         } else {
           navigate('/login');
         }
       } catch (error) {
+        if (cancelled) return;
         console.error('Error handling auth callback:', error);
         reportHandledError('AuthCallback: unhandled', error);
         navigate('/login?authError=callback');
       }
     };
 
-    handleAuthCallback();
-  }, [navigate]);
+    void handleAuthCallback();
+    return () => { cancelled = true; };
+  }, [navigate, requestedRedirect]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">

@@ -831,7 +831,11 @@ const handler: Handler = async (event) => {
             body: JSON.stringify({ error: 'Could not verify existing agents. Please try again.' }),
           };
         }
-        if (existingAgent) {
+        const setupWorkspace = body.refresh_setup_draft === true && existingAgent
+          ? await findWorkspaceForUser<{ id: string; setup_completed: boolean }>(userId, 'id, setup_completed')
+          : null;
+        const refreshDraft = !!setupWorkspace && setupWorkspace.setup_completed === false;
+        if (existingAgent?.retell_agent_id && !refreshDraft) {
           console.log(`[retell-agents] create_full skipped — ${requestedAgentType} agent already exists for user ${userId}`);
           return {
             statusCode: 200,
@@ -846,7 +850,7 @@ const handler: Handler = async (event) => {
         }
 
         // Step 0: Scrape website with Firecrawl if URL provided — adds rich content to KB
-        if (body.website_url) {
+        if (body.website_url && body.skip_website_scrape !== true) {
           try {
             const scrapeBaseUrl = process.env.URL || process.env.DEPLOY_URL || 'https://boltcall.org';
             const scrapeRes = await fetch(`${scrapeBaseUrl}/.netlify/functions/firecrawl-scrape`, {
@@ -881,7 +885,7 @@ const handler: Handler = async (event) => {
         // Tier 2 (search) entries are searchable via search_knowledge_base tool
         // Skip if kb_folder_id already provided — KB was created by the primary agent; don't duplicate entries
         let supabaseKbId: string | null = null;
-        if (body.knowledge_base_texts?.length && !body.kb_folder_id) {
+        if (body.knowledge_base_texts?.length && !body.kb_folder_id && !existingAgent?.retell_agent_id) {
           try {
             const kbBaseUrl = process.env.URL || process.env.DEPLOY_URL || 'https://boltcall.org';
             const kbRes = await fetch(`${kbBaseUrl}/.netlify/functions/kb-search`, {
@@ -935,6 +939,34 @@ const handler: Handler = async (event) => {
             if (content) generalPrompt += `${title ? `### ${title}\n` : ''}${content}\n`;
           }
           generalPrompt += '</knowledge_base>\n';
+        }
+
+        if (existingAgent?.retell_agent_id && refreshDraft) {
+          const agentId = existingAgent.retell_agent_id;
+          const current = await client.agent.retrieve(agentId);
+          if (current.response_engine.type === 'retell-llm') {
+            await client.llm.update(current.response_engine.llm_id, buildRetellLlmConfig({
+              generalPrompt, beginMessage, transferNumber: body.transfer_number || '',
+            }) as Parameters<typeof client.llm.update>[1]);
+          }
+          const updated = await client.agent.update(agentId, {
+            ...(body.voice_id ? { voice_id: body.voice_id } : {}),
+            ...(body.agent_name ? { agent_name: body.agent_name } : {}),
+          });
+          const { error } = await serviceSupabase.from('agents').update({
+            name: updated.agent_name,
+            voice_id: updated.voice_id,
+            transfer_phone_number: body.transfer_number || null,
+            system_prompt: generalPrompt,
+            begin_message: beginMessage || null,
+            system_prompt_synced_at: new Date().toISOString(),
+          }).eq('id', existingAgent.id).eq('user_id', userId);
+          if (error) throw error;
+          const { data: folder } = await serviceSupabase.from('agent_kb_folders')
+            .select('kb_folder_id').eq('agent_id', existingAgent.id).limit(1).maybeSingle();
+          return { statusCode: 200, headers, body: JSON.stringify({
+            success: true, agent_id: agentId, supabase_agent_id: existingAgent.id, kb_folder_id: folder?.kb_folder_id,
+          }) };
         }
 
         // Step 3: Determine response engine
@@ -1053,9 +1085,8 @@ const handler: Handler = async (event) => {
             const agentName = body.agent_name || `${body.business_name} AI Receptionist`;
             // Best-effort: a failed lookup must not orphan the Retell agent.
             const workspace = await findWorkspaceForUser<{ id: string }>(userId, 'id').catch(() => null);
-            const { data: agentRow, error: agentErr } = await sb
-              .from('agents')
-              .insert({
+            const agentTable = sb.from('agents');
+            const agentPatch = {
                 user_id: body.user_id,
                 workspace_id: workspace?.id || null,
                 business_profile_id: body.business_profile_id || null,
@@ -1075,9 +1106,11 @@ const handler: Handler = async (event) => {
                 system_prompt: generalPrompt || null,
                 system_prompt_synced_at: generalPrompt ? new Date().toISOString() : null,
                 begin_message: beginMessage || null,
-              })
-              .select('id')
-              .single();
+            };
+            const writeAgent = existingAgent
+              ? agentTable.update(agentPatch).eq('id', existingAgent.id).eq('user_id', userId)
+              : agentTable.insert(agentPatch);
+            const { data: agentRow, error: agentErr } = await writeAgent.select('id').single();
 
             if (agentErr) {
               // Hard-fail: the Supabase agent row is the client's source of

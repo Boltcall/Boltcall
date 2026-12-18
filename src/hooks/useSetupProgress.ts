@@ -8,6 +8,10 @@ import { useSetupStore } from '../stores/setupStore';
 export interface CompletionSignals {
   hasKnowledgeBase: boolean;
   hasPhoneNumber: boolean;
+  verifiedPhone?: boolean;
+  verifiedForm?: boolean;
+  verifiedAt?: string;
+  hasMissedCallDelivery?: boolean;
   hasInboundAgent: boolean;
   hasSpeedToLeadAgent: boolean;
   hasLeadTracking: boolean;
@@ -55,8 +59,8 @@ export const PAIN_POINT_TASKS: Record<string, Omit<SetupStep, 'completed'>> = {
   after_hours: {
     id: 'after_hours',
     title: 'Enable 24/7 AI Receptionist',
-    description: 'Pick up every call after hours and on weekends',
-    link: '/dashboard/your-ai/phone',
+    description: 'Check that a call to your published number reaches the agent',
+    link: '/setup/verify-source?source=phone',
     icon: Moon,
     timeEstimate: 'About 2 min',
     credits: 4,
@@ -64,8 +68,8 @@ export const PAIN_POINT_TASKS: Record<string, Omit<SetupStep, 'completed'>> = {
   slow_response: {
     id: 'slow_response',
     title: 'Configure Speed-to-Lead',
-    description: 'Respond to every new lead in under 60 seconds',
-    link: '/dashboard/leads',
+    description: 'Verify that a submission on your website triggers a callback',
+    link: '/setup/verify-source?source=form',
     icon: Zap,
     timeEstimate: 'About 2 min',
     credits: 3,
@@ -97,6 +101,7 @@ PAIN_POINT_TASKS.front_desk = PAIN_POINT_TASKS.manual_booking;
 
 // Always-shown core tasks (regardless of survey answers)
 export const CORE_TASKS: Omit<SetupStep, 'completed'>[] = [
+  { id: 'live_source', title: 'Verify a lead source', description: 'Test your published phone number or website form', link: '/setup/verify-source', icon: PhoneMissed, timeEstimate: 'About 3 min', credits: 0 },
   { id: 'knowledge_base', title: 'Setup Knowledge Base', description: 'Add your business information', link: '/dashboard/your-ai/knowledge', icon: BookOpen, timeEstimate: 'About 1 min', credits: 5 },
   { id: 'test_agent', title: 'Test Your Agent', description: 'Test and verify your setup', link: '/dashboard/your-ai/test', icon: FlaskConical, timeEstimate: 'About 1 min', credits: 3 },
   { id: 'feedback', title: 'Give Feedback', description: 'Share your experience with us', link: '/dashboard/feedback', icon: MessageSquare, timeEstimate: 'About 1 min', credits: 2 },
@@ -119,10 +124,11 @@ export function resolveCompletedStepIds(signals: CompletionSignals): Set<string>
   const completed = new Set<string>();
 
   if (signals.hasKnowledgeBase) completed.add('knowledge_base');
-  if (signals.hasPhoneNumber) completed.add('missed_calls');
+  if (signals.verifiedPhone || signals.verifiedForm) completed.add('live_source');
+  if (signals.hasPhoneNumber && signals.verifiedPhone && signals.hasMissedCallDelivery) completed.add('missed_calls');
   // An agent with no number can't pick up anything — don't tell the owner it's live.
-  if (signals.hasInboundAgent && signals.hasPhoneNumber) completed.add('after_hours');
-  if (signals.hasSpeedToLeadAgent) completed.add('slow_response');
+  if (signals.hasInboundAgent && signals.hasPhoneNumber && signals.verifiedPhone) completed.add('after_hours');
+  if (signals.hasSpeedToLeadAgent && signals.verifiedForm) completed.add('slow_response');
   if (signals.hasLeadTracking) completed.add('no_system');
   if (signals.hasCompletedAgentTest) completed.add('test_agent');
   if (signals.hasCalendarConnection) completed.add('manual_booking');
@@ -142,6 +148,8 @@ export async function fetchCompletionSignals(userId: string): Promise<Completion
     integrationRes,
     facebookRes,
     agentTestRes,
+    liveSourceRes,
+    missedCallDeliveryRes,
   ] = await Promise.all([
     supabase
       .from('knowledge_base')
@@ -154,7 +162,8 @@ export async function fetchCompletionSignals(userId: string): Promise<Completion
     supabase
       .from('phone_numbers')
       .select('id', { count: 'exact', head: true })
-      .eq('user_id', userId),
+      .eq('user_id', userId)
+      .eq('status', 'active'),
     supabase
       .from('agents')
       .select('agent_type, status, retell_agent_id')
@@ -176,9 +185,18 @@ export async function fetchCompletionSignals(userId: string): Promise<Completion
       .from('agent_test_runs')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
-      .eq('status', 'completed'),
+      .eq('status', 'completed')
+      .neq('test_type', 'live_source'),
+    supabase.from('agent_test_runs').select('trigger_source, created_at')
+      .eq('user_id', userId).eq('status', 'completed').eq('test_type', 'live_source')
+      .order('created_at', { ascending: true }).limit(25),
+    supabase.from('scheduled_messages').select('id', { count: 'exact', head: true })
+      .eq('user_id', userId).eq('status', 'sent').eq('type', 'missed_call_textback'),
   ]);
 
+  const verifiedSources = (liveSourceRes.data ?? []).filter((test) =>
+    test.trigger_source === 'form' || (test.trigger_source === 'phone' && (phoneRes.count ?? 0) > 0),
+  );
   const agents = Array.isArray(agentRes.data) ? agentRes.data : [];
   const remindersConfig = (featureRes.data?.reminders_config ?? {}) as Record<string, unknown>;
   const providers = new Set(
@@ -192,6 +210,10 @@ export async function fetchCompletionSignals(userId: string): Promise<Completion
   return {
     hasKnowledgeBase: (kbRes.count ?? 0) > 0,
     hasPhoneNumber: (phoneRes.count ?? 0) > 0,
+    verifiedPhone: verifiedSources.some((test) => test.trigger_source === 'phone'),
+    verifiedForm: verifiedSources.some((test) => test.trigger_source === 'form'),
+    verifiedAt: verifiedSources[0]?.created_at,
+    hasMissedCallDelivery: (missedCallDeliveryRes.count ?? 0) > 0,
     hasInboundAgent: agents.some((agent: { agent_type?: string | null; status?: string | null }) =>
       isActiveAgent(agent) && INBOUND_AGENT_TYPES.has(agent.agent_type ?? ''),
     ),
@@ -199,7 +221,7 @@ export async function fetchCompletionSignals(userId: string): Promise<Completion
       isActiveAgent(agent) && SPEED_TO_LEAD_AGENT_TYPES.has(agent.agent_type ?? ''),
     ),
     hasLeadTracking: (leadRes.count ?? 0) > 0,
-    hasCompletedAgentTest: (agentTestRes.count ?? 0) > 0,
+    hasCompletedAgentTest: (agentTestRes.count ?? 0) > 0 || verifiedSources.length > 0,
     hasCalendarConnection:
       remindersConfig.cal_connected === true ||
       providers.has('calcom') ||
@@ -223,6 +245,7 @@ export interface SetupProgress {
   nextStep: SetupStep | null;
   isComplete: boolean;
   hasPhoneNumber: boolean;
+  verifiedAt?: string;
   loading: boolean;
 }
 
@@ -231,6 +254,7 @@ export function useSetupProgress(): SetupProgress {
   const painPoints = useSetupStore((s) => s.survey.painPoints);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [hasPhoneNumber, setHasPhoneNumber] = useState(false);
+  const [verifiedAt, setVerifiedAt] = useState<string>();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -242,6 +266,7 @@ export function useSetupProgress(): SetupProgress {
         if (cancelled) return;
         setCompletedIds(resolveCompletedStepIds(signals));
         setHasPhoneNumber(signals.hasPhoneNumber);
+        setVerifiedAt(signals.verifiedAt);
       })
       .catch((error) => {
         console.error('Failed to detect setup progress:', error);
@@ -271,7 +296,8 @@ export function useSetupProgress(): SetupProgress {
       ? [...[...new Set(Object.values(PAIN_POINT_TASKS))].map((task) => ({ ...task, completed: completedIds.has(task.id) })), ...core]
       : [...personalized, ...core];
 
-    const steps = [...ENDOWED_TASKS, ...dynamic];
+    const immediate = ['test_agent', 'live_source'].map((id) => core.find((task) => task.id === id)!);
+    const steps = [...ENDOWED_TASKS, ...immediate, ...dynamic.filter((task) => !immediate.includes(task))];
     const completedCount = steps.filter((s) => s.completed).length;
     const totalCount = steps.length;
     const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -285,7 +311,8 @@ export function useSetupProgress(): SetupProgress {
       nextStep,
       isComplete: nextStep === null,
       hasPhoneNumber,
+      verifiedAt,
       loading,
     };
-  }, [painPoints, completedIds, hasPhoneNumber, loading]);
+  }, [painPoints, completedIds, hasPhoneNumber, verifiedAt, loading]);
 }

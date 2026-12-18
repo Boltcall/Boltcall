@@ -31,6 +31,7 @@ import BlogSchemaWrapper from '../components/BlogSchemaWrapper';
 import SetupLoading from '../pages/SetupLoading';
 import { SetupGradientBackground } from '../components/setup/SetupGradientBackground';
 const TalkToAgentPage = React.lazy(() => import('../pages/setup/TalkToAgentPage'));
+const VerifyLeadSourcePage = React.lazy(() => import('../pages/dashboard/VerifyLeadSourcePage'));
 // Lazy — imports framer-motion; keeping it eager pulled that library into the
 // initial bundle, inflating TBT by ~200 KiB of parse work on every page load.
 const AeoMarkdownArticlePage = React.lazy(() => import('../pages/AeoMarkdownArticlePage'));
@@ -378,8 +379,8 @@ function isMatchingAuthRedirect(currentPath: string, pendingRedirect: string) {
 const NavigationWrapper: React.FC = () => {
   const location = useLocation();
   const { i18n } = useTranslation();
-  const { isAuthenticated, isLoading } = useAuth();
-  const pendingAuthRedirect = readPendingAuthRedirect();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const pendingAuthRedirect = readPendingAuthRedirect(isAuthenticated ? user?.email ?? null : undefined);
   const hasAuthHash = typeof window !== 'undefined' && window.location.hash.length > 1;
   // isLoading alone must NOT block — it also flips true on every plain
   // login/signup submit on this same page (AuthProvider's LOGIN_START), which
@@ -388,8 +389,10 @@ const NavigationWrapper: React.FC = () => {
   // an already-established session sitting on a stale redirect — should block.
   const isRecoveringAuthRedirect =
     !!pendingAuthRedirect &&
+    location.pathname !== '/auth/callback' &&
+    location.pathname !== '/reset-password' &&
     (RECOVERABLE_AUTH_REDIRECT_PATHS.has(location.pathname) || hasAuthHash) &&
-    !isMatchingAuthRedirect(location.pathname, pendingAuthRedirect) &&
+    !isMatchingAuthRedirect(location.pathname + location.search + location.hash, pendingAuthRedirect) &&
     (isAuthenticated || (isLoading && hasAuthHash));
 
   // RTL support for Hebrew — only apply to dashboard, public pages stay English LTR
@@ -717,6 +720,11 @@ const NavigationWrapper: React.FC = () => {
             </PostSetupRouteShell>
           }
         />
+        <Route path="/setup/verify-source" element={
+          <PostSetupRouteShell fallbackMessage="Loading verification...">
+            <VerifyLeadSourcePage />
+          </PostSetupRouteShell>
+        } />
         <Route path="/help-center" element={<HelpCenter />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/reset-password" element={<ResetPassword />} />

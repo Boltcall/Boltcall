@@ -10,7 +10,7 @@ const RECOVERABLE_PATHS = new Set(['/', '/login', '/signup', '/auth/callback']);
 // Routes that own the recovery hash themselves. They must NOT be recovered
 // away from even when a stale pendingAuthRedirect and an auth hash coexist,
 // or the recovery token gets consumed before the page can process it.
-const RECOVERY_EXCLUDED_PATHS = new Set(['/reset-password']);
+const RECOVERY_EXCLUDED_PATHS = new Set(['/reset-password', '/auth/callback']);
 
 function isMatchingRedirect(currentPath: string, pendingRedirect: string) {
   return (
@@ -20,12 +20,13 @@ function isMatchingRedirect(currentPath: string, pendingRedirect: string) {
 }
 
 const AuthRedirectRecovery = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const pendingRedirect = readPendingAuthRedirect();
+  const pendingRedirect = readPendingAuthRedirect(isAuthenticated ? user?.email ?? null : undefined);
   const hasAuthHash =
     typeof window !== 'undefined' && window.location.hash.length > 1;
+  const currentPath = location.pathname + location.search + location.hash;
   const canRecoverHere =
     !RECOVERY_EXCLUDED_PATHS.has(location.pathname) &&
     (RECOVERABLE_PATHS.has(location.pathname) || hasAuthHash);
@@ -35,14 +36,14 @@ const AuthRedirectRecovery = () => {
   const shouldBlockWhileRecovering =
     !!pendingRedirect &&
     canRecoverHere &&
-    !isMatchingRedirect(location.pathname, pendingRedirect) &&
+    !isMatchingRedirect(currentPath, pendingRedirect) &&
     (isAuthenticated || (isLoading && hasAuthHash));
 
   useLayoutEffect(() => {
     if (isLoading) return;
     if (!pendingRedirect) return;
 
-    if (isMatchingRedirect(location.pathname, pendingRedirect)) {
+    if (isMatchingRedirect(currentPath, pendingRedirect)) {
       clearPendingAuthRedirect();
       return;
     }
@@ -51,7 +52,7 @@ const AuthRedirectRecovery = () => {
 
     clearPendingAuthRedirect();
     navigate(pendingRedirect, { replace: true });
-  }, [isLoading, location.pathname, navigate, pendingRedirect, shouldBlockWhileRecovering]);
+  }, [isLoading, currentPath, navigate, pendingRedirect, shouldBlockWhileRecovering]);
 
   return null;
 };

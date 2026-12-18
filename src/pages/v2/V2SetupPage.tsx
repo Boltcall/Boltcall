@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { updateMetaDescription } from '../../lib/utils';
 import { useAuth } from '../../contexts/AuthContext';
+import { readPendingAgentSetup } from '../../lib/setup/onboarding';
 import { supabase } from '../../lib/supabase';
 import { SetupGradientBackground } from '../../components/setup/SetupGradientBackground';
 import V2SetupChat from '../../components/v2/V2SetupChat';
@@ -66,10 +67,13 @@ const SETUP_COMPLETE_KEY = 'boltcall_setup_complete';
 
 const V2SetupPage: React.FC = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const [params] = useSearchParams();
   const [showPrompting, setShowPrompting] = useState(false);
   // A firm that already finished setup shouldn't be able to re-open /setup
   // and restart onboarding. null = still checking.
   const [alreadySetUp, setAlreadySetUp] = useState<boolean | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [checkAttempt, setCheckAttempt] = useState(0);
   // ponytail: auth.ts's User.name falls back to the email prefix
   // (auth.ts:39), which is wrong for a welcome greeting — intake@/info@
   // signups (common for law firms) would render "WELCOME TO BOLTCALL INTAKE".
@@ -99,18 +103,25 @@ const V2SetupPage: React.FC = () => {
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) return;
-    if (localStorage.getItem(SETUP_COMPLETE_KEY) === user.id) {
-      setAlreadySetUp(true);
-      return;
-    }
+    setAlreadySetUp(null);
+    setCheckFailed(false);
     let cancelled = false;
+    const timeout = window.setTimeout(() => {
+      cancelled = true;
+      setCheckFailed(true);
+    }, 12_000);
     supabase
       .from('workspaces')
       .select('setup_completed')
       .eq('user_id', user.id)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        window.clearTimeout(timeout);
         if (cancelled) return;
+        if (error) {
+          setCheckFailed(true);
+          return;
+        }
         if (data?.setup_completed) {
           localStorage.setItem(SETUP_COMPLETE_KEY, user.id);
           setAlreadySetUp(true);
@@ -119,9 +130,10 @@ const V2SetupPage: React.FC = () => {
         }
       });
     return () => {
+      window.clearTimeout(timeout);
       cancelled = true;
     };
-  }, [isAuthenticated, user?.id]);
+  }, [checkAttempt, isAuthenticated, user?.id]);
 
   useEffect(() => {
     if (isLoading || !isAuthenticated) return;
@@ -141,11 +153,21 @@ const V2SetupPage: React.FC = () => {
   }
 
   if (alreadySetUp === null) {
-    return <div className="min-h-screen bg-[#050507]" />;
+    return (
+      <main className="grid min-h-screen place-content-center bg-[#050507] px-6 text-center text-white">
+        {checkFailed ? (
+          <div role="alert">
+            <p>We couldn&rsquo;t check your setup. Your progress is saved.</p>
+            <button className="mt-4 underline" onClick={() => setCheckAttempt((attempt) => attempt + 1)}>Try again</button>
+          </div>
+        ) : <p role="status">Checking your setup&hellip;</p>}
+      </main>
+    );
   }
 
-  if (alreadySetUp) {
-    return <Navigate to="/dashboard" replace />;
+  if (alreadySetUp) return <Navigate to="/dashboard" replace />;
+  if (user?.id && !params.has('edit') && readPendingAgentSetup(user.id)) {
+    return <Navigate to="/setup/loading" replace />;
   }
 
   return (
@@ -206,7 +228,7 @@ const V2SetupPage: React.FC = () => {
             className="relative z-10 w-full max-w-3xl"
             style={{ animation: 'boltcallSetupPromptIn 800ms cubic-bezier(0.22, 1, 0.36, 1) both' }}
           >
-            <V2SetupChat />
+            {user?.id && <V2SetupChat key={user.id} userId={user.id} />}
           </section>
         )}
       </main>
