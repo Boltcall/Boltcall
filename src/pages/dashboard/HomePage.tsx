@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { ChevronRight, CheckCircle2 } from 'lucide-react';
 import TodayGlanceCard from '../../components/dashboard/TodayGlanceCard';
 import WinFeed from '../../components/dashboard/WinFeed';
 import WhileYouWereGone from '../../components/dashboard/WhileYouWereGone';
@@ -44,15 +44,6 @@ export function buildGreeting(opts: {
   }
   if (isMonday) return { hello, outcome: `New week. ${agentName} is standing by${forBiz}.` };
   return { hello, outcome: `${agentName} is standing by${forBiz}.` };
-}
-
-// Zone B (post-setup) — streak card. Real streak from call data is a later
-// upgrade; days-live since signup is honest and computable today (plan §3.1).
-function daysLiveSince(createdAt: string | undefined, now: Date): number | null {
-  if (!createdAt) return null;
-  const start = new Date(createdAt).getTime();
-  if (Number.isNaN(start)) return null;
-  return Math.max(1, Math.floor((now.getTime() - start) / 86_400_000));
 }
 
 const SetupRing: React.FC<{ pct: number }> = ({ pct }) => {
@@ -172,8 +163,6 @@ const HomePage: React.FC = () => {
     hasPhoneNumber: progress.loading || progress.hasPhoneNumber,
   });
 
-  const daysLive = daysLiveSince(user?.createdAt, now);
-
   // Zone D — exactly ONE primary action on the page (P3):
   // next setup step → feature-trigger suggestion → review calls
   const nextAction = !progress.isComplete && progress.nextStep
@@ -257,20 +246,6 @@ const HomePage: React.FC = () => {
           )}
         </div>
       )}
-      {!progress.loading && progress.isComplete && daysLive !== null && (
-        <div className="rounded-xl border border-gray-200 dark:border-[#1e1e24] bg-white dark:bg-[#111114] p-4 md:p-5 flex items-center gap-3">
-          <Flame className="w-6 h-6 text-orange-500 flex-shrink-0" />
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              {daysLive} day{daysLive !== 1 ? 's' : ''} with {agentName} on duty
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Every day live is another day no {words.lead} waits.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* One-time milestone celebration (P24) */}
       {milestone && (
         <div className="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-4 md:p-5 flex items-start justify-between gap-3">
