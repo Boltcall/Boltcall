@@ -1,3 +1,4 @@
+import CopyReply from '../../components/v2/CopyReply';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -209,8 +210,8 @@ const EmptyState: React.FC<{ unavailable?: boolean; reason?: string }> = ({
     <p className="text-sm text-zinc-600 max-w-md mx-auto mb-4">
       {reason ||
         (unavailable
-          ? 'Reputation surfaces light up once Boltcall is connected to your Google Business Profile. We will pull recent reviews, score sentiment, and pre-draft responses you can send in one click.'
-          : 'Reviews you receive on Google, Yelp, or Facebook will appear here. Boltcall will summarize sentiment and draft a reply you can send with one tap.')}
+          ? 'Reputation surfaces light up once Boltcall is connected to your Google Business Profile. We will pull recent reviews, score sentiment, and pre-draft responses you can copy to Google.'
+          : 'Reviews you receive on Google, Yelp, or Facebook will appear here. Boltcall will summarize sentiment and draft a reply you can copy to the review site.')}
     </p>
     {unavailable && (
       <a
@@ -240,23 +241,24 @@ const ReviewDrawer: React.FC<{
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [edited, setEdited] = useState<boolean>(false);
-  const [sentStub, setSentStub] = useState<boolean>(false);
 
   const reviewId = review?.id;
+  const draftRequest = React.useRef(0);
 
   const fetchDraft = useCallback(
     async (nextTone: ResponseTone) => {
       if (!reviewId) return;
+      const request = ++draftRequest.current;
       setLoading(true);
       setError(null);
       setEdited(false);
-      setSentStub(false);
       try {
         const res = await authedFetch(`${FUNCTIONS_BASE}/saas-v2-review-draft-response`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ review_id: reviewId, tone: nextTone }),
         });
+        if (request !== draftRequest.current) return;
         if (!res.ok) {
           setError(`Draft engine unavailable (${res.status}).`);
           setDraft('');
@@ -264,14 +266,16 @@ const ReviewDrawer: React.FC<{
           return;
         }
         const data = (await res.json()) as DraftResponseBody;
+        if (request !== draftRequest.current) return;
         setDraft(typeof data.draft === 'string' ? data.draft : '');
         setReasoning(typeof data.reasoning_oneliner === 'string' ? data.reasoning_oneliner : '');
       } catch {
+        if (request !== draftRequest.current) return;
         setError('Draft engine unavailable.');
         setDraft('');
         setReasoning('');
       } finally {
-        setLoading(false);
+        if (request === draftRequest.current) setLoading(false);
       }
     },
     [reviewId],
@@ -287,10 +291,6 @@ const ReviewDrawer: React.FC<{
     if (nextTone === tone) return;
     setTone(nextTone);
     void fetchDraft(nextTone);
-  };
-
-  const handleSendStub = () => {
-    setSentStub(true);
   };
 
   return (
@@ -425,15 +425,7 @@ const ReviewDrawer: React.FC<{
               >
                 Close
               </button>
-              <button
-                type="button"
-                onClick={handleSendStub}
-                disabled={loading || !draft.trim() || sentStub}
-                className="inline-flex items-center gap-1.5 bg-brand-blue text-white text-sm font-medium px-3.5 py-2 rounded-md hover:bg-brand-blue/90 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Send className="w-3.5 h-3.5" />
-                {sentStub ? 'Queued (stub)' : 'Send reply'}
-              </button>
+              <CopyReply key={reviewId} text={draft} disabled={loading || !!error} />
             </div>
           </motion.aside>
         </>
