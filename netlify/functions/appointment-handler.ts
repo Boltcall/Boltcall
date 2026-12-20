@@ -358,28 +358,18 @@ const handler: Handler = async (event) => {
 
           if (sequences && sequences.length > 0) {
             for (const seq of sequences) {
-              const { data: firstStep } = await supabase
-                .from('followup_sequence_steps')
-                .select('delay_minutes')
-                .eq('sequence_id', seq.id)
-                .eq('step_order', 1)
-                .eq('is_active', true)
-                .single();
-
-              const delayMs = (firstStep?.delay_minutes || 1440) * 60 * 1000;
-              // Schedule from appointment end time (not now)
-              const nextStepAt = new Date(new Date(endTime || startTime).getTime() + delayMs);
-
-              await supabase.from('followup_enrollments').insert({
-                sequence_id: seq.id,
-                user_id: userId,
-                contact_name: attendeeName,
-                contact_phone: attendeePhone || null,
-                contact_email: attendeeEmail || null,
-                current_step: 0,
-                status: 'active',
-                next_step_at: nextStepAt.toISOString(),
+              const { error } = await supabase.rpc('enroll_followup', {
+                p_sequence: seq.id,
+                p_user: userId,
+                p_name: attendeeName || null,
+                p_phone: attendeePhone || null,
+                p_email: attendeeEmail || null,
+                p_start: new Date(endTime || startTime).toISOString(),
+                p_event: 'appointment:' + (bookingId || appointmentId),
               });
+              if (error && error.code !== '23505') {
+                console.error('[appointment-handler] Follow-up enrollment failed', error);
+              }
             }
           }
         } catch (enrollErr) {
