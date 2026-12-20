@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy } from 'lucide-react';
 
 export default function CopyReply({ text, disabled = false }: { text: string; disabled?: boolean }) {
