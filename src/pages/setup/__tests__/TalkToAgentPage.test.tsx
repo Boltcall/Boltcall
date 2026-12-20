@@ -167,6 +167,19 @@ describe('TalkToAgentPage', () => {
     expect(screen.getByText(/Your agent is almost ready/i)).toBeInTheDocument();
   });
 
+  it('distinguishes a browser test from phone activation and links to phone setup', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><TalkToAgentPage /></MemoryRouter>);
+    await user.click(screen.getByRole('button', { name: /start test call/i }));
+    await waitFor(() => expect(mocks.startCall).toHaveBeenCalled());
+    const endCall = mocks.on.mock.calls.find(([event]) => event === 'call_ended')![1];
+    await act(async () => endCall());
+    expect(screen.queryByText(/live and ready/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /enter dashboard/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /check phone setup/i }));
+    expect(mocks.navigate).toHaveBeenCalledWith('/dashboard/your-ai/phone', { replace: true });
+  });
+
   it('sends skip to the main dashboard so the setup completion popup can open', async () => {
     const user = userEvent.setup();
 

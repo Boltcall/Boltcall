@@ -165,7 +165,7 @@ const TalkToAgentPage: React.FC = () => {
     provisioning: 'Waking your agent up...',
     connecting: 'Connecting...',
     live: '',
-    ended: 'Nice. Your agent is live and ready.',
+    ended: 'To receive calls, connect a number and call it from another phone to check that your agent answers.',
     error: errorMessage || 'Something went wrong.',
   };
 
@@ -199,7 +199,7 @@ const TalkToAgentPage: React.FC = () => {
             )}
             {phase === 'ended' && (
               <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                That's your agent.
+                Browser test ended
               </h1>
             )}
           </motion.div>
@@ -279,14 +279,14 @@ const TalkToAgentPage: React.FC = () => {
           {phase === 'ended' && (
             <motion.button
               type="button"
-              onClick={handleEnterDashboard}
+              onClick={() => navigate('/dashboard/your-ai/phone', { replace: true })}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               className="flex items-center gap-2 px-8 py-3 rounded-full bg-blue-600 text-white font-semibold shadow-lg shadow-blue-500/30 hover:bg-blue-700 transition-colors"
             >
-              Enter dashboard
+              Check phone setup
               <ArrowRight className="w-4 h-4" />
             </motion.button>
           )}
@@ -304,19 +304,16 @@ const TalkToAgentPage: React.FC = () => {
           )}
         </div>
 
-        {/* Skip link — always available except in ended state (uses enter dashboard) */}
-        {phase !== 'ended' && (
-          <motion.button
-            type="button"
-            onClick={handleEnterDashboard}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className="mt-8 text-sm text-white/60 hover:text-white underline-offset-4 hover:underline transition-colors"
-          >
-            Skip &amp; enter dashboard →
-          </motion.button>
-        )}
+        <motion.button
+          type="button"
+          onClick={handleEnterDashboard}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.8 }}
+          className="mt-8 text-sm text-white underline-offset-4 hover:underline transition-colors"
+        >
+          {phase === 'ended' ? 'Enter dashboard' : 'Skip & enter dashboard →'}
+        </motion.button>
       </div>
     </div>
   );
