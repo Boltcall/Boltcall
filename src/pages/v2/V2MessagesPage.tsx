@@ -5,20 +5,19 @@
  *   - LEFT (one-third): thread list with Haiku-generated 1-line AI summary
  *     per row + filters (channel, status, assignee, "Needs reply").
  *   - RIGHT (two-thirds): selected thread — full message history followed by
- *     an AI-suggested reply draft (regeneratable). The user can edit and "Send"
- *     (POST stub — no live wire-up yet; this surface is for the dialogue UX).
+ *     an editable AI reply that can be copied to the original channel.
  *
  * Empty state nudges the user to connect a messaging channel.
  *
  * V1 invariant: never imports from src/pages/dashboard/ or src/components/dashboard/.
  */
+import CopyReply from '../../components/v2/CopyReply';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   MessageSquare,
   Mail,
   Plug,
   RefreshCw,
-  Send,
   Sparkles,
   Filter,
   Inbox,
@@ -133,7 +132,6 @@ const V2MessagesPage: React.FC = () => {
   const [draftLoading, setDraftLoading] = useState<boolean>(false);
   const [draftError, setDraftError] = useState<string | null>(null);
   const [replyText, setReplyText] = useState<string>('');
-  const [sending, setSending] = useState<boolean>(false);
 
   // ─── List fetch ────────────────────────────────────────────────────────────
   const fetchThreads = useCallback(async () => {
@@ -192,7 +190,10 @@ const V2MessagesPage: React.FC = () => {
   }, [user?.id]);
 
   // ─── Thread + draft fetch ─────────────────────────────────────────────────
+  const threadRequest = React.useRef(0);
+  const draftRequest = React.useRef(0);
   const fetchThread = useCallback(async (id: string) => {
+    const request = ++threadRequest.current;
     setLoadingThread(true);
     setThreadError(null);
     setThreadDetail(null);
@@ -204,16 +205,17 @@ const V2MessagesPage: React.FC = () => {
         throw new Error(`Failed to load thread (${res.status})`);
       }
       const json = (await res.json()) as ThreadDetail;
-      setThreadDetail(json);
+      if (request === threadRequest.current) setThreadDetail(json);
     } catch (err) {
-      setThreadError(err instanceof Error ? err.message : 'Unknown error');
+      if (request === threadRequest.current) setThreadError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
-      setLoadingThread(false);
+      if (request === threadRequest.current) setLoadingThread(false);
     }
   }, []);
 
   const fetchDraft = useCallback(
     async (threadId: string, hint?: string) => {
+      const request = ++draftRequest.current;
       setDraftLoading(true);
       setDraftError(null);
       try {
@@ -226,46 +228,32 @@ const V2MessagesPage: React.FC = () => {
           throw new Error(`Failed to generate reply (${res.status})`);
         }
         const json = (await res.json()) as ReplyDraft;
+        if (request !== draftRequest.current) return;
         setDraft(json);
         setReplyText(json.draft || '');
       } catch (err) {
-        setDraftError(err instanceof Error ? err.message : 'Unknown error');
+        if (request === draftRequest.current) setDraftError(err instanceof Error ? err.message : 'Unknown error');
       } finally {
-        setDraftLoading(false);
+        if (request === draftRequest.current) setDraftLoading(false);
       }
     },
     [],
   );
 
   useEffect(() => {
+    setDraft(null);
+    setReplyText('');
     if (!selectedThreadId) {
       setThreadDetail(null);
-      setDraft(null);
-      setReplyText('');
       return;
     }
     void fetchThread(selectedThreadId);
     void fetchDraft(selectedThreadId);
+    return () => {
+      threadRequest.current++;
+      draftRequest.current++;
+    };
   }, [selectedThreadId, fetchThread, fetchDraft]);
-
-  // ─── Send (stub) ──────────────────────────────────────────────────────────
-  const handleSend = async () => {
-    if (!replyText.trim() || sending) return;
-    setSending(true);
-    try {
-      // Stub: no live wiring — log to console + clear the draft area.
-      // The user explicitly asked for "POST stub — no live send wiring."
-      console.info('[V2MessagesPage] (stub) send', {
-        thread_id: selectedThreadId,
-        body: replyText,
-      });
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      setReplyText('');
-      setDraft(null);
-    } finally {
-      setSending(false);
-    }
-  };
 
   // ─── Derived ──────────────────────────────────────────────────────────────
   const assignees = useMemo(() => {
@@ -301,10 +289,10 @@ const V2MessagesPage: React.FC = () => {
       );
     }
     if (threads.length === 0) {
-      return 'Inbox is empty right now. Once SMS, chat, or email leads come in, you\'ll see them organized here with a one-line AI summary and a suggested reply ready to send.';
+      return 'Inbox is empty right now. Once SMS, chat, or email leads come in, you\'ll see them organized here with a one-line AI summary and a suggested reply ready to copy.';
     }
     if (needsReplyCount > 0) {
-      return `You have ${needsReplyCount} ${needsReplyCount === 1 ? 'thread' : 'threads'} waiting on a response. We've drafted replies for each — review, tweak, and send.`;
+      return `You have ${needsReplyCount} ${needsReplyCount === 1 ? 'thread' : 'threads'} waiting on a response. We've drafted replies for each — review, edit, and copy them.`;
     }
     return `All ${threads.length} active ${threads.length === 1 ? 'conversation is' : 'conversations are'} caught up. We'll surface anything that needs you here as soon as it lands.`;
   }, [loadingList, coldStart, threads.length, needsReplyCount]);
@@ -654,20 +642,7 @@ const V2MessagesPage: React.FC = () => {
                       rows={5}
                       className="w-full text-sm rounded-md border border-border bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-blue/20 focus:border-brand-blue"
                     />
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[10px] text-zinc-400">
-                        Sending is stubbed — wiring lands in a later wave.
-                      </p>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleSend}
-                        disabled={!replyText.trim() || sending}
-                      >
-                        <Send className="w-3.5 h-3.5 mr-1.5" />
-                        {sending ? 'Sending…' : 'Send'}
-                      </Button>
-                    </div>
+                    <CopyReply key={selectedThreadId} text={replyText} disabled={draftLoading} />
                   </CardContent>
                 </Card>
               </>
