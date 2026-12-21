@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { readPlanChoice } from '../../lib/planChoice';
 import { resetPassword } from "../../lib/auth";
 import { savePendingAuthRedirect } from "../../lib/authRedirect";
 import { supabase } from "../../lib/supabase";
@@ -113,6 +114,7 @@ export default function AuthSwitch({
   const { login, signup, signInWithGoogle, signInWithMicrosoft, signInWithFacebook } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const planChoice = readPlanChoice(Object.fromEntries(new URLSearchParams(location.search)));
   const rawRedirect = new URLSearchParams(location.search).get("redirect");
   const baseRedirect = rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
     ? rawRedirect
@@ -199,7 +201,7 @@ export default function AuthSwitch({
       setIsLoading(true);
       setError("");
       savePendingAuthRedirect(redirectTo);
-      await signup({ name: '', email: data.email, password: data.password, company: "" });
+      await signup({ name: '', email: data.email, password: data.password, company: "", ...(planChoice && { planChoice }) });
       if (onAuthenticated) {
         await onAuthenticated({ mode: "signup", email: data.email });
       } else {
@@ -328,7 +330,7 @@ export default function AuthSwitch({
         initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="relative w-full max-w-[700px] min-h-0 lg:h-[460px] rounded-[20px] sm:rounded-[28px] shadow-2xl overflow-hidden bg-white"
+        className="relative w-full max-w-[700px] min-h-0 lg:min-h-[460px] rounded-[20px] sm:rounded-[28px] shadow-2xl overflow-hidden bg-white"
       >
         {/* Logo */}
         <div className="absolute top-4 left-5 z-30 hidden lg:block">
@@ -549,6 +551,12 @@ export default function AuthSwitch({
                     <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-6 sm:mb-8">
                       Sign up
                     </h2>
+                    {planChoice && (
+                      <p className="mb-4 text-center text-sm text-gray-700">
+                        You chose <strong>{planChoice.plan === 'starter' ? 'Starter' : 'Pro'} · {planChoice.interval}</strong>.
+                        {' '}Your 7-day trial includes Pro features. Choose a paid plan in Billing when you're ready.
+                      </p>
+                    )}
                     <form noValidate onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-3 sm:space-y-4">
                       <PillInput
                         {...signupForm.register("email")}

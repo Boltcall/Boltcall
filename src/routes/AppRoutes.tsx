@@ -91,6 +91,7 @@ const CallHistoryPage = React.lazy(() => import('../pages/dashboard/CallHistoryP
 const ReputationPage = React.lazy(() => import('../pages/dashboard/ReputationPage'));
 const LeadsPage = React.lazy(() => import('../pages/dashboard/LeadsPage'));
 const MissedCallsPage = React.lazy(() => import('../pages/dashboard/MissedCallsPage'));
+const FollowUpsPage = React.lazy(() => import('../pages/dashboard/FollowUpsPage'));
 const MessagesPage = React.lazy(() => import('../pages/dashboard/MessagesPage'));
 const LocationDashboardPage = React.lazy(() => import('../pages/dashboard/LocationDashboardPage'));
 const FeedbackPage = React.lazy(() => import('../pages/dashboard/FeedbackPage'));
@@ -506,7 +507,7 @@ const NavigationWrapper: React.FC = () => {
             <Route path="analytics" element={<PlanGate requiredPlan="pro"><AnalyticsPage /></PlanGate>} />
             <Route path="reputation" element={<PlanGate requiredPlan="pro"><ReputationPage /></PlanGate>} />
             <Route path="reminders" element={<PlanGate requiredPlan="pro"><RemindersPage /></PlanGate>} />
-            <Route path="follow-ups" element={<PlanGate requiredPlan="pro"><MessagesPage /></PlanGate>} />
+            <Route path="follow-ups" element={<PlanGate requiredPlan="pro"><FollowUpsPage /></PlanGate>} />
           </Route>
 
           {/* Redirects from old top-level paths → hub tabs (bookmarks, external links) */}

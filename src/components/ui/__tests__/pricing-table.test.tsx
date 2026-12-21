@@ -38,9 +38,8 @@ describe('PricingTable CTA routing', () => {
     const onPlanSelect = vi.fn();
     render(<PricingTable features={features} plans={plans} onPlanSelect={onPlanSelect} defaultPlan="pro" />);
 
-    // "Ultimate" renders twice (mobile/card CTA view + desktop comparison
-    // table header); the card view — the one with the CTA button — is first.
-    const ultimateCard = screen.getAllByText('Ultimate')[0].closest('div.flex-1') as HTMLElement;
+    const link = screen.getByRole('link', { name: /Ultimate/ });
+    const ultimateCard = document.querySelector(link.getAttribute('href')!)!;
     const button = ultimateCard.querySelector('button') as HTMLButtonElement;
 
     expect(button).toBeTruthy();

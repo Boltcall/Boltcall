@@ -84,6 +84,13 @@ vi.mock('../../pages/setup/TalkToAgentPage', () => ({
   },
 }));
 
+vi.mock('../../components/v2/ClassicDashboardGate', () => ({
+  default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock('../../components/dashboard/DashboardLayout', async () => ({ default: (await import('react-router-dom')).Outlet }));
+vi.mock('../../pages/dashboard/GrowthPage', async () => ({ default: (await import('react-router-dom')).Outlet }));
+vi.mock('../../pages/dashboard/FollowUpsPage', () => ({ default: () => <div>Sequence editor</div> }));
+
 import AppRoutes from '../AppRoutes';
 import { ToastProvider } from '../../contexts/ToastContext';
 
@@ -95,6 +102,12 @@ describe('AppRoutes post-setup transitions', () => {
     routeState.suspendDashboardProviders = false;
     routeState.suspendTalkToAgentPage = false;
     window.scrollTo = vi.fn();
+  });
+
+  it('opens the sequence editor directly from Growth', async () => {
+    routeState.initialEntries = ['/dashboard/growth/follow-ups'];
+    renderRoutes();
+    expect(await screen.findByText('Sequence editor', {}, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('shows a visible loading state while setup loading route waits on dashboard providers', async () => {

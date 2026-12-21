@@ -23,6 +23,7 @@ export interface LoginCredentials {
 }
 
 export interface SignupCredentials {
+  planChoice?: import('./planChoice').PlanChoice;
   name: string;
   email: string;
   password: string;
@@ -81,6 +82,7 @@ export const signup = async (credentials: SignupCredentials): Promise<User> => {
         data: {
           name: credentials.name,
           company: credentials.company,
+          ...(credentials.planChoice && { signup_plan: credentials.planChoice }),
           tos_accepted_version: TOS_VERSION,
           tos_accepted_at: new Date().toISOString(),
         }

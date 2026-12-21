@@ -68,7 +68,7 @@ export function PricingTable({
     <section
       className={cn(
         "bg-transparent text-foreground relative",
-        "py-12 sm:py-24 md:py-32 px-4",
+        "py-5 sm:py-12 px-0 sm:px-4",
         "fade-bottom pb-0",
       )}
     >
@@ -106,16 +106,26 @@ export function PricingTable({
           </div>
         </div>
 
+        <nav aria-label="Jump to a plan" className="mb-5 divide-y divide-gray-200 rounded-xl border border-gray-200 sm:hidden">
+          {plans.filter(plan => !plan.isCustom).map(plan => (
+            <a key={plan.level} href={`#plan-${plan.level}`}
+              className="flex items-center justify-between gap-2 px-4 py-3 text-sm text-gray-900">
+              <span className="font-semibold">{plan.name}</span>
+              <span>${(isYearly ? plan.price.yearly : plan.price.monthly).toLocaleString('en-US')}/{isYearly ? 'year' : 'month'} ↓</span>
+            </a>
+          ))}
+        </nav>
         <div className="flex flex-col sm:flex-row gap-4 mb-8">
           {plans.map((plan, index) => (
             <motion.div
               key={plan.name}
+              id={`plan-${plan.level}`}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: index * 0.12 }}
               viewport={{ once: true, amount: 0.1 }}
               className={cn(
-                "flex-1 p-4 rounded-xl text-left flex flex-col min-h-[360px]",
+                "scroll-mt-32 flex-1 p-4 rounded-xl text-left flex flex-col min-h-[360px]",
                 plan.isCustom
                   ? "bg-gray-900 text-white border border-gray-700 shadow-2xl shadow-gray-900/50 hover:shadow-3xl hover:shadow-gray-900/60 transition-all duration-300"
                   : "bg-white border border-zinc-200 dark:border-zinc-800 shadow-lg",
@@ -153,6 +163,9 @@ export function PricingTable({
                   </>
                 )}
               </div>
+              {isYearly && !plan.isCustom && (
+                <p className="text-xs text-gray-600">Billed ${plan.price.yearly.toLocaleString('en-US')} yearly</p>
+              )}
               {plan.description && (
                 <p className={cn("text-xs mt-2", plan.isCustom ? "text-gray-300" : "text-zinc-600 dark:text-zinc-400")}>
                   {plan.description}
