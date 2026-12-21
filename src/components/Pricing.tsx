@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { signupForPlan } from '../lib/planChoice';
 import Section from './ui/Section';
 import { useTranslation } from 'react-i18next';
 import { PricingTable } from './ui/pricing-table';
@@ -8,16 +9,6 @@ import WhisperText from './ui/whisper-text';
 const Pricing: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation('marketing');
-
-  // Self-serve plans (Starter / Pro) start at signup, then continue to /setup.
-  // payment is handled inside the dashboard once the user is signed in.
-  // High-touch plans (Ultimate done-for-you / Custom) route to /book-a-call for sales.
-  const PLAN_ROUTES: Record<string, string> = {
-    starter: '/signup?redirect=/setup',
-    pro: '/signup?redirect=/setup',
-    ultimate: '/book-a-call',
-    custom: '/book-a-call',
-  };
 
   // PricingTable data
   const pricingFeatures = [
@@ -90,7 +81,7 @@ const Pricing: React.FC = () => {
     <>
       <Section id="pricing" background="white" roundedTop={true} className="!py-8 lg:!py-12">
       {/* Pricing Header */}
-      <div className="text-center mb-1 mt-12 md:mt-16">
+      <div className="text-center mb-1 mt-2 md:mt-16">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 leading-[1.2]">
           <WhisperText
             text={t('pricing.heading1')}
@@ -120,6 +111,9 @@ const Pricing: React.FC = () => {
             triggerStart="top 80%"
           />
         </h2>
+        <p className="mx-auto mt-3 max-w-md text-sm text-gray-600">
+          Starter and Pro both start with a 7-day Pro trial. Choose your paid plan after signup.
+        </p>
       </div>
 
       {/* New PricingTable Component */}
@@ -128,17 +122,7 @@ const Pricing: React.FC = () => {
           plans={pricingPlans}
           defaultPlan="pro"
           defaultInterval="monthly"
-          onPlanSelect={(plan) => {
-            const planMap: Record<string, string> = {
-              starter: 'starter',
-              pro: 'pro',
-              all: 'ultimate',
-              custom: 'custom',
-            };
-            const planKey = planMap[plan] || plan;
-            const route = PLAN_ROUTES[planKey] || '/signup?redirect=/setup';
-            navigate(route);
-          }}
+          onPlanSelect={(plan, interval) => navigate(signupForPlan(plan, interval))}
           containerClassName="py-0"
           buttonClassName="bg-blue-600 hover:bg-blue-700"
         />

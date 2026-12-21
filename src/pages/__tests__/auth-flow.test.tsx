@@ -173,6 +173,18 @@ describe('Auth flow — Signup', () => {
     expect(screen.getByPlaceholderText('Password')).toBeInTheDocument();
   });
 
+  it('shows the selected offer and passes it to signup without changing setup navigation', async () => {
+    mockSignup.mockResolvedValue({ id: 'u1' });
+    const { user } = renderAuth('signup', ['/signup?redirect=/setup&plan=starter&interval=yearly']);
+    expect(screen.getByText(/Starter · yearly/)).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText('Email'), 'new@example.com');
+    await user.type(screen.getByPlaceholderText('Password'), 'securepass');
+    await user.click(screen.getAllByRole('button', { name: /sign up/i }).find(b => b.getAttribute('type') === 'submit')!);
+    await waitFor(() => expect(mockSignup).toHaveBeenCalledWith(expect.objectContaining({
+      planChoice: { plan: 'starter', interval: 'yearly' },
+    })));
+  });
+
   it('calls signup and uses the component default redirect on valid submission', async () => {
     mockSignup.mockResolvedValue({ id: 'u1' });
     const { user } = renderAuth('signup');

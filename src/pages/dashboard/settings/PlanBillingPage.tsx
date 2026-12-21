@@ -13,6 +13,7 @@ import {
 } from '../../../lib/paypal-checkout';
 import { supabase } from '../../../lib/supabase';
 import { TOKEN_PLANS } from '../../../lib/tokens';
+import { readPlanChoice, type PlanChoice } from '../../../lib/planChoice';
 import { useTokens } from '../../../contexts/TokenContext';
 
 interface Subscription {
@@ -42,6 +43,8 @@ const PlanBillingPage: React.FC = () => {
   const { t } = useTranslation();
   const { monthlyAllocation, tokensUsed, totalAvailable } = useTokens();
   const [activeTab, setActiveTab] = useState<'plan' | 'invoices'>('plan');
+  const [preference, setPreference] = useState<PlanChoice | null>(null);
+  const [selectedInterval, setSelectedInterval] = useState<PlanChoice['interval']>('monthly');
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -76,6 +79,9 @@ const PlanBillingPage: React.FC = () => {
       if (cancelled) return;
       const role = (data.session?.user?.app_metadata as Record<string, unknown> | null)?.role;
       setIsFounder(role === 'founder');
+      const choice = readPlanChoice(data.session?.user?.user_metadata?.signup_plan);
+      setPreference(choice);
+      if (choice) setSelectedInterval(choice.interval);
     });
     return () => {
       cancelled = true;
@@ -156,6 +162,7 @@ const PlanBillingPage: React.FC = () => {
     enterprise: { name: PLAN_INFO.enterprise.name, price: { monthly: PLAN_INFO.enterprise.monthlyPrice, yearly: PLAN_INFO.enterprise.yearlyPrice } },
   };
 
+  const offerInterval = subscription ? currentInterval : selectedInterval;
   const currentPlan = planDetails[currentPlanLevel] || planDetails.free;
 
   // Real usage from token context. Fall back to totalAvailable (balance +
@@ -193,7 +200,7 @@ const PlanBillingPage: React.FC = () => {
       // starter/pro/ultimate, so enterprise can never reach here. If Enterprise
       // is ever added to the grid, route it to /book-a-call at that point.
       if (isUpgrade(plan)) {
-        await redirectToPayPalCheckout({ plan, interval: currentInterval });
+        await redirectToPayPalCheckout({ plan, interval: offerInterval });
       } else {
         // Downgrade or change of interval — open PayPal autopay management.
         await openPayPalSubscriptionManagement();
@@ -315,7 +322,7 @@ const PlanBillingPage: React.FC = () => {
 
                 {/* Billing cycle */}
                 <div className="text-left md:text-right text-sm text-gray-600 dark:text-gray-400">
-                  <p>Billed {currentInterval === 'yearly' ? 'Annually' : 'Monthly'}</p>
+                  {subscription && <p>Billed {currentInterval === 'yearly' ? 'Annually' : 'Monthly'}</p>}
                   {subscription?.current_period_end && (
                     <p>Renews {formatDate(subscription.current_period_end)}</p>
                   )}
@@ -485,6 +492,20 @@ const PlanBillingPage: React.FC = () => {
           {/* Available Plans */}
           <div className="bg-white dark:bg-[#111114] rounded-lg border border-gray-200 dark:border-[#1e1e24] p-4 md:p-6">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Available Plans</h3>
+            {!subscription && (
+              <label className="mb-5 flex items-center gap-3 text-sm">
+                Billing cycle
+                <select
+                  value={selectedInterval}
+                  onChange={(event) => setSelectedInterval(event.target.value === 'yearly' ? 'yearly' : 'monthly')}
+                  disabled={!!upgrading}
+                  className="rounded-md border border-gray-300 bg-white px-3 py-2 dark:bg-zinc-900"
+                >
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </label>
+            )}
             <div className="border-t border-gray-100 dark:border-[#17171b] pt-5">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {(['starter', 'pro', 'ultimate'] as PlanLevel[]).map((level) => {
@@ -513,11 +534,14 @@ const PlanBillingPage: React.FC = () => {
                       )}
 
                       <p className="text-sm font-semibold text-gray-900 dark:text-white mt-1">{plan.name}</p>
+                      {!subscription && preference?.plan === level && (
+                        <p className="mt-1 text-xs font-medium text-blue-600 dark:text-blue-300">Selected at signup</p>
+                      )}
                       <p className="mt-2">
                         <span className="text-2xl font-bold text-gray-900 dark:text-white">
-                          ${currentInterval === 'yearly' ? Math.round(plan.price.yearly / 12) : plan.price.monthly}
+                          ${(offerInterval === 'yearly' ? plan.price.yearly : plan.price.monthly).toLocaleString('en-US')}
                         </span>
-                        <span className="text-gray-500 dark:text-gray-400 text-sm"> /mo</span>
+                        <span className="text-gray-500 dark:text-gray-400 text-sm"> /{offerInterval === 'yearly' ? 'year' : 'month'}</span>
                       </p>
 
                       {/* Token Allocation */}

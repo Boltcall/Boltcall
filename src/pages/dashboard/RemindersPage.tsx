@@ -4,6 +4,7 @@ import ServiceEmptyState from '../../components/dashboard/ServiceEmptyState';
 import { Link } from 'react-router-dom';
 import { PageSkeleton } from '../../components/ui/loading-skeleton';
 import { motion } from 'framer-motion';
+import { saveReminderSettings } from '../../lib/reminderSettings';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
@@ -38,11 +39,12 @@ const RemindersPage: React.FC = () => {
     if (!user) return;
     (async () => {
       try {
-        const { data } = await supabase
+        const { data, error: loadError } = await supabase
           .from('business_features')
           .select('reminders_enabled, reminders_config')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
+        if (loadError) throw loadError;
 
         if (data) {
           setRemindersEnabled(data.reminders_enabled ?? true);
@@ -54,6 +56,7 @@ const RemindersPage: React.FC = () => {
         }
       } catch (err) {
         console.error('Reminders load error:', err);
+        setError('Could not load reminder settings. Refresh to try again.');
       }
       setLoading(false);
     })();
@@ -95,53 +98,32 @@ const RemindersPage: React.FC = () => {
     setError(null);
 
     try {
-      const { data: existing } = await supabase
-        .from('business_features')
-        .select('reminders_config')
-        .eq('user_id', user.id)
-        .single();
-
-      const existingConfig = (existing?.reminders_config || {}) as Record<string, any>;
-
-      const { error: updateError } = await supabase
-        .from('business_features')
-        .update({
-          reminders_enabled: remindersEnabled,
-          reminders_config: {
-            ...existingConfig,
-            time: defaultReminderTime,
-            email_enabled: emailEnabled,
-            sms_enabled: smsEnabled,
-          },
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', user.id);
-
-      if (updateError) {
-        setError('Failed to save settings.');
-        showToast({ title: 'Error', message: 'Failed to save reminder settings.', variant: 'error', duration: 4000 });
-        setSaving(false);
-        return;
-      }
-
-      setSaving(false);
+      await saveReminderSettings(user.id, remindersEnabled, {
+        time: defaultReminderTime,
+        email_enabled: emailEnabled,
+        sms_enabled: smsEnabled,
+      });
       setShowSettingsModal(false);
       showToast({ title: 'Saved', message: 'Reminder settings updated.', variant: 'success', duration: 3000 });
 
-      const rewardResult = await claimReward('configure_reminders');
-      if (rewardResult?.success && !rewardResult?.alreadyClaimed) {
-        showToast({ title: 'Bonus Tokens!', message: '+25 tokens earned for configuring reminders', variant: 'success', duration: 4000 });
-      }
-    } catch (err) {
-      console.error('Reminders save error:', err);
-      setError('Something went wrong.');
+    } catch {
+      setError('Could not confirm the save. Check your calendar connection and try again.');
+      return;
+    } finally {
       setSaving(false);
+    }
+
+    const reward = await claimReward('configure_reminders').catch(() => null);
+    if (reward?.success && !reward.alreadyClaimed) {
+      showToast({ title: 'Bonus Tokens!', message: '+25 tokens earned for configuring reminders', variant: 'success', duration: 4000 });
     }
   };
 
   if (loading) {
     return <PageSkeleton />;
   }
+
+  if (error && !calConnected) return <p role="alert" className="p-4 text-red-700">{error}</p>;
 
   if (!calConnected) {
     return (
@@ -159,7 +141,7 @@ const RemindersPage: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
       {/* Error Banner */}
-      {error && (
+      {error && !showSettingsModal && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/40 rounded-lg p-4 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
           <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
@@ -252,6 +234,7 @@ const RemindersPage: React.FC = () => {
         }
       >
         <div className="space-y-6">
+          {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
           {/* Cal.com error */}
           {calError && (
             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900/40 rounded-lg p-4">
