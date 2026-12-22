@@ -347,7 +347,7 @@ const CompareBoltcallVsCalomation: React.FC = () => {
               'Speed-to-lead matters — you want leads contacted in under 60 seconds automatically',
               'You want Google review automation built in, not as a separate add-on',
               'You prefer a self-serve signup process over mandatory demo calls',
-              'You run a law firm and want faster intake follow-up',
+              'You run a dental practice, law firm, home services company, or any local service business',
             ].map((item, i) => (
               <li key={i} className="flex items-start gap-3 text-gray-700 text-lg">
                 <CheckCircle className="w-5 h-5 text-green-500 mt-1 flex-shrink-0" />

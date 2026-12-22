@@ -94,7 +94,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
       pros: [
         'Complete solution: calls, SMS, forms, and follow-ups in one platform',
         '30-minute setup with industry templates',
-        'Built specifically for law firms',
+        'Built first for law firms, and also works for other call-driven businesses',
         'Affordable pricing starting at $549/month',
         'No long-term contracts required'
       ],
@@ -385,7 +385,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
             <div className="space-y-4 text-gray-700 leading-relaxed">
               <p>
                 While all these tools have their strengths, <strong className="text-gray-900">Boltcall is specifically 
-                designed for law firms</strong> that need a complete solution without the complexity.
+                designed first for law firms</strong> that need a complete solution without the complexity.
               </p>
               
               <div className="grid md:grid-cols-2 gap-4 mt-6">
@@ -406,7 +406,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
                 </div>
                 <div className="bg-white rounded-lg p-4">
                   <h4 className="font-semibold text-gray-900 mb-2">Local Business Focus</h4>
-                  <p className="text-sm">Built specifically for law firms. Other businesses such as dental practices, HVAC companies, 
+                  <p className="text-sm">Built specifically for local service businesses like dental practices, HVAC companies, 
                   auto repair shops, and more.</p>
                 </div>
               </div>
@@ -486,7 +486,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
           <div className="space-y-6 text-gray-700 leading-relaxed">
             <p>
               The best AI receptionist tool for your business depends on your specific needs, budget, and technical 
-              capabilities. For most law firms, a complete solution that's easy to set up and affordable 
+              capabilities. For most local service businesses, a complete solution that's easy to set up and affordable 
               is the sweet spot.
             </p>
             

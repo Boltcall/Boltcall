@@ -30,13 +30,13 @@ After a missed call, the caller should hear from your business within minutes, n
 4. Offer a specific time slot instead of "we'll get back to you."
 5. Flag true emergencies, such as no heat in winter or a gas smell, for a human right away.
 
-Review the log weekly. Count how many missed calls turned into booked jobs and how many went quiet. That gap shows how much the leak costs you. For more on timing, see [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [How fast should a law firm respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
+Review the log weekly. Count how many missed calls turned into booked jobs and how many went quiet. That gap shows how much the leak costs you. For more on timing, see [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [How fast should a local service business respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
 
 ## How does Boltcall handle missed calls for an HVAC business?
 
 Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish, and books the next step. It opens every call by saying it is an AI assistant and that the call is recorded. Boltcall books into Google Calendar and Cal.com, and connects to other tools through Zapier, Make and webhooks.
 
-Boltcall is built first for solo and small to mid-size law firms, and it also works for other law firms. That comes with trade-offs you should check before you buy:
+Boltcall is built first for solo and small to mid-size law firms, and it also works for other local service businesses. That comes with trade-offs you should check before you buy:
 
 - Boltcall's urgent-matter flags are defined for legal situations. Ask how your own emergency rules, such as no heat or a gas smell, would be handled.
 - Boltcall books into Google Calendar and Cal.com. If your dispatch or field service software is something else, confirm that a Zapier, Make or webhook connection covers what you need.

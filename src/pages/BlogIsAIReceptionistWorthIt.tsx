@@ -609,7 +609,7 @@ const BlogIsAIReceptionistWorthIt: React.FC = () => {
       <section className="bg-white py-12 border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl font-bold text-gray-900 mb-2 text-center">Is an AI Receptionist Worth It? The Numbers</h2>
-          <p className="text-gray-500 text-sm text-center mb-6">Cost vs. revenue impact for a typical law firm with 40+ calls per month</p>
+          <p className="text-gray-500 text-sm text-center mb-6">Cost vs. revenue impact for a typical local service business with 40+ calls per month</p>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead>

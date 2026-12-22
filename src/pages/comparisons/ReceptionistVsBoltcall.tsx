@@ -37,7 +37,7 @@ const FAQS = [
   },
   {
     q: 'Will I lose the personal touch by removing a human receptionist?',
-    a: 'For most law firms, the personal touch happens AFTER the booking is made: at the appointment, the job site, or the consultation. The receptionist call is usually transactional (book me, answer a quick question, take a message). Boltcall handles that transactional layer faster and more consistently. Your team stays focused on the high-value interactions.',
+    a: 'For most local service businesses, the personal touch happens AFTER the booking is made: at the appointment, the job site, or the consultation. The receptionist call is usually transactional (book me, answer a quick question, take a message). Boltcall handles that transactional layer faster and more consistently. Your team stays focused on the high-value interactions.',
   },
   {
     q: 'What businesses should NOT replace their receptionist with AI?',
@@ -100,7 +100,7 @@ const ReceptionistVsBoltcall: React.FC = () => {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: 'Boltcall Speed-to-Lead',
-      description: 'Speed-to-lead answering service for law firms — a human-receptionist replacement that answers calls 24/7, costs 90 percent less than a full-time human receptionist.',
+      description: 'Speed-to-lead software built first for law firms — a human-receptionist replacement that answers calls 24/7, costs 90 percent less than a full-time human receptionist.',
       brand: { '@type': 'Brand', name: 'Boltcall' },
       offers: {
         '@type': 'AggregateOffer',

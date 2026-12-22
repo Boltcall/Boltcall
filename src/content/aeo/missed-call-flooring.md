@@ -12,7 +12,7 @@ tactic: rewrite_thin
 
 # AI Missed Call Automation for Flooring Businesses
 
-**Short answer:** AI missed call automation answers a flooring business's missed calls, web forms and texts within seconds, so the caller does not move on to the next installer. Boltcall is speed-to-lead software built first for law firms, and it also works for other law firms, including flooring contractors and showrooms. It answers inbound calls and inquiries 24/7 and books the next step. This page is for flooring business owners and office managers.
+**Short answer:** AI missed call automation answers a flooring business's missed calls, web forms and texts within seconds, so the caller does not move on to the next installer. Boltcall is speed-to-lead software built first for law firms, and it also works for other local service businesses, including flooring contractors and showrooms. It answers inbound calls and inquiries 24/7 and books the next step. This page is for flooring business owners and office managers.
 
 ## What does AI missed call automation do for a flooring business?
 
@@ -24,7 +24,7 @@ Boltcall opens every call by saying it is an AI assistant and that the call is r
 
 A missed call costs a job because a homeowner or property manager asking for a flooring quote often contacts more than one business. The first one to respond usually gets the estimate visit. Installers are often on site, in a van or in a showroom with a customer, so calls go unanswered at the busiest times.
 
-Evenings and weekends are another gap, since many people shop for flooring after work. For more on this pattern, read [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [How fast should a law firm respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
+Evenings and weekends are another gap, since many people shop for flooring after work. For more on this pattern, read [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [How fast should a local service business respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
 
 ## What should the automation handle for a flooring business?
 

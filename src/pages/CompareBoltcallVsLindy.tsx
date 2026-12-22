@@ -16,7 +16,7 @@ import AnswerBlock from '../components/seo/AnswerBlock';
 const PUBLISH_DATE = '2026-05-24';
 const MODIFIED_DATE = SITE_DATE_MODIFIED;
 const TITLE = 'Boltcall vs Lindy: Purpose-Built Receptionist vs General AI Agent Platform (2026)';
-const DESCRIPTION = 'Boltcall vs Lindy AI compared honestly. Purpose-built speed-to-lead receptionist vs general-purpose AI agent builder. Which fits a law firm in 2026?';
+const DESCRIPTION = 'Boltcall vs Lindy AI compared honestly. Purpose-built speed-to-lead receptionist vs general-purpose AI agent builder. Which fits a local service business in 2026?';
 
 const CompareBoltcallVsLindy: React.FC = () => {
   useEffect(() => {
@@ -76,7 +76,7 @@ const CompareBoltcallVsLindy: React.FC = () => {
           name: 'Can Boltcall integrate with the same tools Lindy connects to?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Boltcall ships native integrations with the tools law firms actually use: Cal.com, Google Calendar, Outlook, Clio, MyCase, Jobber, ServiceTitan, HouseCallPro, and Zapier/Make for anything else. Lindy connects to 4,000+ apps but most of those (Asana, Notion, Linear, GitHub) are not relevant to a plumber, dentist, or law firm. If your stack is local-service-business standard, Boltcall covers it natively; if your stack is heavy on B2B SaaS tools, Lindy has more native breadth.',
+            text: 'Boltcall integrates natively with Google Calendar and Cal.com (Cal.com also syncs Outlook calendars), and connects to Clio, MyCase, Jobber, ServiceTitan and HouseCallPro through Zapier, Make and webhooks. There are no native Clio, MyCase or Filevine integrations. Lindy connects to 4,000+ apps but most of those (Asana, Notion, Linear, GitHub) are not relevant to a plumber, dentist, or law firm. If you need calendar booking plus Zapier or Make for the rest, Boltcall covers it; if your stack is heavy on B2B SaaS tools, Lindy has more native breadth.',
           },
         },
       ],
@@ -106,11 +106,11 @@ const CompareBoltcallVsLindy: React.FC = () => {
     { feature: 'Setup model', boltcall: 'Managed, free setup', lindy: 'DIY no-code agent builder' },
     { feature: 'Vertical-specific scripts (HVAC, dental, law, etc.)', boltcall: 'Yes, pre-tuned', lindy: 'Build it yourself from templates' },
     { feature: 'Speed-to-lead web-form SMS', boltcall: 'Yes, native', lindy: 'DIY agent workflow' },
-    { feature: 'Calendar booking', boltcall: 'Native Cal/Google/Outlook', lindy: 'Yes (Google Calendar integration)' },
+    { feature: 'Calendar booking', boltcall: 'Native Cal.com and Google Calendar (Cal.com syncs Outlook calendars)', lindy: 'Yes (Google Calendar integration)' },
     { feature: 'Appointment reminders', boltcall: 'Automated, no-show -40%', lindy: 'DIY workflow' },
     { feature: 'Post-job review automation', boltcall: 'Automated', lindy: 'DIY workflow' },
     { feature: 'Multi-agent orchestration', boltcall: 'Focused on receptionist stack', lindy: 'Yes — inbox, meetings, research, etc.' },
-    { feature: 'App integrations', boltcall: 'Local-business native (Clio, ServiceTitan, Jobber, Cal, etc.)', lindy: '4,000+ via the platform' },
+    { feature: 'App integrations', boltcall: 'Cal.com and Google Calendar natively; everything else via Zapier, Make and webhooks', lindy: '4,000+ via the platform' },
     { feature: 'Best fit', boltcall: 'Local service biz wanting turnkey receptionist + speed-to-lead', lindy: 'Technical operator orchestrating many AI agents across a wider stack' },
   ];
 
@@ -188,7 +188,7 @@ const CompareBoltcallVsLindy: React.FC = () => {
                 <div className="bg-white border border-gray-200 rounded-xl p-6">
                   <h3 className="text-xl font-bold text-blue-700 mb-3 flex items-center"><CheckCircle className="w-5 h-5 mr-2" />Boltcall wins when…</h3>
                   <ul className="space-y-2 text-gray-700 text-sm">
-                    <li>• You're a law firm and your #1 problem is phone leads slipping through</li>
+                    <li>• You're a local service business and your #1 problem is phone leads slipping through</li>
                     <li>• You want a vertical-specific intake script (HVAC, dental, law, plumbing) ready out of the box</li>
                     <li>• Voice is a primary channel and you want one shared credit pool</li>
                     <li>• You want appointment reminders + review automation included, not built</li>

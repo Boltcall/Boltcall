@@ -100,7 +100,7 @@ const TraditionalCallCentersVsBoltcall: React.FC = () => {
           name: 'Can Boltcall replace a call center entirely?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'For most law firms, yes. Boltcall handles inbound calls, SMS, form follow-ups, and appointment booking 24/7. Complex B2B enterprise sales with multi-hour negotiations may still benefit from a human agent, but the vast majority of inbound lead capture and qualification is fully covered.',
+            text: 'For most local service businesses, yes. Boltcall handles inbound calls, SMS, form follow-ups, and appointment booking 24/7. Complex B2B enterprise sales with multi-hour negotiations may still benefit from a human agent, but the vast majority of inbound lead capture and qualification is fully covered.',
           },
         },
         {
@@ -517,7 +517,7 @@ const TraditionalCallCentersVsBoltcall: React.FC = () => {
           </h2>
 
           <p className="text-gray-700 leading-relaxed mb-6">
-            Cost is usually the deciding factor for law firms comparing these two options.
+            Cost is usually the deciding factor for local service businesses comparing these two options.
             Here is a realistic breakdown of what a typical small business with 200–500 inbound leads per month
             would pay over 12 months with each solution:
           </p>
@@ -595,7 +595,7 @@ const TraditionalCallCentersVsBoltcall: React.FC = () => {
               },
               {
                 q: 'Can Boltcall replace a call center entirely?',
-                a: 'For most law firms, yes. Boltcall handles inbound calls, SMS, form follow-ups, and appointment booking 24/7. Complex B2B enterprise sales requiring multi-hour negotiations may still benefit from a human agent for closing, but the vast majority of inbound lead capture and qualification is fully automated.',
+                a: 'For most local service businesses — HVAC, dental, auto repair, law firms, real estate — yes. Boltcall handles inbound calls, SMS, form follow-ups, and appointment booking 24/7. Complex B2B enterprise sales requiring multi-hour negotiations may still benefit from a human agent for closing, but the vast majority of inbound lead capture and qualification is fully automated.',
               },
               {
                 q: 'What is the average response time for a traditional call center vs Boltcall?',
@@ -603,7 +603,7 @@ const TraditionalCallCentersVsBoltcall: React.FC = () => {
               },
               {
                 q: 'Does Boltcall work after business hours?',
-                a: 'Yes. Boltcall operates 24/7/365, including nights, weekends, and holidays. Traditional call centers are typically limited to business hours (8 AM–6 PM), which means up to 66% of the day goes unmonitored. For businesses where leads come in evenings or weekends — which includes most law firms — that is a significant and measurable revenue leak.',
+                a: 'Yes. Boltcall operates 24/7/365, including nights, weekends, and holidays. Traditional call centers are typically limited to business hours (8 AM–6 PM), which means up to 66% of the day goes unmonitored. For businesses where leads come in evenings or weekends — which includes most local service businesses — that is a significant and measurable revenue leak.',
               },
               {
                 q: 'How long does it take to set up Boltcall compared to a call center?',

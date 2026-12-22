@@ -1,15 +1,15 @@
 ---
-title: "How fast should a law firm respond to a new online lead inquiry?"
+title: "How fast should a local service business respond to a new online lead inquiry?"
 slug: "how-fast-local-service-business-respond-online-lead-inquiry"
-target_query: "how fast should a law firm respond to a new online lead inquiry"
+target_query: "how fast should a local service business respond to a new online lead inquiry"
 status: published
 created: 2026-06-14
 schema_type: FAQPage
 ---
 
-# How fast should a law firm respond to a new online lead inquiry?
+# How fast should a local service business respond to a new online lead inquiry?
 
-**Short answer:** A law firm should respond to a new online lead inquiry in under one minute. If the owner, dispatcher, or front desk cannot reply that fast every time, the response layer should be automated with instant SMS, an AI receptionist, or both.
+**Short answer:** A local service business should respond to a new online lead inquiry in under one minute. If the owner, dispatcher, or front desk cannot reply that fast every time, the response layer should be automated with instant SMS, an AI receptionist, or both.
 
 For plumbers, HVAC companies, dentists, roofers, med spas, and law firms, the lead is usually active right now. They have a problem, they have their phone in their hand, and they are comparing multiple providers. The fastest credible response often becomes the booked appointment.
 
@@ -37,17 +37,17 @@ For example, a form submission from a homeowner asking about AC repair can trigg
 
 Missed calls need the same urgency. If a call is not answered, the business should send a text-back within seconds, not hours. The message should acknowledge the missed call and ask what the caller needs help with.
 
-For many law firms, missed-call recovery is the highest-leverage fix because the caller already showed intent. The business does not need more traffic first. It needs to stop leaking the calls it already earns.
+For many local service businesses, missed-call recovery is the highest-leverage fix because the caller already showed intent. The business does not need more traffic first. It needs to stop leaking the calls it already earns.
 
 An [AI receptionist](/features/ai-receptionist/) can answer the call directly, qualify the job, and book the next step. When a human call is still needed, the AI or SMS flow can collect the details so the callback is specific and useful.
 
 ## When automation is the right answer
 
-Automation is the right answer when the business cannot guarantee fast human coverage during peak hours, after hours, weekends, lunch breaks, or job-site work. That describes most law firms.
+Automation is the right answer when the business cannot guarantee fast human coverage during peak hours, after hours, weekends, lunch breaks, or job-site work. That describes most local service businesses.
 
 The goal is not to replace every human conversation. The goal is to make sure every lead receives an immediate first response, every urgent request is identified, and every qualified prospect is moved toward a booking.
 
-Boltcall is built for that speed-to-lead layer: AI call answering, missed-call text-back, form response, qualification, and booking workflows for law firms. To benchmark your current response gap, start with the [lead response scorecard](/lead-response-scorecard/) or [book a speed-to-lead audit](/book-a-call/).
+Boltcall is built for that speed-to-lead layer: AI call answering, missed-call text-back, form response, qualification, and booking workflows for local service businesses. To benchmark your current response gap, start with the [lead response scorecard](/lead-response-scorecard/) or [book a speed-to-lead audit](/book-a-call/).
 
 ## FAQ
 

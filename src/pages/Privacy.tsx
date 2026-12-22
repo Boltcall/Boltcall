@@ -50,7 +50,7 @@ const Privacy: React.FC = () => {
             <h2 className="text-2xl font-bold text-gray-900">1. Who We Are (Data Controller)</h2>
           </div>
           <div className="text-gray-700 leading-relaxed space-y-3 text-sm">
-            <p><strong>Boltcall</strong> is a speed-to-lead SaaS platform that uses AI voice agents and automated messaging to help law firms respond to inbound leads instantly.</p>
+            <p><strong>Boltcall</strong> is a speed-to-lead SaaS platform that uses AI voice agents and automated messaging to help local service businesses respond to inbound leads instantly.</p>
             <p><strong>Data Controller:</strong> Boltcall (operated by Noam Yakoby, Israel). Under the Israeli Privacy Protection Law (PPL) 5741-1981, Boltcall is the <em>Database Owner</em> and, where processing data on behalf of customers, also a <em>Database Holder</em>.</p>
             <p><strong>Contact:</strong> <a href="mailto:privacy@boltcall.org" className="text-blue-600 hover:underline">privacy@boltcall.org</a></p>
             <p className="text-gray-500">Database registration: Boltcall is assessing whether data volumes trigger mandatory registration with the Israeli Registrar of Databases under PPL Amendment 13. We will register when required.</p>

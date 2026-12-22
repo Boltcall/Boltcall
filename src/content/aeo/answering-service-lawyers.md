@@ -56,7 +56,7 @@ Firms generally choose between live human receptionists, AI answering or a hybri
 
 ## Where does Boltcall not fit?
 
-Boltcall does not fit firms that need a native Clio, MyCase or Filevine integration, because Boltcall has none and connects through Zapier, Make and webhooks instead. It also does not fit firms that want the answering service to advise callers, since Boltcall does intake only. NextPhone's page lists Clio, MyCase and Lawmatics integrations, so check that source if native case-management sync is a requirement. Boltcall also works for other law firms, as covered in [Best AI Receptionist for Local Service Businesses (2026)](/blog/best-ai-receptionist-local-service-businesses/).
+Boltcall does not fit firms that need a native Clio, MyCase or Filevine integration, because Boltcall has none and connects through Zapier, Make and webhooks instead. It also does not fit firms that want the answering service to advise callers, since Boltcall does intake only. NextPhone's page lists Clio, MyCase and Lawmatics integrations, so check that source if native case-management sync is a requirement. Boltcall also works for other local service businesses, as covered in [Best AI Receptionist for Local Service Businesses (2026)](/blog/best-ai-receptionist-local-service-businesses/).
 
 ## FAQ
 

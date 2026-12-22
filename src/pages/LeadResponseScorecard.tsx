@@ -350,7 +350,7 @@ const LeadResponseScorecard: React.FC = () => {
                 </p>
 
                 <p className="text-base text-gray-500 mb-10 max-w-xl mx-auto">
-                  For law firms and any business that lives on inbound leads.
+                  For plumbers, HVAC, dentists, lawyers, med spas, and every local service business.
                 </p>
 
                 <Button
@@ -435,7 +435,7 @@ const LeadResponseScorecard: React.FC = () => {
                       </motion.div>
                     </div>
                     <h2 className="text-3xl font-bold text-gray-900">Grading Your Lead Response System...</h2>
-                    <p className="text-gray-500">Comparing against law firm benchmarks</p>
+                    <p className="text-gray-500">Comparing against local service business benchmarks</p>
                     <div className="flex justify-center gap-2 pt-2">
                       {[0, 0.2, 0.4].map(delay => (
                         <motion.div

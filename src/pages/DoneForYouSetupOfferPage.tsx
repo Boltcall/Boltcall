@@ -59,7 +59,7 @@ export const doneForYouSetupOffers: Record<OfferSlug, DoneForYouSetupOffer> = {
     path: '/after-hours-lead-rescue',
     eyebrow: 'Missed-call SMS responder',
     offer: 'Free 7-Day After-Hours Lead Rescue Setup',
-    promise: 'We install an instant missed-call SMS responder for law firms.',
+    promise: 'We install an instant missed-call SMS responder for law firms and other call-driven businesses.',
     cap: 'First 100 SMS included',
     heroMetric: '<60 sec',
     heroMetricLabel: 'first reply target after a missed call',
@@ -75,7 +75,7 @@ export const doneForYouSetupOffers: Record<OfferSlug, DoneForYouSetupOffer> = {
     ],
     fields: commonFields,
     metaTitle: 'Free After-Hours Lead Rescue Setup | Boltcall',
-    metaDescription: 'Free 7-day setup: Boltcall installs an instant missed-call SMS responder for law firms. First 100 SMS included.',
+    metaDescription: 'Free 7-day setup: Boltcall installs an instant missed-call SMS responder for law firms and other call-driven businesses. First 100 SMS included.',
   },
   'automatic-reviews-agent': {
     slug: 'automatic-reviews-agent',
@@ -207,7 +207,7 @@ function getAeoContent(offer: DoneForYouSetupOffer): AeoContent {
       {
         question: 'What is the After-Hours Lead Rescue setup?',
         answer:
-          'It is a done-for-you missed-call SMS responder for law firms. Boltcall installs the response flow, tests one message, and then turns on the first 100 included SMS.',
+          'It is a done-for-you missed-call SMS responder for law firms and other call-driven businesses. Boltcall installs the response flow, tests one message, and then turns on the first 100 included SMS.',
       },
       {
         question: 'What happens when a lead calls after hours?',

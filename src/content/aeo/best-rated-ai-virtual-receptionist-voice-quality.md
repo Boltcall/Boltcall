@@ -79,7 +79,7 @@ If it fails any of these, voice quality is too weak for a customer-facing line.
 
 ## Bottom Line
 
-For voice quality, **Boltcall, Numa, and Air.ai** are the clear leaders in 2026 — all three use modern ElevenLabs or Cartesia voice engines with sub-300ms latency. For law firms, Boltcall edges out the others because the same voice quality is paired with native booking integrations and flat-rate pricing. Always run the 5-minute test above before committing to any provider.
+For voice quality, **Boltcall, Numa, and Air.ai** are the clear leaders in 2026 — all three use modern ElevenLabs or Cartesia voice engines with sub-300ms latency. For local service businesses, Boltcall edges out the others because the same voice quality is paired with native booking integrations and flat-rate pricing. Always run the 5-minute test above before committing to any provider.
 
 ---
 

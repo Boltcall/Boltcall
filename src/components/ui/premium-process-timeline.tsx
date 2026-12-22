@@ -314,7 +314,7 @@ const TABS: TabData[] = [
       'Responds in under 5 seconds',
       'Qualifies & books via SMS',
       'Handles objections & follow-ups',
-      'Works for any law firm',
+      'Works for any local service business',
     ],
     illustration: <SMSIllustration />,
   },

@@ -9,7 +9,7 @@ schema_type: Article
 
 # Speed to Lead: Why the First Business to Respond Wins the Job
 
-**Speed to lead** is the time between a prospect reaching out and your business answering them. For law firms, it is the single number that decides who wins the job. The plumber, dentist, roofer, or lawyer who responds first almost always books the work, and everyone who calls back an hour later is competing for a customer who is already gone.
+**Speed to lead** is the time between a prospect reaching out and your business answering them. For local service businesses, it is the single number that decides who wins the job. The plumber, dentist, roofer, or lawyer who responds first almost always books the work, and everyone who calls back an hour later is competing for a customer who is already gone.
 
 This is not a soft branding idea. It is how buying actually happens when someone has an urgent problem and three tabs open.
 
@@ -33,7 +33,7 @@ The research backs this up. Studies of inbound lead response have found that con
 
 ## The Real Cost of Slow Response
 
-Most law firms think they have a lead generation problem. They are spending on ads, ranking on Google, and buying lists. But the leads are coming in. They are just dying in the gap between arrival and answer.
+Most local service businesses think they have a lead generation problem. They are spending on ads, ranking on Google, and buying lists. But the leads are coming in. They are just dying in the gap between arrival and answer.
 
 Here is where the money leaks:
 
@@ -44,7 +44,7 @@ Here is where the money leaks:
 
 Every one of these gaps is a paid lead handed to a competitor for free. You already spent the money to make the phone ring. Losing the lead to slow response is the most expensive mistake in the funnel, because you pay for it twice, once in ad spend and once in lost revenue.
 
-If you want to see how this plays out in your trade, read [how fast a contractor should respond to a new lead](/blog/how-fast-contractor-respond-new-lead/) and [speed-to-lead software for law firms](/blog/speed-to-lead-software-local-service-business/).
+If you want to see how this plays out in your trade, read [how fast a contractor should respond to a new lead](/blog/how-fast-contractor-respond-new-lead/) and [speed-to-lead software for local service businesses](/blog/speed-to-lead-software-local-service-business/).
 
 ## How to Actually Win the Speed to Lead Race
 

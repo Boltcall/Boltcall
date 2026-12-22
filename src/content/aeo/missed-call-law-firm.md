@@ -1,7 +1,7 @@
 ---
 title: "AI Missed Call Automation for Law Firm Businesses"
 slug: missed-call-law-firm
-target_query: "AI missed call automation for law firms"
+target_query: "AI missed call automation for law firm businesses"
 status: published
 created: 2026-08-13
 updated: 2026-11-22
@@ -18,7 +18,7 @@ tactic: rewrite_thin
 
 It closes the gap between a potential client's first contact and the firm's first response. The first firm to call a potential client back usually signs the case, so a voicemail box is a real cost. Boltcall answers and books every new inquiry in seconds, 24/7, whether it arrives as an inbound call, a missed call, a web form or a text.
 
-Boltcall is built for personal injury, family, criminal defense, immigration and estate planning firms. It also works for other law firms.
+Boltcall is built for personal injury, family, criminal defense, immigration and estate planning firms. It also works for other local service businesses.
 
 ## What happens when Boltcall handles a call?
 

@@ -34,7 +34,7 @@ A locksmith working alone can only respond fast if something other than the tech
 
 Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish. Boltcall opens every call by saying it is an AI assistant and that the call is recorded. Boltcall books into Google Calendar and Cal.com, and connects to other tools through Zapier, Make and webhooks.
 
-One honest caveat: Boltcall is built first for law firm intake and also works for other law firms, including locksmiths. Test the locksmith fit on a call rather than assuming it. Boltcall uses a flat monthly subscription with free setup and a 30-day money-back guarantee, with details on [pricing](/pricing/). For a wider comparison, see [Best AI Receptionist for Local Service Businesses (2026)](/blog/best-ai-receptionist-local-service-businesses/).
+One honest caveat: Boltcall is built first for law firm intake and also works for other local service businesses, including locksmiths. Test the locksmith fit on a call rather than assuming it. Boltcall uses a flat monthly subscription with free setup and a 30-day money-back guarantee, with details on [pricing](/pricing/). For a wider comparison, see [Best AI Receptionist for Local Service Businesses (2026)](/blog/best-ai-receptionist-local-service-businesses/).
 
 ## How do you check your own response time?
 

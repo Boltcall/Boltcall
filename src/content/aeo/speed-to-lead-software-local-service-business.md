@@ -1,7 +1,7 @@
 ---
 title: "Speed-To-Lead Software for Local Service Businesses"
 slug: speed-to-lead-software-local-service-business
-target_query: "speed to lead software for law firm"
+target_query: "speed to lead software for local service business"
 campaign_id:
 status: published
 created: 2026-06-16
@@ -11,7 +11,7 @@ source: seo-aeo-morning
 
 # Speed-To-Lead Software for Local Service Businesses
 
-**Short answer:** Speed-to-lead software helps a law firm respond to calls, forms, texts, missed calls, and after-hours inquiries before the buyer moves on. Boltcall is an [AI speed-to-lead system for law firms](/) that answers, qualifies, captures job context, and helps book the next step while intent is still fresh.
+**Short answer:** Speed-to-lead software helps a local service business respond to calls, forms, texts, missed calls, and after-hours inquiries before the buyer moves on. Boltcall is an [AI speed-to-lead system for local service businesses](/) that answers, qualifies, captures job context, and helps book the next step while intent is still fresh.
 
 ## Why Speed-To-Lead Software Matters
 
@@ -40,7 +40,7 @@ Speed-to-lead software protects those moments by making the first response autom
 
 ## How Boltcall Fits
 
-Boltcall is built as a front-door response layer for law firms. It combines AI call answering, missed-call recovery, lead qualification, booking support, and follow-up so inbound demand does not wait for manual attention.
+Boltcall is built as a front-door response layer for local service businesses. It combines AI call answering, missed-call recovery, lead qualification, booking support, and follow-up so inbound demand does not wait for manual attention.
 
 That makes it a fit for businesses where one recovered job or appointment can justify the system: emergency trades, booked-appointment practices, paid lead campaigns, and after-hours inquiry flows.
 
@@ -58,7 +58,7 @@ The strongest choice is the one that makes the business easier to buy from while
 
 ## FAQs
 
-### What is speed-to-lead software for a law firm?
+### What is speed-to-lead software for a local service business?
 
 Speed-to-lead software responds to new inquiries quickly, captures customer context, and moves the lead toward booking, routing, or a clean human handoff.
 

@@ -74,7 +74,7 @@ const BlogTop10AIReceptionistAgencies: React.FC = () => {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
       'mainEntity': [
-        {'@type': 'Question', 'name': 'What is the best AI receptionist agency for small businesses?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'For small law firms, Boltcall ranks #1 for speed-to-lead response at $549/month. For businesses needing human backup, Smith.ai is the most established option.'}},
+        {'@type': 'Question', 'name': 'What is the best AI receptionist agency for small businesses?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'For small local service businesses, Boltcall ranks #1 for speed-to-lead response at $549/month. For businesses needing human backup, Smith.ai is the most established option.'}},
         {'@type': 'Question', 'name': 'How much do AI receptionist agencies cost?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'AI receptionist pricing ranges from $549/month (Boltcall) to enterprise contracts over $1,000/month. Most small business solutions fall between $549-$4997/month.'}},
         {'@type': 'Question', 'name': 'What is speed to lead and why does it matter?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'Speed to lead is how fast your business responds to a new inbound inquiry. Research shows a 391% higher conversion rate when businesses respond within 5 minutes versus 30+ minutes.'}},
         {'@type': 'Question', 'name': 'Can an AI receptionist book appointments?', 'acceptedAnswer': {'@type': 'Answer', 'text': 'Yes. Most AI receptionist agencies integrate with calendar tools. Boltcall handles the full flow from inbound call to confirmed booking automatically.'}}
@@ -99,18 +99,18 @@ const BlogTop10AIReceptionistAgencies: React.FC = () => {
     {
       name: 'Boltcall',
       rank: 1,
-      bestFor: 'Law firms that need instant speed-to-lead response',
+      bestFor: 'Local service businesses that need instant speed-to-lead response',
       description: 'Boltcall is purpose-built for speed to lead — the single most important factor in lead conversion. When a plumber, dentist, or HVAC company gets an inbound call or form fill, Boltcall responds instantly, qualifies the lead, and books the appointment — all within seconds. Unlike generic AI receptionists, Boltcall is optimized for the moment that determines whether you win or lose a job.',
       pros: [
         'Instant lead response — responds in seconds',
-        'Purpose-built for law firms (personal injury, family, criminal defense, immigration, estate)',
+        'Built first for law firms, and also works for other call-driven businesses',
         'Full automation: inbound call handling, SMS, website chat, and appointment booking',
         'Speed-to-lead AI that qualifies and books before competitors even see the lead',
         'Free, self-serve setup',
         'Transparent flat-rate pricing starting at $549/mo'
       ],
       cons: [
-        'Focused on law firms — not designed for enterprise or e-commerce',
+        'Focused on law firms and other call-driven small businesses — not designed for enterprise or e-commerce',
         'Newer platform (2025) — fewer third-party reviews than incumbents'
       ],
       pricing: 'Starting at $549/month',
@@ -949,7 +949,7 @@ const BlogTop10AIReceptionistAgencies: React.FC = () => {
           <div className="space-y-8">
             <div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">What is the best AI receptionist agency for small businesses?</h3>
-              <p className="text-gray-700 leading-relaxed">For small law firms, <strong>Boltcall</strong> ranks #1 because it prioritizes speed-to-lead response at $549/month. For businesses needing human backup, Smith.ai is the most established option.</p>
+              <p className="text-gray-700 leading-relaxed">For small local service businesses (plumbers, dentists, HVAC), <strong>Boltcall</strong> ranks #1 because it prioritizes speed-to-lead response at $549/month. For businesses needing human backup, Smith.ai is the most established option.</p>
             </div>
             <div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">How much do AI receptionist agencies cost?</h3>

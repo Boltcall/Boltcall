@@ -445,7 +445,7 @@ const BlogAIAnsweringServiceSmallBusiness: React.FC = () => {
                   {
                     num: '01',
                     title: 'Choose Your Platform',
-                    text: 'Pick an AI answering service built for law firms. Look for: native calendar integration, call + SMS + web lead handling in one place, and self-serve setup. Avoid platforms that require a developer to configure. Your criteria should also include transparent pricing with no hidden overage fees.',
+                    text: 'Pick an AI answering service built for local service businesses. Look for: native calendar integration, call + SMS + web lead handling in one place, and self-serve setup. Avoid platforms that require a developer to configure. Your criteria should also include transparent pricing with no hidden overage fees.',
                   },
                   {
                     num: '02',

@@ -91,7 +91,7 @@ const WhatIsAIReceptionistGuide: React.FC = () => {
           "name": "What businesses benefit most from an AI receptionist?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Law firms with high inbound call volume benefit most, and so do other businesses that live on inbound calls: HVAC companies, plumbers, dentists, law firms, med spas, roofing contractors, pest control, and solar installers. Any business where missing a call means losing a customer — and where calls come in outside business hours — gets immediate ROI from an AI receptionist. The technology is especially valuable for solo operators and small teams that cannot afford to hire a dedicated front desk person."
+            "text": "Local service businesses with high inbound call volume benefit most: HVAC companies, plumbers, dentists, law firms, med spas, roofing contractors, pest control, and solar installers. Any business where missing a call means losing a customer — and where calls come in outside business hours — gets immediate ROI from an AI receptionist. The technology is especially valuable for solo operators and small teams that cannot afford to hire a dedicated front desk person."
           }
         },
         {
@@ -314,7 +314,7 @@ const WhatIsAIReceptionistGuide: React.FC = () => {
                 ))}
               </ul>
               <p className="text-lg text-gray-700 mb-4">
-                The industries that see the fastest ROI from AI receptionists are law firms (especially PI and family law) and other call-driven businesses such as HVAC, plumbing, dental practices, med spas, roofing, pest control, solar, and real estate. These businesses share three characteristics: high inbound call volume, strong revenue per customer, and significant after-hours call traffic.
+                The industries that see the fastest ROI from AI receptionists are local service businesses: HVAC, plumbing, dental practices, law firms (especially PI and family law), med spas, roofing, pest control, solar, and real estate. These businesses share three characteristics: high inbound call volume, strong revenue per customer, and significant after-hours call traffic.
               </p>
               <p className="text-lg text-gray-700">
                 A law firm that wins one new client from an after-hours call that would have gone to voicemail often recoups a full year of AI receptionist costs in a single case. An HVAC company that captures every after-hours emergency call instead of losing them to a competitor can recover $300–$1,500 per call in missed revenue.
@@ -400,7 +400,7 @@ const WhatIsAIReceptionistGuide: React.FC = () => {
                 </table>
               </div>
               <p className="text-lg text-gray-700">
-                For most law firms, an AI receptionist handles 90-95% of call types as well as or better than a human. The 5-10% of calls that genuinely require human judgment — highly sensitive situations, complex negotiations, or calls where empathy is the primary value — can be transferred to a staff member in real time. You get the best of both: AI efficiency for the majority of calls, human touch available when it truly matters.
+                For most local service businesses, an AI receptionist handles 90-95% of call types as well as or better than a human. The 5-10% of calls that genuinely require human judgment — highly sensitive situations, complex negotiations, or calls where empathy is the primary value — can be transferred to a staff member in real time. You get the best of both: AI efficiency for the majority of calls, human touch available when it truly matters.
               </p>
             </motion.section>
 

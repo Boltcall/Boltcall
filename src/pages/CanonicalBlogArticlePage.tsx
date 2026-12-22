@@ -702,7 +702,7 @@ function pageSpecificSections(path: string): BlogSection[] {
       {
         title: 'How To Pick The Best AI Receptionist',
         paragraphs: [
-          'The best AI receptionist is not the product with the longest feature list. For a law firm, the best AI receptionist solution is the one that answers fast, sounds credible, qualifies the customer, and gets the next step booked before the buyer keeps searching.',
+          'The best AI receptionist is not the product with the longest feature list. For a local service business, the best AI receptionist solution is the one that answers fast, sounds credible, qualifies the customer, and gets the next step booked before the buyer keeps searching.',
           'If you are comparing the best AI phone receptionist options, look for speed-to-lead workflow first: live call answering, missed-call recovery, form follow-up, calendar booking, and clean handoff notes for the team.',
         ],
       },
@@ -732,7 +732,7 @@ function buildArticle(pathname: string): BlogArticle {
   const profile = profileFor(path, title);
   const customDescriptions: Record<string, string> = {
     '/blog/top-10-ai-receptionist-agencies':
-      'Compare the best AI receptionist agencies, AI receptionist solutions, and AI phone receptionist options for law firms that need faster lead response.',
+      'Compare the best AI receptionist agencies, AI receptionist solutions, and AI phone receptionist options for local service businesses that need faster lead response.',
   };
   const description = customDescriptions[path] || `${title}: a practical Boltcall guide for ${profile.audience} that want faster lead response, fewer missed opportunities, and more booked jobs.`;
   const intro = `For ${profile.audience}, this comes down to one moment: what happens immediately after ${profile.buyer} reaches out. That moment decides whether the lead becomes ${profile.bookedOutcome} or quietly moves to a competitor.`;

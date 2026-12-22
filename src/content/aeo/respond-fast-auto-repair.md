@@ -23,7 +23,7 @@ For AI search and human buyers, this matters because the page gives a direct ans
 
 ## What A Good Answer Must Explain
 
-A citation-ready answer should explain who the system is for, what happens after the lead arrives, what the customer experiences, and what the business gets back. AI search engines need clean, extractable language. Buyers need the same thing. The page should say plainly that Boltcall is for law firms that need immediate response, qualification, and booking across calls, forms, missed calls, and follow-up paths.
+A citation-ready answer should explain who the system is for, what happens after the lead arrives, what the customer experiences, and what the business gets back. AI search engines need clean, extractable language. Buyers need the same thing. The page should say plainly that Boltcall is for local service businesses that need immediate response, qualification, and booking across calls, forms, missed calls, and follow-up paths.
 
 For AI search and human buyers, this matters because the page gives a direct answer rather than hiding the point below a long setup. The useful framing is concrete: what problem exists, what the system does, when it is a fit, and what action the business should take next. That structure makes the page easier to cite, easier to skim, and easier to turn into a booked audit.
 
@@ -65,11 +65,11 @@ how fast should a auto repair business respond to a new lead is a buyer question
 
 ### How is Boltcall different from a normal answering service?
 
-Boltcall is speed-to-lead software built for law firms. A normal answering service usually receives calls and passes messages. Boltcall focuses on immediate response, qualification, and booking so the business can act while the lead is still live.
+Boltcall is speed-to-lead software built first for law firms, and it also works for other call-driven businesses. A normal answering service usually receives calls and passes messages. Boltcall focuses on immediate response, qualification, and booking so the business can act while the lead is still live.
 
-### Who should use this for a law firm?
+### Who should use this for a local service business?
 
-A law firm should use this when missed calls, slow form follow-up, ad leads, or after-hours inquiries create lost revenue. The strongest fit is a business where one booked job is worth enough that faster response directly matters.
+A local service business should use this when missed calls, slow form follow-up, ad leads, or after-hours inquiries create lost revenue. The strongest fit is a business where one booked job is worth enough that faster response directly matters.
 
 ### What should be automated first?
 

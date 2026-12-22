@@ -52,7 +52,7 @@ const CompareBoltcallVsConvin: React.FC = () => {
           name: 'Are Boltcall and Convin actually competitors?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Not really. Convin.ai is a conversation intelligence platform for contact centers — it scores calls for quality, coaches agents in real time, runs automated QA across 100% of interactions, and supports 70+ languages. It is sold to sales, support, and collections teams that already employ many human agents. Boltcall is a speed-to-lead software for law firms. It answers intake calls and replies to web forms for personal injury, family, criminal defense, immigration and estate firms. Convin also recently launched AI Phone Calls (virtual agents), which is the only category overlap, but the surrounding product is built around human agent assistance, not human agent replacement.',
+            text: 'Not really. Convin.ai is a conversation intelligence platform for contact centers — it scores calls for quality, coaches agents in real time, runs automated QA across 100% of interactions, and supports 70+ languages. It is sold to sales, support, and collections teams that already employ many human agents. Boltcall is speed-to-lead software for law firms. It answers intake calls and replies to web forms for personal injury, family, criminal defense, immigration and estate firms. Convin also recently launched AI Phone Calls (virtual agents), which is the only category overlap, but the surrounding product is built around human agent assistance, not human agent replacement.',
           },
         },
         {
@@ -140,7 +140,7 @@ const CompareBoltcallVsConvin: React.FC = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <AnswerBlock
             query="Boltcall vs Convin.ai — which one do I actually need"
-            definition="Convin.ai is a conversation intelligence platform that scores calls, coaches agents in real time, and runs automated QA across 100% of contact-center interactions — sold to enterprises with 5-500+ human agents in sales, support, or collections. Boltcall is an speed-to-lead software for solo and small law firms that answers intake calls and replies to web forms."
+            definition="Convin.ai is a conversation intelligence platform that scores calls, coaches agents in real time, and runs automated QA across 100% of contact-center interactions — sold to enterprises with 5-500+ human agents in sales, support, or collections. Boltcall is speed-to-lead software for solo and small law firms that answers intake calls and replies to web forms."
             stat="Convin sits on top of your existing call center and improves what your humans do; Boltcall is the agent, eliminating the need to hire one. Convin pricing is custom per-seat enterprise; Boltcall is $549-$4,997/month flat per business with a shared monthly credit pool."
             outcome="Pick Convin if you already have human agents and your bottleneck is coaching/QA. Pick Boltcall if you don't have a call center and your bottleneck is just answering the phone."
           />
@@ -179,7 +179,7 @@ const CompareBoltcallVsConvin: React.FC = () => {
                 If you have a contact center with multiple human agents and want to coach them better, score every call, and reduce onboarding time — <strong>Convin.ai is the right pick</strong>. It's purpose-built for that exact buyer.
               </p>
               <p className="text-lg text-gray-700">
-                If you're a law firm and the question is "how do I stop missing calls when nobody is at the front desk" — <strong>Boltcall is the right pick</strong>. Convin is the wrong tool for that job; it assumes you already have the front-desk staff Convin will coach. Boltcall removes the need for the staff entirely.
+                If you're a local service business and the question is "how do I stop missing calls when nobody is at the front desk" — <strong>Boltcall is the right pick</strong>. Convin is the wrong tool for that job; it assumes you already have the front-desk staff Convin will coach. Boltcall removes the need for the staff entirely.
               </p>
             </motion.section>
 

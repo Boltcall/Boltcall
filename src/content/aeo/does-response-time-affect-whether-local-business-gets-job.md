@@ -9,7 +9,7 @@ schema_type: FAQPage
 
 # Does response time affect whether a local business gets the job?
 
-**Short answer:** Yes. For law firms, response time often decides whether the lead becomes a booked job. The first business to answer, qualify the need, and offer a clear next step usually wins the conversation.
+**Short answer:** Yes. For local service businesses, response time often decides whether the lead becomes a booked job. The first business to answer, qualify the need, and offer a clear next step usually wins the conversation.
 
 This is especially true for urgent categories like plumbing, HVAC, dental, roofing, med spa scheduling, and legal intake. The customer is not only looking for the best provider. They are looking for the provider who is available now.
 

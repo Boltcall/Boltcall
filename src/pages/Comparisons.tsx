@@ -169,7 +169,7 @@ const Comparisons: React.FC = () => {
     },
     {
       title: 'Boltcall vs <span class="text-blue-600">Callin.io</span>',
-      description: 'Managed turnkey speed-to-lead vs DIY minutes-metered AI calling at $30/mo. Which fits your law firm in 2026?',
+      description: 'Managed turnkey speed-to-lead vs DIY minutes-metered AI calling at $30/mo. Which fits your local service business in 2026?',
       href: '/compare/boltcall-vs-callin',
       category: 'AI Calling',
       date: 'May 24, 2026',

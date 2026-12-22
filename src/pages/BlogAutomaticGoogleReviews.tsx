@@ -734,7 +734,7 @@ const BlogAutomaticGoogleReviews: React.FC = () => {
       <section className="bg-white py-12 border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl font-bold text-gray-900 mb-2 text-center">Google Review Impact by Business Type: Data Overview</h2>
-          <p className="text-gray-500 text-sm text-center mb-6">How Google review volume and rating affect revenue for law firms</p>
+          <p className="text-gray-500 text-sm text-center mb-6">How Google review volume and rating affect revenue for local service businesses</p>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead>
