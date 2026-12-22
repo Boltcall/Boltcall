@@ -100,7 +100,7 @@ const ReceptionistVsBoltcall: React.FC = () => {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: 'Boltcall Speed-to-Lead',
-      description: 'Speed-to-lead answering service for local service businesses — a human-receptionist replacement that answers calls 24/7, costs 90 percent less than a full-time human receptionist.',
+      description: 'Speed-to-lead software built first for law firms — a human-receptionist replacement that answers calls 24/7, costs 90 percent less than a full-time human receptionist.',
       brand: { '@type': 'Brand', name: 'Boltcall' },
       offers: {
         '@type': 'AggregateOffer',

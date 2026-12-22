@@ -406,7 +406,7 @@ const BlogSpeedToLeadLawFirms: React.FC = () => {
 
                 <h3 className="text-2xl font-bold text-gray-900 mt-8 mb-4">Layer 3: Calendar booking automation</h3>
                 <p>
-                  Every qualified lead becomes a booked consultation before the conversation ends. The AI connects to the firm's calendar system — Google Calendar, Clio, MyCase, or any major legal practice management platform — and offers real available slots. The prospective client confirms, receives an automated reminder, and arrives at the consultation with the attorney already briefed on their intake summary.
+                  Every qualified lead becomes a booked consultation before the conversation ends. The AI connects to the firm's calendar, Google Calendar or Cal.com, and offers real available slots. Case-management tools such as Clio or MyCase connect through Zapier, Make or webhooks, not natively. The prospective client confirms, receives an automated reminder, and arrives at the consultation with the attorney already briefed on their intake summary.
                 </p>
                 <p>
                   The key distinction from a traditional answering service is that no callback is promised. The prospective client leaves the interaction with a confirmed appointment on the calendar, not a vague assurance that someone will be in touch. That certainty eliminates the interval during which they might call and retain a competing firm.

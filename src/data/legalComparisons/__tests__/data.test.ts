@@ -3,6 +3,9 @@ import ruby from '../ruby';
 import answeringLegal from '../answeringLegal';
 import lexReception from '../lexReception';
 import abbyConnect from '../abbyConnect';
+import legalClerk from '../legalClerk';
+import lexiDesk from '../lexiDesk';
+import caseGen from '../caseGen';
 import {
   ROUNDUP,
   SERVICES,
@@ -17,7 +20,7 @@ import {
 
 // Each entry: a comparison data set with its own sources table.
 // Add each new head-to-head data file to the first list.
-const headToHead = [smithAi, ruby, answeringLegal, lexReception, abbyConnect];
+const headToHead = [smithAi, ruby, answeringLegal, lexReception, abbyConnect, legalClerk, lexiDesk, caseGen];
 const pages = [
   ...headToHead.map((d) => ({ name: d.competitor, sources: d.sources, blob: d })),
   {

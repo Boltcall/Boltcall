@@ -311,6 +311,10 @@ const CompareBoltcallVsBirdeye = React.lazy(() => import('../pages/CompareBoltca
 const CompareBoltcallVsEmitrr = React.lazy(() => import('../pages/CompareBoltcallVsEmitrr'));
 const CompareBoltcallVsCalomation = React.lazy(() => import('../pages/CompareBoltcallVsCalomation'));
 const CompareBoltcallVsSmithAi = React.lazy(() => import('../pages/CompareBoltcallVsSmithAi'));
+const CompareBoltcallVsLegalClerk = React.lazy(() => import('../pages/CompareBoltcallVsLegalClerk'));
+const CompareBoltcallVsLexidesk = React.lazy(() => import('../pages/CompareBoltcallVsLexidesk'));
+const CompareBoltcallVsCaseGen = React.lazy(() => import('../pages/CompareBoltcallVsCaseGen'));
+const SmithAiAlternatives = React.lazy(() => import('../pages/SmithAiAlternatives'));
 const CompareBoltcallVsRuby = React.lazy(() => import('../pages/CompareBoltcallVsRuby'));
 const CompareBoltcallVsAnsweringLegal = React.lazy(() => import('../pages/CompareBoltcallVsAnsweringLegal'));
 const CompareBoltcallVsLexReception = React.lazy(() => import('../pages/CompareBoltcallVsLexReception'));
@@ -844,6 +848,10 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/compare/boltcall-vs-emitrr" element={<CompareBoltcallVsEmitrr />} />
         <Route path="/compare/boltcall-vs-calomation" element={<CompareBoltcallVsCalomation />} />
         <Route path="/compare/boltcall-vs-smith-ai" element={<CompareBoltcallVsSmithAi />} />
+        <Route path="/compare/boltcall-vs-legalclerk" element={<CompareBoltcallVsLegalClerk />} />
+        <Route path="/compare/boltcall-vs-lexidesk" element={<CompareBoltcallVsLexidesk />} />
+        <Route path="/compare/boltcall-vs-casegen" element={<CompareBoltcallVsCaseGen />} />
+        <Route path="/compare/smith-ai-alternatives" element={<SmithAiAlternatives />} />
         <Route path="/compare/boltcall-vs-ruby" element={<CompareBoltcallVsRuby />} />
         <Route path="/compare/boltcall-vs-answering-legal" element={<CompareBoltcallVsAnsweringLegal />} />
         <Route path="/compare/boltcall-vs-lex-reception" element={<CompareBoltcallVsLexReception />} />

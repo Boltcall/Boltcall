@@ -4,6 +4,7 @@ import { Calendar, Check, ChevronDown, Clock, Mic, PhoneMissed, Shield, Zap, Fil
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import LawFirmPricingBand, { lawFirmSoftwareSchema } from '../components/LawFirmPricingBand';
 import { updateMetaDescription } from '../lib/utils';
 import { PRACTICE_AREAS } from '../data/practiceAreas';
 
@@ -69,18 +70,11 @@ const PersonalInjury: React.FC = () => {
       'Boltcall answers every personal injury inquiry in seconds, takes the PI intake, flags urgent matters, and books the consultation. Flat monthly plans from $549. Never gives legal advice.'
     );
 
-    const ldJson = {
-      '@context': 'https://schema.org',
-      '@type': 'Service',
-      name: 'Boltcall AI Intake for Personal Injury Law Firms',
-      provider: { '@type': 'Organization', name: 'Boltcall', url: 'https://boltcall.org' },
-      description: 'AI intake for personal injury law firms. Answers every inquiry in seconds, takes the PI intake, flags urgent matters, and books consultations.',
-      offers: [
-        { '@type': 'Offer', name: 'Starter', price: '549', priceCurrency: 'USD', url: 'https://boltcall.org/pricing' },
-        { '@type': 'Offer', name: 'Pro', price: '897', priceCurrency: 'USD', url: 'https://boltcall.org/pricing' },
-        { '@type': 'Offer', name: 'Ultimate', price: '4997', priceCurrency: 'USD', url: 'https://boltcall.org/pricing' },
-      ],
-    };
+    const ldJson = lawFirmSoftwareSchema(
+      'Boltcall AI Intake for Personal Injury Law Firms',
+      'Speed-to-lead software for personal injury law firms. Answers every inquiry in seconds, takes the PI intake, flags urgent matters, and books consultations.',
+      'https://boltcall.org/personal-injury'
+    );
     const s = document.createElement('script');
     s.type = 'application/ld+json';
     s.id = 'pi-schema';
@@ -138,6 +132,8 @@ const PersonalInjury: React.FC = () => {
           </motion.div>
         </div>
       </section>
+
+      <LawFirmPricingBand />
 
       {/* THE SITUATION */}
       <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-950 text-white">

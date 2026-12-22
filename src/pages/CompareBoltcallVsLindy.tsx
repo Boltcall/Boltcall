@@ -52,7 +52,7 @@ const CompareBoltcallVsLindy: React.FC = () => {
           name: 'Is Lindy a real AI receptionist?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Lindy is a general-purpose AI agent builder — it can be configured to answer calls, manage email, run meetings, automate calendar tasks, and orchestrate workflows across 4,000+ integrations. Voice/phone is one capability among many, billed separately at $0.19/minute on top of the base plan plus $10/month per phone number. A speed-to-lead receptionist is something you build on Lindy; it is not a turnkey product. Boltcall is the opposite — a purpose-built receptionist for local service businesses with the intake script, calendar booking, and follow-up sequences already configured by vertical.',
+            text: 'Lindy is a general-purpose AI agent builder — it can be configured to answer calls, manage email, run meetings, automate calendar tasks, and orchestrate workflows across 4,000+ integrations. Voice/phone is one capability among many, billed separately at $0.19/minute on top of the base plan plus $10/month per phone number. A speed-to-lead receptionist is something you build on Lindy; it is not a turnkey product. Boltcall is the opposite — purpose-built speed-to-lead software for law firms with the intake script, calendar booking, and follow-up sequences already configured by vertical.',
           },
         },
         {
@@ -76,7 +76,7 @@ const CompareBoltcallVsLindy: React.FC = () => {
           name: 'Can Boltcall integrate with the same tools Lindy connects to?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Boltcall ships native integrations with the tools local service businesses actually use: Cal.com, Google Calendar, Outlook, Clio, MyCase, Jobber, ServiceTitan, HouseCallPro, and Zapier/Make for anything else. Lindy connects to 4,000+ apps but most of those (Asana, Notion, Linear, GitHub) are not relevant to a plumber, dentist, or law firm. If your stack is local-service-business standard, Boltcall covers it natively; if your stack is heavy on B2B SaaS tools, Lindy has more native breadth.',
+            text: 'Boltcall integrates natively with Google Calendar and Cal.com (Cal.com also syncs Outlook calendars), and connects to Clio, MyCase, Jobber, ServiceTitan and HouseCallPro through Zapier, Make and webhooks. There are no native Clio, MyCase or Filevine integrations. Lindy connects to 4,000+ apps but most of those (Asana, Notion, Linear, GitHub) are not relevant to a plumber, dentist, or law firm. If you need calendar booking plus Zapier or Make for the rest, Boltcall covers it; if your stack is heavy on B2B SaaS tools, Lindy has more native breadth.',
           },
         },
       ],
@@ -106,11 +106,11 @@ const CompareBoltcallVsLindy: React.FC = () => {
     { feature: 'Setup model', boltcall: 'Managed, free setup', lindy: 'DIY no-code agent builder' },
     { feature: 'Vertical-specific scripts (HVAC, dental, law, etc.)', boltcall: 'Yes, pre-tuned', lindy: 'Build it yourself from templates' },
     { feature: 'Speed-to-lead web-form SMS', boltcall: 'Yes, native', lindy: 'DIY agent workflow' },
-    { feature: 'Calendar booking', boltcall: 'Native Cal/Google/Outlook', lindy: 'Yes (Google Calendar integration)' },
+    { feature: 'Calendar booking', boltcall: 'Native Cal.com and Google Calendar (Cal.com syncs Outlook calendars)', lindy: 'Yes (Google Calendar integration)' },
     { feature: 'Appointment reminders', boltcall: 'Automated, no-show -40%', lindy: 'DIY workflow' },
     { feature: 'Post-job review automation', boltcall: 'Automated', lindy: 'DIY workflow' },
     { feature: 'Multi-agent orchestration', boltcall: 'Focused on receptionist stack', lindy: 'Yes — inbox, meetings, research, etc.' },
-    { feature: 'App integrations', boltcall: 'Local-business native (Clio, ServiceTitan, Jobber, Cal, etc.)', lindy: '4,000+ via the platform' },
+    { feature: 'App integrations', boltcall: 'Cal.com and Google Calendar natively; everything else via Zapier, Make and webhooks', lindy: '4,000+ via the platform' },
     { feature: 'Best fit', boltcall: 'Local service biz wanting turnkey receptionist + speed-to-lead', lindy: 'Technical operator orchestrating many AI agents across a wider stack' },
   ];
 
@@ -140,7 +140,7 @@ const CompareBoltcallVsLindy: React.FC = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <AnswerBlock
             query="Boltcall vs Lindy — which should I pick"
-            definition="Lindy is a general-purpose AI agent builder that can do many things — inbox triage, meeting notes, calendar automation, voice calling — across 4,000+ integrations, with voice priced at $0.19/minute plus $10/month per phone number on top of the base plan. Boltcall is a purpose-built AI receptionist for local service businesses with the voice agent, intake script, calendar booking, and follow-up automation pre-configured by vertical."
+            definition="Lindy is a general-purpose AI agent builder that can do many things — inbox triage, meeting notes, calendar automation, voice calling — across 4,000+ integrations, with voice priced at $0.19/minute plus $10/month per phone number on top of the base plan. Boltcall is purpose-built speed-to-lead software for law firms with the voice agent, intake script, calendar booking, and follow-up automation pre-configured by vertical."
             stat="At 300 minutes of voice/month, Lindy Plus runs roughly $117/month on voice alone (base + per-minute + per-number) plus credit consumption on every workflow run. Boltcall Starter is $549/month flat with a monthly credit pool of about 100 voice minutes and no separate per-minute bill."
             outcome="Pick Lindy if you want one platform orchestrating many AI agents and you are technical enough to build them. Pick Boltcall if you only need the receptionist + lead-response stack done well, managed, and tuned for your industry."
           />

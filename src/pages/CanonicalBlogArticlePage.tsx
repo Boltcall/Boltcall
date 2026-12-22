@@ -149,7 +149,7 @@ function detectIntent(path: string, title: string): BlogIntent {
 function profileFor(path: string, title: string): BusinessProfile {
   const haystack = `${path} ${title}`.toLowerCase();
   const base: BusinessProfile = {
-    audience: 'local service businesses',
+    audience: 'law firms',
     buyer: 'a nearby customer with an active problem',
     serviceMoment: 'a call, form, text, or missed call that shows buying intent',
     bookedOutcome: 'a qualified appointment on the calendar',
@@ -966,7 +966,7 @@ export default function CanonicalBlogArticlePage() {
                   <Link to="/" className="font-semibold text-blue-600 hover:underline">
                     Boltcall speed-to-lead system
                   </Link>{' '}
-                  for local service businesses.
+                  for law firms.
                 </p>
               )}
             </div>

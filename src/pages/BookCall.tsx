@@ -141,7 +141,7 @@ const BookCall: React.FC = () => {
       audience: {
         '@type': 'BusinessAudience',
         audienceType:
-          'Local service businesses: dental, medical, med spa, veterinary, HVAC, plumbing, roofing, solar, law firms, insurance agencies',
+          'Law firms: personal injury, family, criminal defense, immigration and estate planning',
       },
     });
     document.head.appendChild(serviceSchema);
@@ -271,7 +271,7 @@ const BookCall: React.FC = () => {
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="text-3xl font-bold sm:text-4xl">Who this strategy session is for</h2>
             <p className="mt-4 text-base text-slate-300 sm:text-lg">
-              Boltcall is built for local service businesses where the first response to an inbound lead determines whether the job gets booked or lost to a competitor. The call is most useful for the three groups below.
+              Boltcall is built for law firms where the first response to an inbound lead determines whether the job gets booked or lost to a competitor. The call is most useful for the three groups below.
             </p>
           </div>
 

@@ -41,7 +41,7 @@ const integrations: IntegrationPageData[] = [
     h1: 'Boltcall Zapier Integration',
     meta: 'Connect Zapier to Boltcall so new leads from forms, ads, sheets, and CRMs get instant speed-to-lead response.',
     answer:
-      'The Boltcall Zapier integration lets local service businesses send leads from Zapier into Boltcall and trigger instant AI phone or SMS follow-up. A Zap can capture a Facebook Lead Ad, website form, spreadsheet row, or CRM event, then send the lead name, phone, email, source, and external ID to Boltcall. Boltcall stores the lead, prevents duplicate retries with idempotency keys, starts the first-touch response when a phone number is present, and exposes new leads back to Zapier for downstream workflows. This is best for teams that already use Zapier as their no-code routing layer and want every inbound lead handled before a competitor calls back.',
+      'The Boltcall Zapier integration lets law firms and other call-driven businesses send leads from Zapier into Boltcall and trigger instant AI phone or SMS follow-up. A Zap can capture a Facebook Lead Ad, website form, spreadsheet row, or CRM event, then send the lead name, phone, email, source, and external ID to Boltcall. Boltcall stores the lead, prevents duplicate retries with idempotency keys, starts the first-touch response when a phone number is present, and exposes new leads back to Zapier for downstream workflows. This is best for teams that already use Zapier as their no-code routing layer and want every inbound lead handled before a competitor calls back.',
     bestFor: ['Facebook Lead Ads', 'Webflow and form tools', 'Google Sheets rows', 'CRM routing'],
     workflows: [
       'Facebook Lead Ads -> Boltcall: Send Lead to Boltcall',
@@ -82,7 +82,7 @@ const integrations: IntegrationPageData[] = [
     h1: 'Boltcall Make Integration',
     meta: 'Use Make scenarios to send ad, form, CRM, and spreadsheet leads into Boltcall for instant response.',
     answer:
-      'The Boltcall Make integration gives local service businesses a visual way to route leads into an instant response system. A Make scenario can watch Facebook Lead Ads, webhook payloads, Google Sheets rows, forms, or CRM changes, then call Boltcall Create Lead with the contact details and source. Boltcall captures the lead, checks idempotency fields to avoid retry duplicates, and starts the first-touch phone or SMS workflow when the workspace is ready. Make can also watch Boltcall leads and push outcomes into HubSpot, Google Sheets, Slack, or internal operations dashboards. This is the practical choice when a team wants flexible visual workflows without waiting for every native app connection.',
+      'The Boltcall Make integration gives law firms and other call-driven businesses a visual way to route leads into an instant response system. A Make scenario can watch Facebook Lead Ads, webhook payloads, Google Sheets rows, forms, or CRM changes, then call Boltcall Create Lead with the contact details and source. Boltcall captures the lead, checks idempotency fields to avoid retry duplicates, and starts the first-touch phone or SMS workflow when the workspace is ready. Make can also watch Boltcall leads and push outcomes into HubSpot, Google Sheets, Slack, or internal operations dashboards. This is the practical choice when a team wants flexible visual workflows without waiting for every native app connection.',
     bestFor: ['Visual workflow builders', 'Webhook scenarios', 'Ad lead routing', 'Operations dashboards'],
     workflows: [
       'Facebook Lead Ads -> Boltcall Create Lead',
@@ -164,7 +164,7 @@ const integrations: IntegrationPageData[] = [
     h1: 'GoHighLevel Speed-to-Lead Automation',
     meta: 'Connect GoHighLevel to Boltcall so agencies and local service teams can trigger instant AI lead response.',
     answer:
-      'The Boltcall GoHighLevel integration helps agencies and local service businesses turn new HighLevel leads into immediate conversations. The same-day setup uses a HighLevel API key and Location ID to create or update contacts in the selected sub-account. Boltcall tags contacts, preserves lead source, and keeps the CRM aligned with leads captured by ads, web forms, calls, or automation flows. For agencies, the value is speed: HighLevel can remain the operating system, while Boltcall becomes the instant-response layer that calls or texts before competitors reach the same lead. A later public marketplace version should use HighLevel OAuth and install-level token storage.',
+      'The Boltcall GoHighLevel integration helps agencies and law firms turn new HighLevel leads into immediate conversations. The same-day setup uses a HighLevel API key and Location ID to create or update contacts in the selected sub-account. Boltcall tags contacts, preserves lead source, and keeps the CRM aligned with leads captured by ads, web forms, calls, or automation flows. For agencies, the value is speed: HighLevel can remain the operating system, while Boltcall becomes the instant-response layer that calls or texts before competitors reach the same lead. A later public marketplace version should use HighLevel OAuth and install-level token storage.',
     bestFor: ['Agencies', 'Local service CRMs', 'Sub-account routing', 'Pipeline handoff'],
     workflows: [
       'New HighLevel contact -> Boltcall speed-to-lead',

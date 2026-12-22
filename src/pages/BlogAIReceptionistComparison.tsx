@@ -94,7 +94,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
       pros: [
         'Complete solution: calls, SMS, forms, and follow-ups in one platform',
         '30-minute setup with industry templates',
-        'Built specifically for local service businesses',
+        'Built first for law firms, and also works for other call-driven businesses',
         'Affordable pricing starting at $549/month',
         'No long-term contracts required'
       ],
@@ -385,7 +385,7 @@ const BlogAIReceptionistComparison: React.FC = () => {
             <div className="space-y-4 text-gray-700 leading-relaxed">
               <p>
                 While all these tools have their strengths, <strong className="text-gray-900">Boltcall is specifically 
-                designed for local service businesses</strong> that need a complete solution without the complexity.
+                designed first for law firms</strong> that need a complete solution without the complexity.
               </p>
               
               <div className="grid md:grid-cols-2 gap-4 mt-6">

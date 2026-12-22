@@ -69,7 +69,7 @@ plumber lead response is a buyer question about responding to inbound demand fas
 
 ### How is Boltcall different from a normal answering service?
 
-Boltcall is positioned as an AI speed-to-lead system. A normal answering service usually receives calls and passes messages. Boltcall focuses on immediate response, qualification, and booking so the business can act while the lead is still live.
+Boltcall is speed-to-lead software built first for law firms, and it also works for other call-driven businesses. A normal answering service usually receives calls and passes messages. Boltcall focuses on immediate response, qualification, and booking so the business can act while the lead is still live.
 
 ### Who should use this for a local service business?
 

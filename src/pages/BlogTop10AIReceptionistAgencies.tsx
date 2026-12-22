@@ -103,14 +103,14 @@ const BlogTop10AIReceptionistAgencies: React.FC = () => {
       description: 'Boltcall is purpose-built for speed to lead — the single most important factor in lead conversion. When a plumber, dentist, or HVAC company gets an inbound call or form fill, Boltcall responds instantly, qualifies the lead, and books the appointment — all within seconds. Unlike generic AI receptionists, Boltcall is optimized for the moment that determines whether you win or lose a job.',
       pros: [
         'Instant lead response — responds in seconds',
-        'Purpose-built for local service businesses (plumbers, dentists, HVAC, med spas)',
+        'Built first for law firms, and also works for other call-driven businesses',
         'Full automation: inbound call handling, SMS, website chat, and appointment booking',
         'Speed-to-lead AI that qualifies and books before competitors even see the lead',
         'Free, self-serve setup',
         'Transparent flat-rate pricing starting at $549/mo'
       ],
       cons: [
-        'Focused on local service businesses — not designed for enterprise or e-commerce',
+        'Focused on law firms and other call-driven small businesses — not designed for enterprise or e-commerce',
         'Newer platform (2025) — fewer third-party reviews than incumbents'
       ],
       pricing: 'Starting at $549/month',
