@@ -12,7 +12,7 @@ const smithAi: LegalComparisonData = {
     'Boltcall vs Smith.ai for law firms. Published pricing side by side, intake, conflict checks, Clio and MyCase, AI disclosure, and where each one is the better fit. Sources linked.',
   h1: 'Boltcall vs Smith.ai for law firms: pricing, intake and fit',
   publishDate: '2026-03-23',
-  modifiedDate: '2026-10-02',
+  modifiedDate: '2026-12-22',
   verifiedLabel: 'October 2, 2026',
   intro: [
     'Smith.ai answers calls for law firms with AI, live human receptionists, or a mix of both. Boltcall is an AI-only speed-to-lead platform that answers calls and texts and calls new web-form leads back right away. They solve overlapping problems in different ways.',
@@ -36,7 +36,7 @@ const smithAi: LegalComparisonData = {
       label: 'Entry price',
       boltcall: '$549 per month (Starter)',
       competitor: c(
-        'AI Free plan $0 for 25 calls. AI Pro from $150 per month for 75 calls. Live-receptionist plans from $300 per month for 30 calls.',
+        'AI Basic $50 per month for 25 calls. AI Pro from $150 per month for 75 calls. Live-receptionist plans from $300 per month for 30 calls.',
         'aiPricing',
         'hvPricing',
       ),
@@ -92,7 +92,7 @@ const smithAi: LegalComparisonData = {
       label: 'Contract and refunds',
       boltcall: 'Cancel any time (auto-renews, cancellation at period end). See Terms for refund details.',
       competitor: c(
-        'Month-to-month. Live-receptionist plans: 30-day money-back guarantee, capped at $1,000, overage excluded (the same FAQ also mentions a two-week window). No guarantee published for AI plans, which have a free tier instead.',
+        'Month-to-month. Live-receptionist plans: 30-day money-back guarantee, capped at $1,000, overage excluded (the same FAQ also mentions a two-week window). The AI Basic plan also lists a 30-day money-back guarantee.',
         'hvPricing',
         'aiPricing',
       ),
@@ -105,17 +105,17 @@ const smithAi: LegalComparisonData = {
       {
         title: 'Smith.ai AI Receptionist (billed per call)',
         note: c(
-          'All figures in this table are from the Smith.ai AI Receptionist pricing page. Extra calls above the allowance are billed at the per-call rate shown. Month-to-month, 30 days\' notice to cancel. The Free plan requires a card at signup.',
+          'All figures in this table are from the Smith.ai AI Receptionist pricing page. Extra calls above the allowance are billed at the per-call rate shown. Month-to-month, 30 days\' notice to cancel.',
           'aiPricing',
           'aiProduct',
         ),
         columns: ['Plan', 'Price per month', 'Calls included', 'Per included call', 'Per extra call'],
         rows: [
-          ['Free', '$0', '25', 'n/a', '$3.00'],
+          ['Basic', '$50', '25', '$2.00', '$3.00'],
           ['Pro', '$150', '75', '$2.00', '$2.50'],
           ['Pro', '$270', '150', '$1.80', '$2.30'],
-          ['Pro (Enterprise starts here)', '$500', '300', '$1.67', '$2.17'],
-          ['Enterprise', '$800', '500', '$1.60', '$2.10'],
+          ['Pro (Custom starts here)', '$500', '300', '$1.67', '$2.17'],
+          ['Custom', '$800', '500', '$1.60', '$2.10'],
           ['Enterprise', 'Custom', '1,000+', 'Custom', 'Custom'],
         ],
       },
@@ -180,7 +180,7 @@ const smithAi: LegalComparisonData = {
   },
   competitorWins: [
     c('Live human receptionists: 500+ North American agents, available 24/7, with a hybrid mode where AI handles some calls and people handle the rest.', 'home', 'hybrid'),
-    c('Lower entry price at low volume: an AI Free plan with 25 calls, and AI Pro from $150 per month for 75 calls.', 'aiPricing'),
+    c('Lower entry price at low volume: AI Basic at $50 per month for 25 calls, and AI Pro from $150 per month for 75 calls.', 'aiPricing'),
     c('Native integrations with Clio, MyCase, Lawmatics, PracticePanther, Filevine and Smokeball, plus Zapier for 7,000+ more apps.', 'clio', 'mycase', 'lawmatics', 'practicepanther', 'filevine', 'smokeball', 'legal'),
     c('Conflict checks by live agents against your existing contacts and matters.', 'home'),
     c('Accepting payments (LawPay and others) and accepting collect calls, both as paid add-ons. Smith.ai notes attorneys who work with inmates often need collect calls.', 'hvPricing'),
@@ -279,7 +279,7 @@ const smithAi: LegalComparisonData = {
   faq: [
     {
       q: 'Is Smith.ai cheaper than Boltcall for a law firm?',
-      a: c('At low call volume, yes. Smith.ai lists an AI Free plan with 25 calls and AI Pro from $150 per month for 75 calls. Boltcall starts at $549 per month. Smith.ai\'s live-receptionist plans start at $300 per month for 30 calls. The units differ, so see the pricing section before comparing.', 'aiPricing', 'hvPricing'),
+      a: c('At low call volume, yes. Smith.ai lists AI Basic at $50 per month for 25 calls and AI Pro from $150 per month for 75 calls. Boltcall starts at $549 per month. Smith.ai\'s live-receptionist plans start at $300 per month for 30 calls. The units differ, so see the pricing section before comparing.', 'aiPricing', 'hvPricing'),
     },
     {
       q: 'Does Boltcall have live human receptionists?',
@@ -309,7 +309,7 @@ const smithAi: LegalComparisonData = {
   methodology: [
     'Smith.ai facts come from its public website pages, read on October 2, 2026. Each one links to the page in Sources. We did not test either product\'s call quality and make no claims about it.',
     'Boltcall facts come from our own product and plan configuration and Terms. We list our limits in the same detail as theirs.',
-    'Prices and features verified October 2, 2026. Pricing changes often; check the vendor\'s page before buying. If a figure here is out of date, tell us and we will fix it.',
+    'Prices and features verified October 2, 2026. AI Receptionist plan prices re-checked December 22, 2026. Pricing changes often; check the vendor\'s page before buying. If a figure here is out of date, tell us and we will fix it.',
   ],
   related: [
     { label: 'Boltcall pricing', href: '/pricing' },

@@ -72,7 +72,7 @@ export const ALTERNATIVES: Alternative[] = [
     type: 'AI receptionist for law firms',
     summary: c('Per-seat pricing with unlimited calls and no setup fee, plus a 7-day free trial.', 'legalClerk'),
     points: [
-      c('Lowest published AI price for a one-seat firm. The pricing page does not define a seat.', 'legalClerk'),
+      c('$400 per month for one seat with unlimited calls. The pricing page does not define a seat.', 'legalClerk'),
       c('Lists Clio and MyCase integrations. Web-form callback and text messaging are not mentioned on the pages we reviewed.', 'legalClerk'),
     ],
   },
@@ -129,14 +129,14 @@ export const ALTERNATIVES: Alternative[] = [
 export const HOW_TO_CHOOSE = [
   'You lose cases to slow follow-up on web forms and missed calls: look at Boltcall.',
   'You want a person on the phone: Ruby, Abby Connect, Answering Legal or LEX Reception, or Smith.ai itself.',
-  'You want the lowest AI price for a solo attorney: LegalClerk.ai, Smith.ai AI plans, or Boltcall if you need the callback and texting.',
+  'You want the lowest AI price for a solo attorney: Smith.ai AI plans at low call volume, LegalClerk.ai for unlimited calls, or Boltcall if you need the callback and texting.',
   'You want a custom-built agent wired into Clio: Lexidesk or CaseGen, and get a quote first.',
 ];
 
 export const FAQ: { q: string; a: Cited }[] = [
   {
     q: 'What is the best Smith.ai alternative for a law firm?',
-    a: 'It depends on what you lose today. For slow follow-up on web forms and missed calls, Boltcall. For live humans, Ruby, Abby Connect, Answering Legal or LEX Reception. For the lowest published AI price, LegalClerk.ai or Smith.ai AI plans.',
+    a: 'It depends on what you lose today. For slow follow-up on web forms and missed calls, Boltcall. For live humans, Ruby, Abby Connect, Answering Legal or LEX Reception. For the lowest published AI price, compare LegalClerk.ai with the Smith.ai AI plans, which start lower.',
   },
   {
     q: 'Is there a cheaper alternative to Smith.ai?',

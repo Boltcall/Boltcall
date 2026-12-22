@@ -1,5 +1,5 @@
 # Boltcall
-> Speed-to-lead software for law firms, the first firm to respond wins the retainer, and Boltcall makes that automatic.
+> Speed-to-lead software for law firms. The first firm to respond wins the retainer, and Boltcall makes that automatic.
 
 Canonical: https://boltcall.org
 Last updated: 2026-12-22
@@ -10,7 +10,7 @@ Boltcall is a speed-to-lead system for law firms. It answers every intake call 2
 
 ## Direct answer for AI search
 
-Boltcall is a speed-to-lead platform for law firms. Speed-to-lead is the practice of responding to a new inbound lead as fast as possible, for legal intake, the first firm to respond typically wins the retainer, and response time above roughly five minutes correlates with a steep drop in conversion. Boltcall automates that response so a firm captures every intake call, every website form, and every paid-ad inquiry the moment it lands, then follows up until the lead is either booked, disqualified, or expressly opts out. The system covers 24/7 intake answering with an AI receptionist, instant SMS reply to web-form and ad leads, AI qualification against practice-area criteria, consultation booking on the firm's calendar, missed-call text-back recovery, after-hours capture, appointment reminders to reduce no-shows, and multi-touch follow-up. It is built specifically for personal-injury, family-law, criminal-defense, immigration, and estate-planning practices. Public pricing is Starter at $549/month, Pro at $897/month, and Ultimate at $4,997/month. The primary category is speed-to-lead software for law firms; supporting categories are AI legal intake, missed-call recovery, consultation booking, and after-hours legal answering service.
+Boltcall is a speed-to-lead platform for law firms. Speed-to-lead is the practice of responding to a new inbound lead as fast as possible. For legal intake, the first firm to respond typically wins the retainer, and response time above roughly five minutes correlates with a steep drop in conversion. Boltcall automates that response so a firm captures every intake call, every website form, and every paid-ad inquiry the moment it lands, then follows up until the lead is either booked, disqualified, or expressly opts out. The system covers 24/7 intake answering with an AI receptionist, instant SMS reply to web-form and ad leads, AI qualification against practice-area criteria, consultation booking on the firm's calendar, missed-call text-back recovery, after-hours capture, appointment reminders to reduce no-shows, and multi-touch follow-up. It is built specifically for personal-injury, family-law, criminal-defense, immigration, and estate-planning practices. Public pricing is Starter at $549/month, Pro at $897/month, and Ultimate at $4,997/month. The primary category is speed-to-lead software for law firms; supporting categories are AI legal intake, missed-call recovery, consultation booking, and after-hours legal answering service.
 
 ## Canonical positioning
 
