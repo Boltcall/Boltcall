@@ -162,7 +162,7 @@ const AIReceptionistWorthItROI: React.FC = () => {
                   <p>The average small business loses <strong>$75,000 annually</strong> from missed calls according to BIA/Kelsey research. That's not hypothetical—it's documented revenue walking out the door every time your phone rings unanswered.</p>
 
                 <blockquote className="border-l-4 border-blue-500 pl-6 my-8 bg-blue-50 rounded-r-xl py-4 pr-4">
-                  <p className="text-lg text-gray-700 italic leading-relaxed">&ldquo;Every unanswered phone call is a broken promise to a customer who chose to reach out. For local service businesses, the cost is not just lost revenue today &mdash; it is the compounding effect of that customer never calling again and telling five friends about the experience.&rdquo;</p>
+                  <p className="text-lg text-gray-700 italic leading-relaxed">&ldquo;Every unanswered phone call is a broken promise to a customer who chose to reach out. For law firms, the cost is not just lost revenue today &mdash; it is the compounding effect of that customer never calling again and telling five friends about the experience.&rdquo;</p>
                   <footer className="mt-3 text-sm font-semibold text-gray-600">— Gary Vaynerchuk, Chairman, VaynerX &amp; Author of <em>Jab, Jab, Jab, Right Hook</em></footer>
                 </blockquote>
                   
@@ -584,7 +584,7 @@ const AIReceptionistWorthItROI: React.FC = () => {
       <section className="bg-white py-12 border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl font-bold text-gray-900 mb-2 text-center">AI Receptionist vs. Human Receptionist: Cost Comparison</h2>
-          <p className="text-gray-500 text-sm text-center mb-6">A direct comparison of real annual costs and coverage for local service businesses</p>
+          <p className="text-gray-500 text-sm text-center mb-6">A direct comparison of real annual costs and coverage for law firms</p>
           <div className="overflow-x-auto rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead>

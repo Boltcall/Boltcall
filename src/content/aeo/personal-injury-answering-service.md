@@ -62,7 +62,7 @@ Once the main decision is made, buyers usually ask three more things.
 
 **Is a missed-call text enough?** A text back is better than silence, but the caller still waits for a person. See [Missed Call Text Back vs AI Receptionist](/blog/missed-call-text-back-vs-ai-receptionist/).
 
-**Does speed really change who gets the case?** The case for fast response is covered in [How fast should a local service business respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/) and the [missed-call guide for law firms](/blog/missed-call-law-firm/).
+**Does speed really change who gets the case?** The case for fast response is covered in [How fast should a law firm respond to a new online lead inquiry?](/blog/how-fast-local-service-business-respond-online-lead-inquiry/) and the [missed-call guide for law firms](/blog/missed-call-law-firm/).
 
 ## FAQ
 

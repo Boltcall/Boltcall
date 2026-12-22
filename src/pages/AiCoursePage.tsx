@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: 'What happens after Day 7?',
-    a: 'After Day 7 you stay on the Boltcall list for one occasional email per week, no more. Each one is a practical AI tactic for local service businesses. You can unsubscribe at any time from any email.',
+    a: 'After Day 7 you stay on the Boltcall list for one occasional email per week, no more. Each one is a practical AI tactic for law firms. You can unsubscribe at any time from any email.',
   },
 ];
 
@@ -171,7 +171,7 @@ const AiCoursePage: React.FC = () => {
         instructor: { '@type': 'Organization', name: 'Boltcall' },
       },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
-      audience: { '@type': 'EducationalAudience', educationalRole: 'Local service business owner' },
+      audience: { '@type': 'EducationalAudience', educationalRole: 'Law firm owner' },
       teaches: days.map(d => d.title),
     });
     document.head.appendChild(courseScript);
@@ -313,7 +313,7 @@ const AiCoursePage: React.FC = () => {
               Built for busy owners — not tech people
             </h2>
             <p className="text-gray-600 max-w-xl mx-auto">
-              If you run a local service business and you're drowning in day-to-day work, this course is for you.
+              If you run a law firm and you're drowning in day-to-day work, this course is for you.
             </p>
           </div>
 

@@ -20,7 +20,7 @@ Respond immediately when possible, and do not leave a new inquiry waiting until 
 
 The first contact does not need to resolve the pest problem. It should confirm the customer’s contact details, understand what service they are asking about, and help arrange a call or appointment. For example, a business can ask what pest the customer has noticed, where the issue is, and whether they are requesting an inspection or treatment. Staff should handle service recommendations and any questions that require professional judgment.
 
-Speed matters across channels, not just phone calls. Track how quickly someone responds to missed calls, website forms, and text inquiries. For context on the general response-time question, see [how quickly a local service business should respond to an online lead](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
+Speed matters across channels, not just phone calls. Track how quickly someone responds to missed calls, website forms, and text inquiries. For context on the general response-time question, see [how quickly a law firm should respond to an online lead](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
 
 ## What should happen after hours or when a call is missed?
 
@@ -28,7 +28,7 @@ After hours, give the customer a way to get a response instead of letting the in
 
 For pest control businesses, make the next step clear without promising a treatment time or outcome that has not been confirmed. If the request needs staff review, say so and route it to the right person. Review missed calls and form submissions regularly to find inquiries that did not receive a response or booking.
 
-Boltcall answers inbound calls, missed calls, web forms, and texts within seconds, 24/7, in English and Spanish. Boltcall is speed-to-lead software for law firms and other local service businesses that answers new inquiries and books the next step.
+Boltcall answers inbound calls, missed calls, web forms, and texts within seconds, 24/7, in English and Spanish. Boltcall is speed-to-lead software for law firms and other law firms that answers new inquiries and books the next step.
 
 ## How can you evaluate a response process?
 

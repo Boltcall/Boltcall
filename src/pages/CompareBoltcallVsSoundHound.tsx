@@ -68,7 +68,7 @@ const CompareBoltcallVsSoundHound: React.FC = () => {
           name: 'When would a small business consider SoundHound over Boltcall?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Almost never. SoundHound is the right choice if you are a 200+ location restaurant chain rolling out drive-thru AI, a car manufacturer embedding voice in your dashboards, or an enterprise contact center with significant in-house AI engineering capacity. For any local service business with under 50 locations, Boltcall is purpose-built for your scale and priced accordingly.',
+            text: 'Almost never. SoundHound is the right choice if you are a 200+ location restaurant chain rolling out drive-thru AI, a car manufacturer embedding voice in your dashboards, or an enterprise contact center with significant in-house AI engineering capacity. For any law firm with under 50 locations, Boltcall is purpose-built for your scale and priced accordingly.',
           },
         },
         {
@@ -76,7 +76,7 @@ const CompareBoltcallVsSoundHound: React.FC = () => {
           name: 'Is Boltcall a SoundHound alternative?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Boltcall is the SMB-priced alternative to enterprise conversational AI platforms like SoundHound, Google Dialogflow CX, and Microsoft Copilot Studio. The trade-off: Boltcall does not give you the deeply-customized voice commerce, drive-thru, or in-vehicle embedded experiences SoundHound builds; it gives you a turnkey speed-to-lead receptionist for a local service business at a fraction of the cost, with free setup.',
+            text: 'Boltcall is the SMB-priced alternative to enterprise conversational AI platforms like SoundHound, Google Dialogflow CX, and Microsoft Copilot Studio. The trade-off: Boltcall does not give you the deeply-customized voice commerce, drive-thru, or in-vehicle embedded experiences SoundHound builds; it gives you a turnkey speed-to-lead receptionist for a law firm at a fraction of the cost, with free setup.',
           },
         },
       ],
@@ -140,9 +140,9 @@ const CompareBoltcallVsSoundHound: React.FC = () => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <AnswerBlock
             query="Boltcall vs SoundHound AI — which one fits a small business"
-            definition="SoundHound AI is an enterprise conversational AI platform that powers Amelia (agent platform), drive-thru ordering at QSR chains, in-vehicle voice assistants in cars, voice commerce on TVs, and a 2026-launched retail Sales Assist agent — sold via custom enterprise contracts to restaurant chains, automotive OEMs, and large contact centers. Boltcall is the SMB-priced AI receptionist for local service businesses (plumbers, HVAC, dentists, law firms) at flat $549-$4,997/month."
+            definition="SoundHound AI is an enterprise conversational AI platform that powers Amelia (agent platform), drive-thru ordering at QSR chains, in-vehicle voice assistants in cars, voice commerce on TVs, and a 2026-launched retail Sales Assist agent — sold via custom enterprise contracts to restaurant chains, automotive OEMs, and large contact centers. Boltcall is the SMB-priced speed-to-lead software for law firms at flat $549-$4,997/month."
             stat="SoundHound has no public small-business pricing because it is not built for the SMB market — its deployments are measured in millions of conversations across hundreds of locations. Boltcall has free setup, month-to-month pricing, and no contract."
-            outcome="Almost no local service business should be evaluating SoundHound — it is the wrong category. Boltcall is purpose-built for SMB speed-to-lead at SMB price points."
+            outcome="Almost no law firm should be evaluating SoundHound — it is the wrong category. Boltcall is purpose-built for SMB speed-to-lead at SMB price points."
           />
 
           <div className="prose prose-lg max-w-none">
@@ -179,7 +179,7 @@ const CompareBoltcallVsSoundHound: React.FC = () => {
                 If you are a 200+ location restaurant chain, an automotive OEM, or an enterprise contact center, <strong>SoundHound is a serious candidate</strong> — that is the buyer it is built for, and the product strength in drive-thru / in-vehicle / Amelia agents is real.
               </p>
               <p className="text-lg text-gray-700">
-                If you are a plumber, dentist, lawyer, HVAC contractor, roofer, solar installer, med spa, or any other local service business with 1-50 locations, <strong>Boltcall is the right pick</strong>. SoundHound is not priced for you, not configured for you, and not selling to you. Boltcall is purpose-built for your scale, has free setup, and costs less than a part-time receptionist.
+                If you are a law firm with 1-50 locations, <strong>Boltcall is the right pick</strong>. SoundHound is not priced for you, not configured for you, and not selling to you. Boltcall is purpose-built for your scale, has free setup, and costs less than a part-time receptionist.
               </p>
             </motion.section>
 

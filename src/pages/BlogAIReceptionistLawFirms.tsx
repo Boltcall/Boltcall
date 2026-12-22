@@ -543,7 +543,7 @@ const BlogAIReceptionistLawFirms: React.FC = () => {
                 </p>
 
                 <p>
-                  For more context on why response speed matters across all local service businesses,
+                  For more context on why response speed matters across all law firms,
                   see our analysis of <a href="/blog/missed-calls-statistics-local-business-2026" className="text-blue-600 hover:underline">missed call statistics for local businesses in 2026</a>.
                   For law firm-specific questions and answers, our <a href="/blog/ai-receptionist-lawyer-faq" className="text-blue-600 hover:underline">AI receptionist FAQ for lawyers</a> covers
                   the most common implementation questions in detail.

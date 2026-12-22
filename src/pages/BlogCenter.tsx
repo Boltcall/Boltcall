@@ -98,7 +98,7 @@ const blogPosts: BlogPost[] = [
   {
     title: 'Lead Response Time Benchmark: <span className="text-blue-600">How Fast Should Your Business Reply?</span>',
     slug: '/blog/lead-response-time-benchmark',
-    excerpt: 'A lead response time benchmark gives local service businesses a practical standard for replying before a prospect calls the next provider. Build a faster path from first inquiry to qualified, booked work.',
+    excerpt: 'A lead response time benchmark gives law firms a practical standard for replying before a prospect calls the next provider. Build a faster path from first inquiry to qualified, booked work.',
     date: 'August 21, 2026',
     readTime: '10 min read',
     category: 'Speed to Lead|How-to',

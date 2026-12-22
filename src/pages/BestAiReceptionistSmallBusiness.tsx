@@ -373,7 +373,7 @@ const BestAiReceptionistSmallBusiness: React.FC = () => {
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 mb-2">Local Business Focus</h4>
-                        <p className="text-gray-700 text-sm">Purpose-built for local service businesses with industry-specific conversation flows and scheduling logic.</p>
+                        <p className="text-gray-700 text-sm">Purpose-built for law firms with industry-specific conversation flows and scheduling logic.</p>
                       </div>
                       <div>
                         <h4 className="font-semibold text-gray-900 mb-2">24-Hour Setup</h4>

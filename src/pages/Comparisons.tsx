@@ -88,6 +88,38 @@ const Comparisons: React.FC = () => {
       readTime: '8 min read'
     },
     {
+      title: 'Boltcall vs <span class="text-blue-600">LegalClerk.ai</span>',
+      description: 'For law firms: per-seat AI receptionist vs flat monthly speed-to-lead plan. Every LegalClerk.ai figure links to its source.',
+      href: '/compare/boltcall-vs-legalclerk',
+      category: 'Law Firms',
+      date: 'December 22, 2026',
+      readTime: '8 min read'
+    },
+    {
+      title: 'Boltcall vs <span class="text-blue-600">Lexidesk</span>',
+      description: 'For law firms: quote-based AI intake vs published flat plans. Integrations, retainers and languages, with sources.',
+      href: '/compare/boltcall-vs-lexidesk',
+      category: 'Law Firms',
+      date: 'December 22, 2026',
+      readTime: '8 min read'
+    },
+    {
+      title: 'Boltcall vs <span class="text-blue-600">CaseGen</span>',
+      description: 'For personal injury and other law firms: attorney-built AI intake vs published flat plans. Every CaseGen fact links to its source.',
+      href: '/compare/boltcall-vs-casegen',
+      category: 'Law Firms',
+      date: 'December 22, 2026',
+      readTime: '8 min read'
+    },
+    {
+      title: '<span class="text-blue-600">Smith.ai Alternatives</span> for Law Firms',
+      description: 'Eight Smith.ai alternatives for law firms, AI and human, with published prices and sources.',
+      href: '/compare/smith-ai-alternatives',
+      category: 'Law Firms',
+      date: 'December 22, 2026',
+      readTime: '9 min read'
+    },
+    {
       title: 'Boltcall vs <span class="text-blue-600">Ruby</span>',
       description: 'For law firms: live receptionists billed per minute vs a flat AI speed-to-lead plan. Pricing, HIPAA, Clio and refunds, every Ruby figure sourced.',
       href: '/compare/boltcall-vs-ruby',
@@ -137,7 +169,7 @@ const Comparisons: React.FC = () => {
     },
     {
       title: 'Boltcall vs <span class="text-blue-600">Callin.io</span>',
-      description: 'Managed turnkey speed-to-lead vs DIY minutes-metered AI calling at $30/mo. Which fits your local service business in 2026?',
+      description: 'Managed turnkey speed-to-lead vs DIY minutes-metered AI calling at $30/mo. Which fits your law firm in 2026?',
       href: '/compare/boltcall-vs-callin',
       category: 'AI Calling',
       date: 'May 24, 2026',

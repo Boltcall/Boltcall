@@ -855,7 +855,7 @@ const AiReceptionistRoi: React.FC = () => {
                 },
                 {
                   q: "What if AI can't handle my industry's calls?",
-                  a: 'Boltcall is trained on local service business call patterns. You customize the script for your specific services.',
+                  a: 'Boltcall is trained on law firm call patterns. You customize the script for your specific services.',
                 },
                 {
                   q: 'Is the $297/month worth it?',

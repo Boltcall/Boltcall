@@ -178,7 +178,7 @@ const SpeedToLeadPillar: React.FC = () => {
             Speed to lead (also called lead response time) is the elapsed time between a prospect submitting an inquiry — a phone call, web form, SMS, or chat message — and your business making first contact with them.
           </p>
           <p className="text-gray-700 text-lg mb-4 leading-relaxed">
-            It is measured in minutes or hours. For local service businesses competing in the same geographic area, it is the primary determinant of who wins the job.
+            It is measured in minutes or hours. For law firms competing in the same geographic area, it is the primary determinant of who wins the job.
           </p>
           <p className="text-gray-700 text-lg mb-4 leading-relaxed">
             A practical <Link to="/" className="text-blue-600 hover:underline">Boltcall speed-to-lead system</Link> protects

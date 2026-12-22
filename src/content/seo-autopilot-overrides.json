@@ -100,7 +100,7 @@
     "answer_title": "What is the best AI receptionist for a small business?",
     "answer_paragraphs": [
       "Choose an AI receptionist by the outcome it creates: fast response, accurate qualification, reliable handoff, and more booked work. A basic answering tool can pick up the phone, but a speed-to-lead system should also handle missed calls and web leads, preserve context, and make the next action clear.",
-      "Boltcall is built for local service businesses that need to answer inbound demand before it goes cold. The practical test is whether the system can consistently turn a new inquiry into a qualified conversation or appointment without adding work for the team."
+      "Boltcall is built for law firms that need to answer inbound demand before it goes cold. The practical test is whether the system can consistently turn a new inquiry into a qualified conversation or appointment without adding work for the team."
     ],
     "links": [
       {
@@ -127,7 +127,7 @@
     "intro": "Speed to lead for a local business means responding while the buyer is still ready to act. The strongest system answers calls, forms, missed calls, and after-hours inquiries immediately, captures the job context, qualifies the opportunity, and moves the buyer toward a booked next step.",
     "answer_title": "How fast should a local business respond to a new lead?",
     "answer_paragraphs": [
-      "A local service business should respond in the first minute whenever possible. Every extra minute gives the buyer more time to contact a competitor, especially for urgent, high-intent services.",
+      "A law firm should respond in the first minute whenever possible. Every extra minute gives the buyer more time to contact a competitor, especially for urgent, high-intent services.",
       "The useful test is not simply whether a tool can answer a call. It is whether the system responds immediately, captures the job context, qualifies the lead, and creates a clear booking or handoff without adding work for the team."
     ],
     "links": [
@@ -163,7 +163,7 @@
       "Recovery should cover more than the main phone line. Local businesses often receive calls from Google Business Profile listings, Local Services Ads, paid search numbers, website buttons, social profiles, and repeat customers who saved an old number. If each source follows a different process, the team cannot tell which leads were recovered or which campaigns are creating unanswered demand. Boltcall brings the first response into one operating rhythm across calls, missed calls, forms, and after-hours inquiries. It can respond quickly, preserve the source, ask the approved qualification question, and make ownership visible so the next step does not disappear in a personal inbox.",
       "Booking is the real measure of recovery. A reply that produces another unassigned message is better than silence, but it is not the finished workflow. Qualified callers should move toward a confirmed appointment, a dispatch decision, an estimate request, or a human callback with a defined owner. The path should match the company’s actual availability. A business can offer approved appointment windows for routine work, route an urgent request to an on-call person, or send a structured intake summary to the office. Fast and accurate beats fast and misleading. The system should never claim that a technician is available when the schedule says otherwise.",
       "Use a small set of operating metrics to improve the process. Track the number of missed calls, time to first recovery response, reply rate, qualified opportunities, human handoff time, appointments booked, dispatches created, and revenue from recovered leads. Review results by source, weekday, hour, and service type. If calls from paid search are high intent but slow to receive a response, that is a budget-protection problem. If evening calls produce qualified jobs but no one owns the handoff, the on-call rule needs to change. These measurements show whether the system is recovering revenue or merely creating more notifications.",
-      "For a local service business, the practical standard is simple: every high-intent caller receives a useful response before a competitor wins the conversation. A missed call recovery service keeps the customer engaged, collects enough context to route the request, and moves the right opportunity toward a booked outcome. Boltcall makes the first response automatic so the team can keep working while new demand still gets captured. When the workflow is connected to real service-area rules, capacity, safety guidance, and human ownership, the result is fewer lost leads, cleaner intake, faster handoffs, and more booked jobs from the marketing the business already pays for."
+      "For a law firm, the practical standard is simple: every high-intent caller receives a useful response before a competitor wins the conversation. A missed call recovery service keeps the customer engaged, collects enough context to route the request, and moves the right opportunity toward a booked outcome. Boltcall makes the first response automatic so the team can keep working while new demand still gets captured. When the workflow is connected to real service-area rules, capacity, safety guidance, and human ownership, the result is fewer lost leads, cleaner intake, faster handoffs, and more booked jobs from the marketing the business already pays for."
     ],
     "links": [
       {
@@ -380,7 +380,7 @@
     "source": "daily-blog-publisher"
   },
   "/blog/lead-response-time-benchmark": {
-    "intro": "A lead response time benchmark gives local service businesses a clear standard for the first moments after a new inquiry. The first business to respond wins the job; Boltcall makes that first response automatic so calls, forms, texts, and missed calls do not sit unanswered while a prospect contacts the next provider.",
+    "intro": "A lead response time benchmark gives law firms a clear standard for the first moments after a new inquiry. The first business to respond wins the job; Boltcall makes that first response automatic so calls, forms, texts, and missed calls do not sit unanswered while a prospect contacts the next provider.",
     "answer_title": "What is a lead response time benchmark and what should a local business target?",
     "answer_paragraphs": [
       "A lead response time benchmark is a practical target for how quickly a business acknowledges, qualifies, and takes ownership of a new lead. For high-intent service inquiries, the target should be measured in seconds for an automatic acknowledgment and a few minutes for a useful next step, not hours or the next business day. A useful reply confirms that the request was received, identifies what the customer needs, asks only the details required to route the opportunity, and offers a credible path to a booking or human conversation. The exact threshold depends on the channel and urgency, but the operating principle is simple: respond while the buyer is still actively choosing who to call.",

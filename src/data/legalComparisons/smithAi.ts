@@ -315,6 +315,7 @@ const smithAi: LegalComparisonData = {
     { label: 'Boltcall pricing', href: '/pricing' },
     { label: 'Law firm security', href: '/law-firm-security' },
     { label: 'Boltcall vs GoodCall', href: '/compare/boltcall-vs-goodcall' },
+    { label: 'Smith.ai alternatives for law firms', href: '/compare/smith-ai-alternatives' },
     { label: 'All comparisons', href: '/comparisons' },
   ],
   sources: {

@@ -18,6 +18,7 @@ import {
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import FinalCTA from '../components/FinalCTA';
+import LawFirmPricingBand, { lawFirmSoftwareSchema } from '../components/LawFirmPricingBand';
 import AnswerBlock from '../components/seo/AnswerBlock';
 import { PRACTICE_AREAS } from '../data/practiceAreas';
 import { useSchemaInjector } from '../hooks/useSchemaInjector';
@@ -193,6 +194,11 @@ export default function LawyerAnsweringServicePage() {
         acceptedAnswer: { '@type': 'Answer', text: faq.answer },
       })),
     },
+    lawFirmSoftwareSchema(
+      'Boltcall Lawyer Answering Service',
+      'Speed-to-lead software for law firms: answers every new inquiry in seconds, screens the matter, flags urgent cases, and books consultations.',
+      PAGE_URL
+    ),
     createServiceSchema({
       name: 'Lawyer Answering Service | Boltcall',
       description:
@@ -290,6 +296,8 @@ export default function LawyerAnsweringServicePage() {
             </div>
           </div>
         </section>
+
+        <LawFirmPricingBand />
 
         <section className="bg-white">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">

@@ -270,7 +270,7 @@ const BlogGeminiGemBusinessAssistant: React.FC = () => {
                   <p className="text-gray-700 text-sm">
                     <strong>Name:</strong> "Marketing Pro Assistant"<br />
                     <strong>Description:</strong> "An AI assistant that helps create marketing campaigns, writes ad copy, 
-                    analyzes competitor strategies, and suggests marketing tactics for local service businesses."
+                    analyzes competitor strategies, and suggests marketing tactics for law firms."
                   </p>
                 </div>
                 <p className="text-gray-700 leading-relaxed">
@@ -542,7 +542,7 @@ const BlogGeminiGemBusinessAssistant: React.FC = () => {
               <h3 className="text-xl font-bold text-gray-900 mb-3">1. Be Specific in Your Instructions</h3>
               <p className="text-gray-700 leading-relaxed">
                 Vague instructions lead to generic responses. Instead of "help with marketing," specify "create Facebook ad 
-                campaigns for local service businesses targeting homeowners aged 35-55." The more detail you provide, the 
+                campaigns for law firms targeting homeowners aged 35-55." The more detail you provide, the 
                 better your Gem will perform.
               </p>
             </div>

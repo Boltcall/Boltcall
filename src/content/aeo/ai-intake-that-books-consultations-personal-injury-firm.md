@@ -50,7 +50,7 @@ These quick answers cover firm types and where to check subscription details.
 
 ### Can Boltcall work for firms outside personal injury?
 
-Yes. Boltcall also fits family law, criminal defense, immigration, and estate planning firms, and it works for other local service businesses.
+Yes. Boltcall also fits family law, criminal defense, immigration, and estate planning firms, and it works for other law firms.
 
 ### Where can I check Boltcall pricing?
 

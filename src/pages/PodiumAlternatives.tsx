@@ -15,7 +15,7 @@ import { SITE_DATE_MODIFIED } from '../lib/seoConstants';
 const PUBLISH_DATE = '2026-05-06';
 const MODIFIED_DATE = SITE_DATE_MODIFIED;
 const TITLE = '5 Best Podium Alternatives for Local Businesses (2026)';
-const DESCRIPTION = 'Five Podium alternatives compared honestly. Pricing, response speed, AI features, and best-fit use cases for local service businesses in 2026.';
+const DESCRIPTION = 'Five Podium alternatives compared honestly. Pricing, response speed, AI features, and best-fit use cases for law firms in 2026.';
 
 type Alternative = {
   rank: number;

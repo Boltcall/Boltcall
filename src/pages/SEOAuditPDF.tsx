@@ -55,7 +55,7 @@ const aeoLaunchPhases = [
     date: 'Before launch',
     items: [
       'Canonical llms.txt, robots.txt, sitemap, schema, and pricing facts stay aligned.',
-      'Directory copy uses one category: AI speed-to-lead platform for local service businesses.',
+      'Directory copy uses one category: AI speed-to-lead platform for law firms.',
       'Screenshots, demo script, logo files, founder bio, and review request copy are ready.',
     ],
   },
@@ -1156,7 +1156,7 @@ const SEOAuditPDF: React.FC = () => {
           <div className="mt-5 rounded-xl border border-blue-300/20 bg-blue-500/10 p-5">
             <h3 className="font-semibold text-white mb-2">Canonical listing copy</h3>
             <p className="text-sm leading-relaxed text-blue-50">
-              Boltcall is an AI speed-to-lead platform for local service businesses. It answers
+              Boltcall is an AI speed-to-lead platform for law firms. It answers
               calls, replies to web and ad leads, qualifies prospects, books appointments, sends
               reminders, and follows up automatically so plumbers, HVAC companies, dentists, law
               firms, med spas, roofers, solar installers, and other local operators respond before

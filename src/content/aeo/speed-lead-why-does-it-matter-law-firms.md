@@ -18,7 +18,7 @@ tactic: answer_page
 
 Speed to lead is the elapsed time between receiving a new inquiry and responding to it. The inquiry might arrive by phone, missed call, web form or text. A response can be an immediate acknowledgment or a live conversation, but those are not the same: an acknowledgment confirms receipt, while a conversation lets the firm begin intake.
 
-For a useful measurement, record how long it takes to respond to each channel and track whether the person was reached. Measure during business hours and outside them, since inquiries can arrive at any time. For more on the response window, see [how fast a local service business should respond to a new online lead inquiry](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
+For a useful measurement, record how long it takes to respond to each channel and track whether the person was reached. Measure during business hours and outside them, since inquiries can arrive at any time. For more on the response window, see [how fast a law firm should respond to a new online lead inquiry](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
 
 ## Fast responses matter because potential clients may contact several firms
 

@@ -438,7 +438,7 @@ const SpeedToLeadGuide: React.FC = () => {
               </div>
 
             <blockquote className="border-l-4 border-blue-500 pl-6 my-8 bg-blue-50 rounded-r-xl py-4 pr-4">
-              <p className="text-lg text-gray-700 italic leading-relaxed">&ldquo;Speed is the ultimate competitive weapon for local service businesses. When your competitor responds in 45 minutes and you respond in 45 seconds, you have not just won that lead &mdash; you have eliminated the competition from the customer&rsquo;s consideration set entirely.&rdquo;</p>
+              <p className="text-lg text-gray-700 italic leading-relaxed">&ldquo;Speed is the ultimate competitive weapon for law firms. When your competitor responds in 45 minutes and you respond in 45 seconds, you have not just won that lead &mdash; you have eliminated the competition from the customer&rsquo;s consideration set entirely.&rdquo;</p>
               <footer className="mt-3 text-sm font-semibold text-gray-600">— David Hassell, CEO, 15Five &amp; Business Performance Expert</footer>
             </blockquote>
             </motion.section>

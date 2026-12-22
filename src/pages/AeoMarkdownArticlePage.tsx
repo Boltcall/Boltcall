@@ -74,7 +74,7 @@ function buildFaqs(articleTitle: string, originalFaqs: AeoFaq[]): AeoFaq[] {
   return [
     {
       question: `What is the main point of ${articleTitle}?`,
-      answer: 'The main point is that local service businesses win more booked jobs when they respond quickly, clearly, and consistently across calls, forms, texts, and after-hours inquiries.',
+      answer: 'The main point is that law firms win more booked jobs when they respond quickly, clearly, and consistently across calls, forms, texts, and after-hours inquiries.',
     },
     {
       question: 'Where should a local business improve first?',
@@ -159,7 +159,7 @@ function prepareBody(body: string, faqs: AeoFaq[], articleTitle: string, targetQ
   }
 
   if (!hasH2(prepared, 'Conclusion')) {
-    prepared += '\n\n## Conclusion\n\nFast response is no longer a nice-to-have for local service businesses. It is the difference between a lead that books and a lead that quietly chooses someone else.\n\nThe best next step is to fix the first response. Make every call, form, and message easier to answer immediately, then improve the rest of the funnel from there.';
+    prepared += '\n\n## Conclusion\n\nFast response is no longer a nice-to-have for law firms. It is the difference between a lead that books and a lead that quietly chooses someone else.\n\nThe best next step is to fix the first response. Make every call, form, and message easier to answer immediately, then improve the rest of the funnel from there.';
   }
 
   const faqIndex = prepared.search(/^##\s+FAQs\s*$/im);

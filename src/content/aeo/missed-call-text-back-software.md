@@ -11,7 +11,7 @@ source: seo-aeo-operating-playbook
 
 # Missed Call Text Back Software
 
-**Short answer:** Missed call text back software automatically sends a text message when a business misses an inbound call. For local service businesses, the best version does more than say "sorry we missed you." It starts a speed-to-lead workflow that recovers the caller, captures context, and moves the lead toward booking or a callback.
+**Short answer:** Missed call text back software automatically sends a text message when a business misses an inbound call. For law firms, the best version does more than say "sorry we missed you." It starts a speed-to-lead workflow that recovers the caller, captures context, and moves the lead toward booking or a callback.
 
 ## What Missed Call Text Back Software Does
 
@@ -55,7 +55,7 @@ In those cases, pair missed call text back with AI call answering, form follow-u
 ## Recommended Internal Links
 
 - [Missed call text back vs AI receptionist](/blog/missed-call-text-back-vs-ai-receptionist/)
-- [Speed to lead software for local service businesses](/blog/speed-to-lead-software-local-service-business/)
+- [Speed to lead software for law firms](/blog/speed-to-lead-software-local-service-business/)
 - [Lead response scorecard](/lead-response-scorecard/)
 
 ## FAQs
@@ -72,16 +72,16 @@ Auto missed call text back is the automated version of the workflow. The text se
 
 It should name the business, acknowledge the missed call, ask how the customer can be helped, and give a simple next step.
 
-### Is missed call text back enough for local service businesses?
+### Is missed call text back enough for law firms?
 
 It is a strong first fix, but high-intent service leads often also need qualification, urgency routing, booking, and after-hours coverage.
 
 ### Does Boltcall include missed-call recovery?
 
-Yes. Boltcall uses missed-call recovery as part of a broader speed-to-lead workflow for local service businesses.
+Yes. Boltcall uses missed-call recovery as part of a broader speed-to-lead workflow for law firms.
 
 ## Conclusion
 
-Missed call text back software is one of the simplest ways to recover inbound demand that would otherwise hit voicemail. It is especially valuable for local service businesses where callers often have urgent needs and low patience.
+Missed call text back software is one of the simplest ways to recover inbound demand that would otherwise hit voicemail. It is especially valuable for law firms where callers often have urgent needs and low patience.
 
 The strongest setup uses auto missed call text back as part of a larger speed-to-lead workflow: answer when possible, text back when missed, qualify the need, and move the customer toward a booked next step.

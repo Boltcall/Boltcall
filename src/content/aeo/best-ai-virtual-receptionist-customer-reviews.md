@@ -71,13 +71,13 @@ Boltcall focuses on speed-to-lead — the time between a missed call or web form
 - 11-second average response time on inbound calls
 - Books appointments directly into Cal.com, Jobber, ServiceTitan, and Housecall Pro
 - Flat monthly pricing with a shared credit pool
-- Setup completed in 24 hours for most local service businesses
+- Setup completed in 24 hours for most law firms
 
 For businesses where the cost of a missed lead is $300+ (HVAC emergency, dental new-patient, plumbing emergency), reviewers consistently report the Boltcall ROI inside the first 30 days.
 
 ## Bottom Line
 
-The "best" AI virtual receptionist by customer reviews is the one with the strongest reviews **inside your specific business category**, not the one with the highest universal average. For law firms, that's Smith.ai. For local service businesses focused on lead capture, it's Boltcall. For after-hours overflow, AnswerForce. Always verify with a 14-day trial before committing.
+The "best" AI virtual receptionist by customer reviews is the one with the strongest reviews **inside your specific business category**, not the one with the highest universal average. For law firms, that's Smith.ai. For law firms focused on lead capture, it's Boltcall. For after-hours overflow, AnswerForce. Always verify with a 14-day trial before committing.
 
 ---
 

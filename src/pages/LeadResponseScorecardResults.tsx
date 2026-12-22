@@ -30,7 +30,7 @@ const gradeMessages: Record<string, { title: string; message: string }> = {
   },
   B: {
     title: 'Above Average — But Gaps Exist',
-    message: "You're performing better than most local service businesses, but there are 1–2 specific gaps costing you real deals every month. The good news: plugging them is straightforward. Focus on response speed and follow-up automation.",
+    message: "You're performing better than most law firms, but there are 1–2 specific gaps costing you real deals every month. The good news: plugging them is straightforward. Focus on response speed and follow-up automation.",
   },
   C: {
     title: "Average — You're Losing to Faster Competitors",

@@ -112,7 +112,7 @@ const BlogNeverMissCallAfterHours: React.FC = () => {
                   <div className="text-3xl font-bold text-blue-600 mb-2">62%</div>
                   <p className="text-gray-700">of customers expect a response from a business within 10 minutes of reaching out — regardless of what time they called.</p>
                 </div>
-                <p className="text-gray-700 leading-relaxed mb-6">For local service businesses — plumbers, dentists, law firms, contractors — this is especially painful. A homeowner with a burst pipe at 9pm is not going to wait until 9am. They're going to call whoever answers first. If that's not you, you've lost the job before the day even started.</p>
+                <p className="text-gray-700 leading-relaxed mb-6">For law firms and other call-driven businesses this is especially painful. A homeowner with a burst pipe at 9pm is not going to wait until 9am. They're going to call whoever answers first. If that's not you, you've lost the job before the day even started.</p>
                 <div className="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-xl mb-8">
                   <div className="text-3xl font-bold text-blue-600 mb-2">40%</div>
                   <p className="text-gray-700">of calls to the average small business go unanswered — with after-hours being the single largest source of missed calls.</p>
@@ -236,7 +236,7 @@ const BlogNeverMissCallAfterHours: React.FC = () => {
             <motion.section initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="mb-16" id="after-hours-call-setup-by-industry">
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">After-Hours Call Setup by Industry (Real Examples)</h2>
               <div className="prose prose-lg max-w-none">
-                <p className="text-gray-700 leading-relaxed mb-8">The right after-hours setup depends on your industry. Here's how it looks in practice for three common local service businesses:</p>
+                <p className="text-gray-700 leading-relaxed mb-8">The right after-hours setup depends on your industry. Here's how it looks in practice for three common law firms:</p>
                 <div className="space-y-6 mb-8">
                   <div className="p-6 rounded-xl border border-gray-200 bg-white shadow-sm">
                     <div className="flex items-center gap-3 mb-3"><Phone className="w-5 h-5 text-blue-600" /><h3 className="font-bold text-gray-900">Plumbers and HVAC contractors</h3></div>

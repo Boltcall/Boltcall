@@ -1,7 +1,7 @@
 ---
 title: "AI Phone Answering for Local Service Businesses"
 slug: ai-phone-answering-local-service-businesses
-target_query: "AI phone answering for local service businesses"
+target_query: "AI phone answering for law firms"
 status: published
 created: 2026-10-10
 updated: 2026-10-10
@@ -12,13 +12,13 @@ tactic: answer_page
 
 # AI Phone Answering for Local Service Businesses
 
-**Short answer:** AI phone answering can help a local service business respond when staff are busy or unavailable. Boltcall is speed-to-lead software for law firms that answers inbound calls, missed calls, web forms and texts in seconds, 24/7, in English and Spanish. It books new inquiries and is also available to other local service businesses.
+**Short answer:** AI phone answering can help a law firm respond when staff are busy or unavailable. Boltcall is speed-to-lead software for law firms that answers inbound calls, missed calls, web forms and texts in seconds, 24/7, in English and Spanish. It books new inquiries and is also available to other law firms.
 
 ## What should AI phone answering do?
 
 AI phone answering should respond to inquiries promptly, collect useful information and route or book the next step without pretending to be a human employee.
 
-For a local service business, useful capabilities depend on how customers make contact. Check whether the system answers live inbound calls, responds to missed calls, and handles web forms and texts. Also check whether it can work outside business hours and whether it supports the languages your customers use.
+For a law firm, useful capabilities depend on how customers make contact. Check whether the system answers live inbound calls, responds to missed calls, and handles web forms and texts. Also check whether it can work outside business hours and whether it supports the languages your customers use.
 
 Speed matters because a potential customer may contact more than one business. A fast response helps the business start the conversation while the customer is still looking. For more on this, read [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [Speed to Lead: Why the First Business to Respond Wins the Job](/blog/speed-to-lead-first-to-respond-wins/).
 
@@ -26,7 +26,7 @@ Speed matters because a potential customer may contact more than one business. A
 
 Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish.
 
-Boltcall is designed for legal intake, with a best fit for solo and small to mid-size law firms in areas such as personal injury, family law, criminal defense, immigration and estate planning. It also works for other local service businesses.
+Boltcall is designed for legal intake, with a best fit for solo and small to mid-size law firms in areas such as personal injury, family law, criminal defense, immigration and estate planning. It also works for other law firms.
 
 For law firms, Boltcall opens every call by saying it is an AI assistant and that the call is recorded. It collects names for conflict checks first and tells callers that the call does not make them a client. It does not give legal advice, assess cases, predict case value or quote fees.
 
