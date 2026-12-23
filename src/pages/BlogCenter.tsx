@@ -502,7 +502,7 @@ const moreFromBoltcall: { label: string; href: string; tagline: string }[] = [
   { label: 'Free Website Offer', href: '/free-website', tagline: 'Get a Boltcall-built site at no cost.' },
   { label: 'Giveaway', href: '/giveaway', tagline: 'Current Boltcall giveaway.' },
   { label: 'Speed Test Offer', href: '/speed-test/offer', tagline: 'See your speed-to-lead score, then unlock the upgrade offer.' },
-  { label: "AI Receptionist Buyer's Guide", href: '/lead-magnet/ai-receptionist-buyers-guide', tagline: 'Vendor checklist + pricing benchmarks.' },
+  { label: "12 Questions for Any Answering Service", href: '/lead-magnet/ai-receptionist-buyers-guide', tagline: 'Vendor checklist with a 12-point score.' },
   { label: 'Claude Code Overnight Kit', href: '/lead-magnet/claude-code-overnight-kit', tagline: 'Build agents while you sleep.' },
   { label: 'The Vanishing Client Report', href: '/lead-magnet/vanishing-client-report', tagline: 'Where inbound leads go silent, and how to win them back.' },
   { label: 'Website Audit', href: '/website-audit', tagline: 'Score your site on speed, SEO and lead capture.' },

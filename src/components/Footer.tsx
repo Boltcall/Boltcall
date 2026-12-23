@@ -110,7 +110,7 @@ const Footer: React.FC<FooterProps> = ({ theme = 'light', showLogo = true }) => 
       { label: 'AI Guide Level 3: Getting Started', labelHe: 'מדריך AI רמה 3: להתחיל לעבוד', href: '/ai-guide-for-businesses/level-3-getting-started' },
       { label: 'All Lead Magnets', labelHe: 'כל מגנטי הלידים', href: '/lead-magnet' },
       { label: 'SMS Intake Agent Preview', labelHe: 'תצוגה מקדימה של סוכן קליטה ב-SMS', href: '/lead-magnet/sms-intake-agent' },
-      { label: "AI Receptionist Buyer's Guide", labelHe: 'מדריך רכישה לקבלת פנים AI', href: '/lead-magnet/ai-receptionist-buyers-guide' },
+      { label: "12 Questions for Any Answering Service", labelHe: '12 שאלות לכל שירות מענה', href: '/lead-magnet/ai-receptionist-buyers-guide' },
       { label: 'Claude Code Overnight Kit', labelHe: 'ערכת Claude Code ללילה', href: '/lead-magnet/claude-code-overnight-kit' },
       { label: 'The Vanishing Client Report', labelHe: 'דוח הלקוח הנעלם', href: '/lead-magnet/vanishing-client-report' },
     ],

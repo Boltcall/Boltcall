@@ -25,11 +25,11 @@ const FEATURED = [
     tag: 'Template pack',
   },
   {
-    title: "AI Receptionist Buyer's Guide 2026",
+    title: "12 Questions Before You Pay for Any Answering Service",
     href: '/lead-magnet/ai-receptionist-buyers-guide',
     icon: FileText,
-    summary: 'Side-by-side comparison of the top 6 AI receptionist platforms — features, real pricing (not the marketing page numbers), and the red flags that cost you money in year two.',
-    tag: 'Comparison guide',
+    summary: 'For law firm owners: what to ask an answering service, call center or AI intake vendor, what a good answer sounds like, and a 12-point score.',
+    tag: 'Checklist',
   },
   {
     title: 'The Vanishing Client Report',

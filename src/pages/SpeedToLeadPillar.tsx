@@ -483,7 +483,7 @@ const SpeedToLeadPillar: React.FC = () => {
           <p className="text-gray-700 leading-relaxed">
             Ready to put speed-to-lead into practice? Download the{' '}
             <Link to="/lead-magnet/ai-receptionist-buyers-guide" className="text-blue-600 hover:underline">
-              AI Receptionist Buyer's Guide
+              12 Questions for Any Answering Service guide
             </Link>
             , then benchmark your current setup with the{' '}
             <Link to="/lead-response-scorecard" className="text-blue-600 hover:underline">
