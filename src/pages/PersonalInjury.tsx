@@ -157,7 +157,9 @@ const PersonalInjury: React.FC = () => {
             className="text-center mb-14"
           >
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Built for the PI intake call.</h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Boltcall sits on top of your existing phone, website, and calendar. No new staff and no rebuild.</p>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto">Boltcall sits on top of your existing phone, website, and calendar. No new staff and no rebuild. See how the{' '}
+              <Link to="/features/ai-receptionist/" className="font-medium text-blue-600 hover:text-blue-700 underline">AI receptionist answers calls</Link>.
+            </p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
