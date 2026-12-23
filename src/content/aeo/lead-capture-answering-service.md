@@ -53,7 +53,7 @@ A legal intake service must collect information without crossing into advice. Bo
 
 Boltcall flags urgent matters and alerts your team. Urgent matters include custody, an arrest, a court date within 48 hours, deportation and imminent deadlines. Ask every vendor how urgent calls are escalated and who gets the alert.
 
-Also ask what the caller hears and what happens when the service cannot handle a request. Your state bar's rules on advertising, confidentiality and recording consent still apply, so review the script with your own ethics counsel. For the full speed-to-lead picture, see [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/) and [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/).
+Also ask what the caller hears and what happens when the service cannot handle a request. Your state bar's rules on advertising, confidentiality and recording consent still apply, so review the script with your own ethics counsel. For the full speed-to-lead picture, see [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/) and [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/).
 
 ## FAQ
 

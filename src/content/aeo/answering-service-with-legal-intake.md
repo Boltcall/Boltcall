@@ -2,7 +2,7 @@
 title: "Answering Service With Legal Intake: How to Choose One"
 slug: answering-service-with-legal-intake
 target_query: "answering service with legal intake"
-status: published
+status: draft
 created: 2026-12-01
 updated: 2026-12-01
 schema_type: FAQPage

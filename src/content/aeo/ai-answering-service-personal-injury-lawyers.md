@@ -47,7 +47,7 @@ Ask each vendor for a live test call before committing. For a deeper comparison,
 
 Boltcall is built for firms where the first call back usually signs the case. It opens every call by saying it is an AI assistant and that the call is recorded. It collects conflict-check names first and tells the caller the call does not make them a client.
 
-Boltcall flags urgent matters such as custody, arrest, a court date within 48 hours, deportation or imminent deadlines, and alerts your team. It never gives legal advice, assesses a case, predicts case value or quotes fees. It has no native Clio, MyCase or Filevine integration. Other tools connect through Zapier, Make and webhooks. Related reading: [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/) and [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/).
+Boltcall flags urgent matters such as custody, arrest, a court date within 48 hours, deportation or imminent deadlines, and alerts your team. It never gives legal advice, assesses a case, predicts case value or quotes fees. It has no native Clio, MyCase or Filevine integration. Other tools connect through Zapier, Make and webhooks. Related reading: [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/) and [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/).
 
 ## FAQ
 

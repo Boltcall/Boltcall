@@ -2,7 +2,7 @@
 title: "AI Receptionist for Law Firm Speed to Lead"
 slug: ai-receptionist-law-firm
 target_query: "AI receptionist for law firm speed to lead"
-status: published
+status: draft
 created: 2026-07-31
 updated: 2026-11-14
 schema_type: FAQPage

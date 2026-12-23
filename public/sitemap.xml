@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/help-center/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -56,7 +56,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/book-a-call/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -74,43 +74,43 @@
   </url>
   <url>
     <loc>https://boltcall.org/integrations/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/zapier/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/make/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/hubspot/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/gohighlevel/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/wix/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/integrations/squarespace/</loc>
-    <lastmod>2026-08-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -308,7 +308,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/seo-aeo-audit/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -338,7 +338,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/industries/lawyer-answering-service/</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -521,13 +521,13 @@
   </url>
   <url>
     <loc>https://boltcall.org/comparisons/</loc>
-    <lastmod>2026-10-04</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/comparisons/receptionist-vs-boltcall/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -629,19 +629,19 @@
   </url>
   <url>
     <loc>https://boltcall.org/compare/boltcall-vs-lindy/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/compare/boltcall-vs-convin/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/compare/boltcall-vs-soundhound/</loc>
-    <lastmod>2026-11-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -734,7 +734,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/personal-injury/</loc>
-    <lastmod>2026-10-04</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -871,56 +871,14 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/blog/ai-receptionist-law-firm/</loc>
-    <lastmod>2026-11-18</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/blog/answering-legal-pricing/</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/blog/answering-service-lawyers/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/blog/answering-service-legal-intake/</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/answering-service-with-legal-intake/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/answering-services-attorneys/</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/answering-services-lawyer/</loc>
-    <lastmod>2026-12-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/attorney-answer-service/</loc>
-    <lastmod>2026-11-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/attorneys-answering-service/</loc>
-    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -944,7 +902,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/blog/fast-should-business-respond-web-lead/</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -967,20 +925,8 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/blog/lawyer-answering-service/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/blog/lead-capture-answering-service/</loc>
     <lastmod>2026-12-09</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/legal-answering-service/</loc>
-    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1021,26 +967,8 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/blog/personal-injury-answering-service/</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/personal-injury-attorney-answering-service/</loc>
-    <lastmod>2026-12-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://boltcall.org/blog/personal-injury-law-firm-answering-service/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/blog/plumber-lead-response/</loc>
-    <lastmod>2026-08-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1052,25 +980,25 @@
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-auto-repair/</loc>
-    <lastmod>2026-08-24</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-electrical/</loc>
-    <lastmod>2026-08-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-garage-door/</loc>
-    <lastmod>2026-08-22</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-hvac/</loc>
-    <lastmod>2026-08-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1088,13 +1016,13 @@
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-plumbing/</loc>
-    <lastmod>2026-08-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://boltcall.org/blog/respond-fast-roofing/</loc>
-    <lastmod>2026-08-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1111,12 +1039,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/blog/speed-to-lead-law-firm/</loc>
-    <lastmod>2026-07-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/blog/speed-to-lead-software-local-service-business/</loc>
     <lastmod>2026-06-29</lastmod>
     <changefreq>weekly</changefreq>
@@ -1124,7 +1046,7 @@
   </url>
   <url>
     <loc>https://boltcall.org/blog/speed-to-lead-statistics/</loc>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
