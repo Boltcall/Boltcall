@@ -1,61 +1,65 @@
 ---
-title: "How Fast Should a Business Respond to a Web Lead?"
+title: "How Fast to Respond to a New Lead: 5 Minutes, 1 Hour Max"
 slug: fast-should-business-respond-web-lead
 target_query: "how fast should a business respond to a web lead"
 status: published
 created: 2026-10-09
-updated: 2026-10-09
+updated: 2026-12-23
 schema_type: FAQPage
 source: aeo-engine
-tactic: answer_page
+tactic: refresh_ctr
 ---
 
-# How Fast Should a Business Respond to a Web Lead?
+# How Fast to Respond to a New Lead: 5 Minutes, 1 Hour Max
 
-**Short answer:** Respond to a web lead as soon as possible, ideally within seconds or a few minutes. A fast first response confirms the inquiry arrived and gives the person a clear next step. If your team cannot reply right away, use an automated acknowledgment and follow up personally as soon as someone is available, including after hours.
+**Short answer:** Respond to a new lead within 5 minutes, and treat 1 hour as the outer limit. The 5-minute benchmark comes from a 2007 study that vendors keep repeating, so treat the exact multipliers as directional, not guaranteed. The same targets apply to inbound demo requests and small business web forms. Boltcall, speed-to-lead software for law firms, answers new inquiries within seconds, 24/7.
 
-## How quickly should you respond to a web lead?
+## What is the best response time for a new lead?
 
-A business should aim to respond within minutes, not hours or days. Treat seconds as the target when a lead is ready to speak, and set a clear maximum response time your team can consistently meet.
+Aim for a first response within 5 minutes, and do not let any lead wait longer than an hour. Five minutes is the target for high-intent inquiries such as demo requests, quote requests and calls. One hour is the point past which the research suggests you lose a large share of the advantage.
 
-A web form does not tell you whether someone is comparing options or needs help urgently. A prompt response lets your team make contact while the inquiry is still top of mind. It also gives the person a chance to ask a question, book an appointment, or explain what they need.
+Most of the evidence comes from vendor blogs that repeat older studies. Use these numbers to set a firm internal standard, not to forecast revenue.
 
-Set expectations by channel. A live call should be answered in real time when possible. A web form should trigger an immediate acknowledgment and a prompt personal follow-up. If a person texts your business, respond in the same conversation rather than asking them to start over elsewhere.
+## Where do the 5-minute and 1-hour numbers come from?
 
-## What should your first response do?
+The 5-minute figure traces to a 2007 MIT and InsideSales study, and the 1-hour figure traces to 2011 Harvard Business Review research. According to [Callingly](https://callingly.com/blog/state-of-speed-to-lead) and [Zappiq](https://zappiqai.com/blog/lead-response-time-benchmarks), the 2007 study found about 21 times higher qualification odds and about 100 times higher contact rates at 5 minutes than at 30 minutes. These multipliers are often wrongly credited to HBR.
 
-The first response should confirm receipt, identify your business, and offer a simple next step. It does not need to resolve the entire request.
+The 2011 HBR research measured response in hours, not minutes. Per Callingly, firms that contacted a lead within an hour were nearly 7 times more likely to qualify it than firms that waited one more hour. They were more than 60 times more likely to qualify it than firms that waited 24 hours or longer.
 
-For example, acknowledge the inquiry and ask when the person is available for a call. Avoid sending a vague message that says only “we’ll be in touch.” If you need more details before helping, ask one clear question at a time.
+[Talk With Lead](https://www.talkwithlead.com/blog/speed-to-lead-how-fast-should-you-call-a-new-lead/) also reports a Velocify analysis of about 3.5 million leads that found a 391% higher conversion rate when the first call came within a minute. Treat that as a reported figure, since we have not traced it to a primary source.
 
-An automated message can acknowledge a form submission, but it should not make the person think a staff member has reviewed details that no one has seen. Be clear when a response is automated, and avoid promising a follow-up time your team may miss.
+## How fast do businesses actually respond?
 
-## How can a business respond quickly after hours?
+Most businesses respond far slower than the benchmarks. Talk With Lead cites a Drift study of 433 B2B companies with an average response time of 47 hours. Only 7% responded within 5 minutes, and 27% never responded. Callingly reports a 2011 HBR audit in which 37% of companies answered within an hour and 23% never answered.
 
-Use a process that acknowledges inquiries outside business hours and routes them for follow-up. The reply should make clear whether someone is available now or when the person can expect a personal response.
+The practical takeaway is that a business replying in minutes is already ahead of most competitors. For more on how this plays out for local firms, read [does response time affect whether a local business gets the job](/blog/does-response-time-affect-whether-local-business-gets-job/).
 
-For businesses that receive calls as well as web forms, missed calls can be another source of new inquiries. Boltcall is speed-to-lead software for law firms that responds to web forms, texts, inbound calls, and missed calls within seconds, 24/7, in English and Spanish. For legal intake, it says it is an AI assistant and that the call is recorded, collects conflict-check names first, and does not give legal advice or assess a case. See [how a small law firm can stop missing calls](/blog/stop-missing-calls-at-small-law-firm/).
+## How fast should you respond to an inbound demo request?
 
-## How do you build a reliable response process?
+Respond to an inbound demo request within 5 minutes during business hours, with a call or a booking link, and never later than an hour. A demo request signals buying intent, and the person is often contacting several vendors at once.
 
-Assign responsibility for each lead source, set a response-time target, and check whether inquiries receive a reply. A response process should still work when staff are busy, away from their desks, or off the clock.
+After hours, send an honest acknowledgment right away that includes a way to book a time, then follow up personally first thing the next business day. Do not promise a callback time your team may miss.
 
-Track when each inquiry arrives, when the first response goes out, and whether someone follows up. Review missed calls and unanswered forms regularly. If inquiries are going unanswered, simplify the handoff or use a system that can acknowledge them promptly. For more guidance, read [how fast to respond to a new online lead inquiry](/blog/how-fast-local-service-business-respond-online-lead-inquiry/).
+## How can a small business hit these targets?
+
+A small business can hit a 5-minute target by assigning an owner to each lead source, alerting that person instantly, and using automation when no one is free. Track the time between inquiry and first reply, and review unanswered forms and missed calls every week. The [guide to responding to a new online lead inquiry](/blog/how-fast-local-service-business-respond-online-lead-inquiry/) covers the process in more detail.
+
+For law firms, Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish. Boltcall opens every call by saying it is an AI assistant and that the call is recorded, collects conflict-check names first, and states that the call does not make the caller a client. It is intake only. Boltcall never gives legal advice, assesses a case or quotes fees, and it flags urgent matters such as custody, arrest or a court date within 48 hours and alerts the team. See [AI receptionist for law firm speed to lead](/blog/ai-receptionist-law-firm/) and [pricing](/pricing/).
 
 ## FAQ
 
-### Is an automatic confirmation enough?
+### How quickly should a small business respond to a new lead?
 
-An automatic confirmation can reassure the person that the form was received, but it may not replace a useful personal follow-up. Make the distinction clear and assign someone to continue the conversation.
+Within 5 minutes where possible, and within 1 hour at the latest. Small businesses that cannot answer instantly should send an immediate acknowledgment and follow up personally as soon as someone is free.
 
-### Should a business respond to web leads on weekends?
+### What are the leading response times for business leads?
 
-Yes, if it can do so accurately and reliably. If staff are unavailable, send an honest acknowledgment and state when a person will follow up.
+The most cited benchmarks are 5 minutes, from a 2007 study, and 1 hour, from 2011 HBR research. Velocify data reportedly points to the first minute as stronger still. Average real-world response is much slower: Drift's study found 47 hours, with 27% of companies never replying.
 
-### What if a lead does not answer the first reply?
+### How fast should you respond to an inbound demo request?
 
-Follow up through an appropriate channel, such as a call, text, or email, based on the information the person provided. Keep the message brief and make it easy for them to respond.
+Within 5 minutes during business hours. After hours, acknowledge immediately with a way to book, and follow up the next business day.
 
 ## Next step
 
-For law firms looking to respond to new inquiries faster, [book a call](/book-a-call/) to discuss Boltcall’s legal intake workflow.
+If you run a law firm and want every new inquiry answered in seconds, [book a call](/book-a-call/) to see how Boltcall handles legal intake.
