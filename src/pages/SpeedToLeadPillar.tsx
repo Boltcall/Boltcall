@@ -318,7 +318,7 @@ const SpeedToLeadPillar: React.FC = () => {
               never miss a call after business hours
             </Link>
             {' '}and the breakdown of the{' '}
-            <Link to="/blog/best-after-hours-answering-service" className="text-blue-600 hover:underline">
+            <Link to="/comparisons/answering-services-vs-boltcall/" className="text-blue-600 hover:underline">
               best after-hours answering service
             </Link>
             {' '}options. For paid-traffic law firms bleeding leads at night, see{' '}
@@ -341,15 +341,15 @@ const SpeedToLeadPillar: React.FC = () => {
           <p className="text-gray-700 text-lg mb-5 leading-relaxed">
             The only way to guarantee 5-minute response times, 24/7, is automation. Human staff cannot be available
             every minute of every day. AI can. Start with{' '}
-            <Link to="/blog/setup-instant-lead-reply" className="text-blue-600 hover:underline">
+            <Link to="/speed-to-lead/" className="text-blue-600 hover:underline">
               how to set up instant lead reply
             </Link>
             , then layer in an{' '}
-            <Link to="/blog/ai-agent-for-small-business-24-7-call-answering" className="text-blue-600 hover:underline">
+            <Link to="/features/ai-receptionist/" className="text-blue-600 hover:underline">
               AI agent for 24/7 call answering
             </Link>
             {' '}or an{' '}
-            <Link to="/blog/ai-answering-service-small-business" className="text-blue-600 hover:underline">
+            <Link to="/features/ai-receptionist/" className="text-blue-600 hover:underline">
               AI answering service for small business
             </Link>.
           </p>
@@ -400,7 +400,7 @@ const SpeedToLeadPillar: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-4">
             {[
               { href: '/speed-to-lead/statistics', title: 'Speed to Lead Statistics (2026)', desc: 'All the response time data and benchmarks in one place.' },
-              { href: '/blog/speed-to-lead-local-business', title: 'In-Depth Speed to Lead Guide', desc: 'A comprehensive 11-minute read on every aspect of lead response time.' },
+              { href: '/speed-to-lead/', title: 'In-Depth Speed to Lead Guide', desc: 'A comprehensive 11-minute read on every aspect of lead response time.' },
               { href: '/blog/missed-calls-statistics-local-business-2026', title: 'Missed Call Statistics 2026', desc: 'What the data says about how many calls local businesses miss each year.' },
               { href: '/tools/5-minute-response-playbook', title: '5-Minute Response Playbook', desc: 'Step-by-step guide to implementing instant lead response in your business.' },
             ].map((item) => (
@@ -457,12 +457,12 @@ const SpeedToLeadPillar: React.FC = () => {
           <h3 className="text-lg font-semibold text-gray-900 mb-3">AI Receptionist Concepts</h3>
           <div className="grid md:grid-cols-2 gap-3 mb-7">
             {[
-              { href: '/blog/how-ai-receptionist-works', title: 'How an AI receptionist works' },
-              { href: '/blog/ai-vs-human-receptionist', title: 'AI vs human receptionist' },
-              { href: '/blog/is-ai-receptionist-worth-it', title: 'Is an AI receptionist worth it?' },
+              { href: '/features/ai-receptionist/', title: 'How an AI receptionist works' },
+              { href: '/comparisons/receptionist-vs-boltcall/', title: 'AI vs human receptionist' },
+              { href: '/ai-receptionist-roi/', title: 'Is an AI receptionist worth it?' },
               { href: '/blog/best-ai-receptionist-tools', title: 'Best AI receptionist tools' },
-              { href: '/blog/5-signs-you-need-ai-receptionist', title: '5 signs you need an AI receptionist' },
-              { href: '/blog/ai-chatbot-vs-live-chat-phone-comparison', title: 'AI chatbot vs live chat: which wins on the phone?' },
+              { href: '/features/ai-receptionist/', title: '5 signs you need an AI receptionist' },
+              { href: '/ai-agent-comparison/', title: 'AI chatbot vs live chat: which wins on the phone?' },
               { href: '/blog/missed-call-recovery-service', title: 'What a missed call recovery service actually does' },
               { href: '/blog/missed-call-text-back-small-business', title: 'Missed call text-back for small business' },
               { href: '/blog/commercial-roofing-lead-response-time', title: 'Commercial roofing lead response time' },

@@ -335,7 +335,6 @@ const AutomatedRemindersPage = React.lazy(() => import('../pages/features/Automa
 const AIFollowUpSystemPage = React.lazy(() => import('../pages/features/AIFollowUpSystemPage'));
 const WebsiteChatVoiceWidgetPage = React.lazy(() => import('../pages/features/WebsiteChatVoiceWidgetPage'));
 const LeadReactivationFeaturePage = React.lazy(() => import('../pages/features/LeadReactivationPage'));
-const SmartWebsitePage = React.lazy(() => import('../pages/features/SmartWebsitePage'));
 
 // ── Lazy loads — Partners ────────────────────────────────────────────────
 const Partners = React.lazy(() => import('../pages/Partners'));
@@ -778,9 +777,6 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/newsletter" element={<Newsletter />} />
         <Route path="/blog/garage-door-lead-response-time" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/pest-control-lead-response-time" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/the-new-reality-for-local-businesses" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/why-speed-matters" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/complete-guide-to-seo" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/emergency-plumber-answering-service" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/speed-to-lead-for-plumbers" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/plumbing-lead-response-time" element={<CanonicalBlogArticlePage />} />
@@ -801,37 +797,14 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/ai-guide-for-businesses/level-2-choosing-ai-tools" element={<BlogAIGuideStep2 />} />
         <Route path="/ai-guide-for-businesses/level-3-getting-started" element={<BlogAIGuideStep3 />} />
         <Route path="/blog/best-ai-receptionist-tools" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/how-ai-receptionist-works" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/ai-answering-service-small-business" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/is-ai-receptionist-worth-it" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/how-to-make-ai-receptionist" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/instant-lead-reply-guide" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/setup-instant-lead-reply" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/how-instant-lead-reply-works" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/how-to-schedule-text" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/automatic-google-reviews" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/benefits-of-outsourced-reception-services" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/phone-call-scripts" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/understanding-live-answering-service-costs" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/tips-for-professional-telephone-etiquette" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/answering-service-scheduling" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/top-10-ai-receptionist-agencies" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/create-gemini-gem-business-assistant" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/5-signs-you-need-ai-receptionist" element={<CanonicalBlogArticlePage />} />
             <Route path="/speed-to-lead" element={<SpeedToLeadPillar />} />
             <Route path="/speed-to-lead/statistics" element={<SpeedToLeadStatistics />} />
-            <Route path="/blog/speed-to-lead-local-business" element={<CanonicalBlogArticlePage />} />
-            <Route path="/blog/ai-vs-human-receptionist" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/ai-chatbot-vs-live-chat-phone-answering" element={<CanonicalBlogArticlePage />} />
-            <Route path="/blog/best-ai-receptionist-small-business" element={<CanonicalBlogArticlePage />} />
-            {/* <Route path="/blog/is-ai-receptionist-worth-it" element={<IsAiReceptionistWorthIt />} /> */}
             {/* <Route path="/blog/google-reviews-automation-local-business" element={<GoogleReviewsAutomationGuide />} /> */}
-            <Route path="/blog/what-is-ai-receptionist-guide" element={<CanonicalBlogArticlePage />} />
-            <Route path="/blog/best-after-hours-answering-service" element={<CanonicalBlogArticlePage />} />
-            <Route path="/blog/ai-chatbot-vs-live-chat-phone-comparison" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/ai-receptionist-worth-it-roi" element={<CanonicalBlogArticlePage />} />
             <Route path="/blog/missed-calls-statistics-local-business-2026" element={<CanonicalBlogArticlePage />} />
-        <Route path="/blog/ai-agent-for-small-business-24-7-call-answering" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/missed-call-recovery-service" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/lead-response-time-benchmark" element={<CanonicalBlogArticlePage />} />
         <Route path="/blog/:slug" element={<AeoMarkdownArticlePage />} />
@@ -888,7 +861,6 @@ const NavigationWrapper: React.FC = () => {
         <Route path="/features/ai-follow-up-system" element={<AIFollowUpSystemPage />} />
         <Route path="/features/website-widget" element={<WebsiteChatVoiceWidgetPage />} />
         <Route path="/features/lead-reactivation" element={<LeadReactivationFeaturePage />} />
-        <Route path="/features/smart-website" element={<SmartWebsitePage />} />
         {/* Demo / Challenge Pages */}
         <Route path="/challenge" element={<Challenge />} />
         <Route path="/challenge/call" element={<ChallengeCall />} />
@@ -921,7 +893,6 @@ const NavigationWrapper: React.FC = () => {
         {/* Auto Repair Missed Call Calculator */}
         {/* Industry FAQ AEO pages + Vet Clinic How-To */}
         <Route element={<BlogSchemaWrapper />}>
-          <Route path="/blog/ai-receptionist-lawyer-faq" element={<CanonicalBlogArticlePage />} />
                 <Route path="/blog/never-miss-a-call-after-business-hours" element={<CanonicalBlogArticlePage />} />
                 <Route path="/blog/ai-receptionist-for-law-firms" element={<CanonicalBlogArticlePage />} />
                 <Route path="/blog/speed-to-lead-for-law-firms" element={<CanonicalBlogArticlePage />} />

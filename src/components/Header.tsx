@@ -44,7 +44,6 @@ const Header: React.FC<{ showPromotion?: boolean }> = ({ showPromotion = true })
     { labelKey: 'header.featuresItems.aiFollowUpSystem', href: '/features/ai-follow-up-system', icon: Target },
     { labelKey: 'header.featuresItems.websiteWidget', href: '/features/website-widget', icon: Globe },
     { labelKey: 'header.featuresItems.leadReactivation', href: '/features/lead-reactivation', icon: RotateCw },
-    { labelKey: 'header.featuresItems.smartWebsite', href: '/features/smart-website', icon: Sparkles },
   ];
 
   const resourcesItems = [

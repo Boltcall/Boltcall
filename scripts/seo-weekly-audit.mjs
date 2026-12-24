@@ -46,7 +46,7 @@ const PAGES = [
   { key: 'compare-smith-ai', path: '/compare/boltcall-vs-smith-ai/' },
   { key: 'compare-gohighlevel', path: '/compare/boltcall-vs-gohighlevel/' },
   { key: 'blog-index', path: '/blog/' },
-  { key: 'blog-top10', path: '/blog/top-10-ai-receptionist-agencies' },
+  { key: 'blog-top10', path: '/blog/best-ai-receptionist-tools/' },
   { key: 'blog-law-firms', path: '/blog/speed-to-lead-for-law-firms/' },
   { key: 'tools-lawyer-calc', path: '/tools/lawyer-intake-calculator/' },
   { key: 'integrations-squarespace', path: '/integrations/squarespace/' },

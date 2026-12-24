@@ -576,23 +576,19 @@ const AIReceptionistPage: React.FC = () => {
               <span>Continue reading</span>
             </h2>
             <p className="text-gray-600 mb-6">
-              Want to go deeper? Learn{' '}
-              <Link to="/blog/how-ai-receptionist-works" className="text-blue-600 underline hover:text-blue-700">
-                how an AI receptionist works
-              </Link>
-              , compare the{' '}
+              Want to go deeper? Compare the{' '}
               <Link to="/blog/best-ai-receptionist-tools" className="text-blue-600 underline hover:text-blue-700">
                 best AI receptionist tools
               </Link>
               , and weigh{' '}
-              <Link to="/blog/ai-vs-human-receptionist" className="text-blue-600 underline hover:text-blue-700">
+              <Link to="/comparisons/receptionist-vs-boltcall/" className="text-blue-600 underline hover:text-blue-700">
                 AI vs human receptionist
               </Link>
               .
             </p>
             <div className="grid md:grid-cols-2 gap-4 mb-12">
               <Link
-                to="/blog/is-ai-receptionist-worth-it"
+                to="/ai-receptionist-roi/"
                 className="block bg-white rounded-lg p-5 border border-gray-200 hover:border-blue-300 hover:shadow-sm transition"
               >
                 <h3 className="text-base font-semibold text-gray-900 mb-1">
@@ -608,15 +604,6 @@ const AIReceptionistPage: React.FC = () => {
                   Boltcall pricing
                 </h3>
                 <p className="text-sm text-gray-600">Plans, credits, and what each includes.</p>
-              </Link>
-              <Link
-                to="/blog/5-signs-you-need-ai-receptionist"
-                className="block bg-white rounded-lg p-5 border border-gray-200 hover:border-blue-300 hover:shadow-sm transition"
-              >
-                <h3 className="text-base font-semibold text-gray-900 mb-1">
-                  5 signs you need an AI receptionist
-                </h3>
-                <p className="text-sm text-gray-600">Quick diagnostic for busy owners.</p>
               </Link>
               <Link
                 to="/industries/lawyer-answering-service"

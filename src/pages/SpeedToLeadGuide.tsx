@@ -43,7 +43,7 @@ const SpeedToLeadGuide: React.FC = () => {
       "dateModified": "2026-03-09",
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": "https://boltcall.org/blog/speed-to-lead-local-business"
+        "@id": "https://boltcall.org/speed-to-lead/"
       }
     };
 
@@ -168,7 +168,7 @@ const SpeedToLeadGuide: React.FC = () => {
               </p>
 
               <p>
-                Whether you're a plumber racing against three competitors for an emergency call, a dentist competing for a new patient, or an HVAC contractor bidding on a commercial project, the business that responds first wins. Period. This comprehensive guide reveals why <Link to="/blog/speed-to-lead-local-business" className="text-blue-600 hover:underline">speed to lead</Link> has become the ultimate competitive advantage for local businesses and how Boltcall's AI receptionist helps businesses achieve instant response times 24/7.
+                Whether you're a plumber racing against three competitors for an emergency call, a dentist competing for a new patient, or an HVAC contractor bidding on a commercial project, the business that responds first wins. Period. This comprehensive guide reveals why <Link to="/speed-to-lead/" className="text-blue-600 hover:underline">speed to lead</Link> has become the ultimate competitive advantage for local businesses and how Boltcall's AI receptionist helps businesses achieve instant response times 24/7.
               </p>
             </motion.div>
 
