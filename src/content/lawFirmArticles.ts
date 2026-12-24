@@ -9,7 +9,7 @@ export const lawFirmArticles = {
     intro: 'An AI receptionist for a law firm is software that picks up the phone, gathers the facts your staff would ask a new caller for, and books a consultation or passes the matter to a person. It does intake. It does not practice law. This guide is for the partner or office manager deciding whether to put one in front of potential clients.',
     date,
     readTime: '6 min read',
-    intent: 'local' as const,
+    intent: 'buyer' as const,
     sections: [
       {
         title: 'What happens on a call',
@@ -96,7 +96,7 @@ export const lawFirmArticles = {
     intro: 'Speed to lead is the gap between the moment a potential client reaches out and the moment your firm actually responds. The playbook below shows how to measure that gap and close it, one channel at a time, using a spreadsheet and a few written rules.',
     date,
     readTime: '6 min read',
-    intent: 'speed' as const,
+    intent: 'how-to' as const,
     sections: [
       {
         title: 'Why minutes matter in legal intake',
