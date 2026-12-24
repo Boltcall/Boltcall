@@ -205,11 +205,11 @@ const blogPosts: BlogPost[] = [
   },
 
   {
-    title: 'Speed to Lead for Law Firms: <span className="text-blue-600">Win More Cases</span> With Faster Intake',
+    title: 'Speed to Lead for Law Firms: The Operating Playbook',
     slug: '/blog/speed-to-lead-for-law-firms',
-    excerpt: 'Law firms that respond first win 78% of cases. Learn the speed-to-lead system that cuts legal intake response time to under 60 seconds and books more consultations 24/7.',
-    date: 'May 24, 2026',
-    readTime: '9 min read',
+    excerpt: 'How to measure your response time and fix it by channel: calls, missed calls, forms, texts and after hours.',
+    date: 'December 24, 2026',
+    readTime: '6 min read',
     category: 'Law Firms|Speed to Lead|Industry Guide',
     image: '/images/blog/speed-to-lead-law-firms.png',
     featured: false,

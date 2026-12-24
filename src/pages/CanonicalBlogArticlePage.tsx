@@ -15,6 +15,7 @@ import { useTableOfContents } from '../hooks/useTableOfContents';
 import { updateMetaDescription } from '../lib/utils';
 import { createArticleSchema, createBreadcrumbSchema, createFAQSchema, injectSchemas } from '../lib/schema';
 import { getAbsoluteBlogPreviewImage, updateBlogPreviewMeta } from '../lib/blogPreviewImages';
+import { lawFirmArticles } from '../content/lawFirmArticles';
 import seoAutopilotOverrides from '../content/seo-autopilot-overrides.json';
 import { answerBoxFromOverride, applySeoAutopilotOverride, type SeoAutopilotOverride } from '../lib/seoAutopilotOverride';
 
@@ -73,8 +74,6 @@ const homepageLinkTargets = new Set([
 ]);
 
 const titleOverrides: Record<string, string> = {
-  '/blog/ai-receptionist-for-law-firms': 'AI Receptionist for Law Firms: Speed-to-Lead Intake Guide',
-  '/blog/speed-to-lead-for-law-firms': 'Speed to Lead for Law Firms',
   '/blog/best-ai-receptionist-tools': 'Best AI Receptionist Tools for Small Businesses',
   '/blog/instant-lead-reply-guide': 'What Instant Lead Reply Means',
   '/blog/how-instant-lead-reply-works': 'How Instant Lead Reply Works',
@@ -670,6 +669,8 @@ function buildFaqs(topic: string, profile: BusinessProfile): FaqItem[] {
 }
 
 function buildArticle(pathname: string): BlogArticle {
+  const written = lawFirmArticles[pathname.replace(/\/$/, '') as keyof typeof lawFirmArticles];
+  if (written) return written;
   const path = pathname.replace(/\/$/, '');
   const title = titleFromPath(path);
   const topic = topicFromTitle(title);
@@ -808,7 +809,7 @@ export default function CanonicalBlogArticlePage() {
         headline: article.title,
         description: article.description,
         datePublished: '2026-06-14',
-        dateModified: '2026-06-14',
+        dateModified: article.path in lawFirmArticles ? '2026-12-24' : '2026-06-14',
         url: article.path,
         image: getAbsoluteBlogPreviewImage(article.path),
       }),
