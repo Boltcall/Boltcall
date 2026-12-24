@@ -43,7 +43,7 @@ const AeoGlobalIntro: React.FC = () => {
     '/rank-on-google-offer',
     '/features/ai-follow-up-system',
     '/features/website-widget',
-    '/seo-audit',
+    '/seo-aeo-audit',
     '/tools/lawyer-intake-calculator',
     '/ai-revenue-audit',
     '/features/ai-receptionist',

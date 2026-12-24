@@ -54,7 +54,6 @@ const Footer: React.FC<FooterProps> = ({ theme = 'light', showLogo = true }) => 
       { label: 'Lead Reactivation', labelHe: 'החייאת לידים', href: '/features/lead-reactivation' },
     ],
     freeTools: [
-      { label: 'SEO Audit', labelHe: 'בדיקת SEO', href: '/seo-audit' },
       { label: 'SEO + AEO Audit', labelHe: 'בדיקת SEO + AEO', href: '/seo-aeo-audit' },
       { label: 'Business Audit', labelHe: 'בדיקת עסק', href: '/business-audit' },
       { label: 'Website Audit', labelHe: 'בדיקת אתר', href: '/website-audit' },
