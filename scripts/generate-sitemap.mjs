@@ -70,7 +70,6 @@ const ROUTES = [
   { path: "/giveaway",                                           priority: "0.6", changefreq: "monthly" },
   { path: "/ai-revenue-audit",                                   priority: "0.8", changefreq: "weekly"  },
   { path: "/lead-response-scorecard",                            priority: "0.8", changefreq: "weekly"  },
-  { path: "/seo-audit",                                          priority: "0.8", changefreq: "weekly"  },
   { path: "/website-audit",                                          priority: "0.7", changefreq: "monthly" },
   { path: "/business-audit",                                     priority: "0.8", changefreq: "weekly"  },
   { path: "/ai-audit",                                           priority: "0.8", changefreq: "weekly"  },

@@ -70,7 +70,6 @@ const ROUTES = [
   '/reminders-agent',
   '/lead-response-scorecard',
   // Lead magnets & tools (top-level)
-  '/seo-audit',
   '/ai-revenue-audit',
   '/ai-visibility-check',
   '/business-audit',

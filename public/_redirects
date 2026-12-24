@@ -13,6 +13,9 @@ https://boltcall.netlify.app/* https://boltcall.org/:splat  301!
 # Duplicate cluster: AI chatbot vs live-chat
 /blog/ai-chatbot-vs-live-chat-phone-answering  /ai-agent-comparison/  301!
 
+# 2026-12-24: the two SEO audit tools did the same job, one URL now.
+/seo-audit  /seo-aeo-audit/  301!
+
 # 2026-12-24: templated blog posts and Smart Website retired into the page that should rank.
 /blog/respond-fast-plumbing  /blog/plumbing-lead-response-time/  301!
 /blog/plumber-lead-response  /blog/plumbing-lead-response-time/  301!

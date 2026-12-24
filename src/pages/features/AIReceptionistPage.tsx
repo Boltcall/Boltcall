@@ -674,7 +674,7 @@ const AIReceptionistPage: React.FC = () => {
                 AI Receptionist Buyer's Guide
               </Link>{' '}
               or run a{' '}
-              <Link to="/seo-audit" className="text-blue-600 underline hover:text-blue-700">
+              <Link to="/seo-aeo-audit/" className="text-blue-600 underline hover:text-blue-700">
                 Free SEO Audit
               </Link>{' '}
               first. When you're ready, see{' '}

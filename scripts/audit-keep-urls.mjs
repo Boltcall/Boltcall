@@ -23,7 +23,7 @@ const KEEP_URLS = [
   // Solar (3)
   '/solar', '/solar-benchmark', '/solar-speed-playbook',
   // Lead magnets (15)
-  '/seo-audit', '/seo-aeo-audit', '/business-audit', '/lead-magnet',
+  '/seo-aeo-audit', '/business-audit', '/lead-magnet',
   '/lead-magnet/ai-receptionist-buyers-guide', '/lead-magnet/claude-code-overnight-kit',
   '/free-website', '/giveaway', '/lead-response-scorecard', '/ai-readiness-scorecard',
   '/ai-visibility-check', '/funnel-optimizer', '/rank-on-google-offer',

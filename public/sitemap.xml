@@ -277,12 +277,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://boltcall.org/seo-audit/</loc>
-    <lastmod>2026-10-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://boltcall.org/website-audit/</loc>
     <lastmod>2026-08-27</lastmod>
     <changefreq>monthly</changefreq>

@@ -66,7 +66,6 @@ const SETUP_OFFERS = [
 ];
 
 const AUDITS = [
-  { title: 'Free SEO Audit',                href: '/seo-audit',                  icon: Search,         desc: 'Crawls your site, checks 30+ ranking factors, delivers a plain-English report to your inbox.' },
   { title: 'AI Visibility Check',           href: '/ai-visibility-check',        icon: Sparkles,       desc: 'Are AI assistants like ChatGPT and Perplexity recommending you when prospects ask? Find out in 5 minutes.' },
   { title: 'Free Business Audit',           href: '/business-audit',             icon: ClipboardCheck, desc: 'Phone-first analysis of your online presence: call response rate, missed-call revenue estimate, local competitor benchmarking.' },
   { title: 'AI Revenue Audit',              href: '/ai-revenue-audit',           icon: Calculator,     desc: 'Quantifies the dollar value of leads slipping through cracks in your current workflow.' },
