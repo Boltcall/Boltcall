@@ -920,7 +920,7 @@ export default function CanonicalBlogArticlePage() {
             ) : null}
             {!isHandWritten && lead}
 
-            <BlogInlineImage pathname={article.path} slot={1} />
+            {!isHandWritten && <BlogInlineImage pathname={article.path} slot={1} />}
 
             {(() => {
               const remaining = article.sections.slice(1);
@@ -931,12 +931,12 @@ export default function CanonicalBlogArticlePage() {
                     <NumberedHeading index={i + 2}>{section.title}</NumberedHeading>
                     <SectionBody section={section} />
                   </section>
-                  {i === midPos && <BlogInlineImage pathname={article.path} slot={2} />}
+                  {!isHandWritten && i === midPos && <BlogInlineImage pathname={article.path} slot={2} />}
                 </Fragment>
               ));
             })()}
 
-            <BlogInlineImage pathname={article.path} slot={3} />
+            {!isHandWritten && <BlogInlineImage pathname={article.path} slot={3} />}
 
             <section className="mb-12">
               <NumberedHeading index={article.sections.length + 1}>FAQs</NumberedHeading>
@@ -975,7 +975,7 @@ export default function CanonicalBlogArticlePage() {
                   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/boltcall' },
                 ]}
                 cta={{
-                  title: 'Missed jobs?',
+                  title: 'Missed calls?',
                   href: '/signup',
                   label: 'Start for free',
                 }}

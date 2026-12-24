@@ -405,7 +405,7 @@ export default function AeoMarkdownArticlePage() {
                   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/boltcall' },
                 ]}
                 cta={{
-                  title: 'Missed jobs?',
+                  title: 'Missed calls?',
                   href: '/signup',
                   label: 'Start for free',
                 }}
