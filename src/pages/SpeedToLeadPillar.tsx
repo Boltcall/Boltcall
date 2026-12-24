@@ -172,7 +172,7 @@ const SpeedToLeadPillar: React.FC = () => {
             </Link>
             <Link
               to="/tools/lawyer-intake-calculator"
-              className="inline-flex items-center px-5 py-3 border border-blue-600 text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
+              className="inline-flex items-center px-2 py-3 font-semibold text-gray-700 underline underline-offset-4 hover:text-blue-700 transition-colors"
             >
               Estimate your intake leak
             </Link>

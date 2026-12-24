@@ -836,6 +836,24 @@ export default function CanonicalBlogArticlePage() {
     };
   }, [article]);
 
+  const isHandWritten = article.path in lawFirmArticles;
+  const lead = (
+    <div className="mb-12">
+      <p className="speakable-intro text-xl text-gray-700 leading-relaxed font-medium">
+        {article.intro}
+      </p>
+      {homepageLinkTargets.has(article.path) && (
+        <p className="mt-5 text-lg leading-8 text-gray-700">
+          For the broader platform view, see the{' '}
+          <Link to="/" className="font-semibold text-blue-600 hover:underline">
+            Boltcall speed-to-lead system
+          </Link>{' '}
+          for law firms.
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-white">
       <GiveawayBar />
@@ -870,6 +888,8 @@ export default function CanonicalBlogArticlePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
         <div className="flex gap-8">
           <article className="flex-1 max-w-4xl">
+            {isHandWritten && lead}
+
             {article.sections[0] && (
               <section className="mb-10">
                 <NumberedHeading index={1}>{article.sections[0].title}</NumberedHeading>
@@ -898,20 +918,7 @@ export default function CanonicalBlogArticlePage() {
                 ) : null}
               </section>
             ) : null}
-            <div className="mb-12">
-              <p className="speakable-intro text-xl text-gray-700 leading-relaxed font-medium">
-                {article.intro}
-              </p>
-              {homepageLinkTargets.has(article.path) && (
-                <p className="mt-5 text-lg leading-8 text-gray-700">
-                  For the broader platform view, see the{' '}
-                  <Link to="/" className="font-semibold text-blue-600 hover:underline">
-                    Boltcall speed-to-lead system
-                  </Link>{' '}
-                  for law firms.
-                </p>
-              )}
-            </div>
+            {!isHandWritten && lead}
 
             <BlogInlineImage pathname={article.path} slot={1} />
 
