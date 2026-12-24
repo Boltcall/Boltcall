@@ -317,7 +317,7 @@ const BlogNeverMissCallAfterHours: React.FC = () => {
                   <h3 className="text-lg font-semibold text-gray-900 mt-2 group-hover:text-blue-600 transition-colors">How AI Receptionists Work: A Plain-English Explainer</h3>
                   <p className="text-gray-600 mt-2 text-sm">Understand exactly what happens when an AI answers your calls — and why modern AI sounds nothing like the robots of five years ago.</p>
                 </Link>
-                <Link to="/blog/why-speed-matters" className="group p-6 rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg transition-all">
+                <Link to="/speed-to-lead/" className="group p-6 rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-lg transition-all">
                   <span className="text-sm text-blue-600 font-medium">Speed to Lead</span>
                   <h3 className="text-lg font-semibold text-gray-900 mt-2 group-hover:text-blue-600 transition-colors">The 391% Advantage: Why Responding to Leads in 60 Seconds Matters</h3>
                   <p className="text-gray-600 mt-2 text-sm">The data behind speed-to-lead — and what it means for every call you miss after hours.</p>

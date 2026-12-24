@@ -45,7 +45,6 @@ const ROUTES = [
   { path: "/features/ai-follow-up-system",                       priority: "0.9", changefreq: "monthly" },
   { path: "/features/website-widget",                            priority: "0.9", changefreq: "monthly" },
   { path: "/features/lead-reactivation",                         priority: "0.9", changefreq: "monthly" },
-  { path: "/features/smart-website",                             priority: "0.9", changefreq: "monthly" },
 
   // Speed to Lead Topic Cluster
   { path: "/speed-to-lead",            priority: "0.9", changefreq: "monthly" },
@@ -104,28 +103,8 @@ const ROUTES = [
   // Also removed non-legal industry blog stubs post-Phase-3/4 pivot.
   { path: "/blog/missed-call-text-back-service", priority: "0.8", changefreq: "weekly" },
   { path: "/blog/missed-call-recovery-service", priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/the-new-reality-for-local-businesses",              priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/why-speed-matters",                                 priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/complete-guide-to-seo",                             priority: "0.8", changefreq: "weekly" },
   { path: "/blog/best-ai-receptionist-tools",                        priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/how-ai-receptionist-works",                         priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/ai-answering-service-small-business",               priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/is-ai-receptionist-worth-it",                       priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/how-to-make-ai-receptionist",                       priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/setup-instant-lead-reply",                          priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/how-to-schedule-text",                              priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/automatic-google-reviews",                          priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/understanding-live-answering-service-costs",        priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/top-10-ai-receptionist-agencies",                   priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/create-gemini-gem-business-assistant",              priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/5-signs-you-need-ai-receptionist",                  priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/speed-to-lead-local-business",                      priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/ai-vs-human-receptionist",                          priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/best-ai-receptionist-small-business",               priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/best-after-hours-answering-service",                priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/ai-chatbot-vs-live-chat-phone-comparison",          priority: "0.8", changefreq: "weekly" },
   { path: "/blog/missed-calls-statistics-local-business-2026",       priority: "0.8", changefreq: "weekly" },
-  { path: "/blog/ai-agent-for-small-business-24-7-call-answering",   priority: "0.8", changefreq: "weekly" },
   { path: "/blog/never-miss-a-call-after-business-hours",            priority: "0.8", changefreq: "weekly" },
 
 
@@ -165,14 +144,8 @@ const ROUTES = [
   // ai-chatbot-vs-live-chat-phone-answering, how-instant-lead-reply-works,
   // instant-lead-reply-guide are all 301'd in _redirects; commercial-roofing-
   // lead-response-time falls under the deprecated -lead-response-time cluster.
-  { path: "/blog/what-is-ai-receptionist-guide",                priority: "0.8", changefreq: "monthly" },
-  { path: "/blog/phone-call-scripts",                           priority: "0.7", changefreq: "monthly" },
-  { path: "/blog/tips-for-professional-telephone-etiquette",    priority: "0.7", changefreq: "monthly" },
-  { path: "/blog/answering-service-scheduling",                 priority: "0.7", changefreq: "monthly" },
-  { path: "/blog/benefits-of-outsourced-reception-services",    priority: "0.7", changefreq: "monthly" },
   { path: "/blog/ai-receptionist-for-law-firms",                priority: "0.8", changefreq: "monthly" },
   { path: "/blog/speed-to-lead-for-law-firms",                  priority: "0.8", changefreq: "monthly" },
-  { path: "/blog/ai-receptionist-lawyer-faq",                   priority: "0.7", changefreq: "monthly" },
   { path: "/blog/roofing-missed-call-answering-service",        priority: "0.8", changefreq: "weekly" },
 
   // Product + landing pages

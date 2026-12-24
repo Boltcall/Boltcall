@@ -780,7 +780,7 @@ const CompareBoltcallVsGoHighLevel: React.FC = () => {
               <p className="text-sm text-gray-600 mt-1">Top 5 AI receptionist tools compared for small businesses.</p>
             </Link>
             <Link
-              to="/blog/how-ai-receptionist-works"
+              to="/features/ai-receptionist/"
               className="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition group"
             >
               <span className="text-xs text-blue-600 font-medium">Guide</span>

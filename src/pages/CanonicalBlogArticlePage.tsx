@@ -15,6 +15,7 @@ import { useTableOfContents } from '../hooks/useTableOfContents';
 import { updateMetaDescription } from '../lib/utils';
 import { createArticleSchema, createBreadcrumbSchema, createFAQSchema, injectSchemas } from '../lib/schema';
 import { getAbsoluteBlogPreviewImage, updateBlogPreviewMeta } from '../lib/blogPreviewImages';
+import { lawFirmArticles } from '../content/lawFirmArticles';
 import seoAutopilotOverrides from '../content/seo-autopilot-overrides.json';
 import { answerBoxFromOverride, applySeoAutopilotOverride, type SeoAutopilotOverride } from '../lib/seoAutopilotOverride';
 
@@ -69,46 +70,17 @@ interface BusinessProfile {
 }
 
 const homepageLinkTargets = new Set([
-  '/blog/top-10-ai-receptionist-agencies',
   '/blog/best-ai-receptionist-tools',
 ]);
 
 const titleOverrides: Record<string, string> = {
-  '/blog/the-new-reality-for-local-businesses': 'The New Reality for Local Businesses',
-  '/blog/why-speed-matters': 'Why Speed Matters for Local Businesses',
-  '/blog/complete-guide-to-seo': 'The Complete Guide to SEO for Local Businesses',
   '/blog/best-ai-receptionist-tools': 'Best AI Receptionist Tools for Small Businesses',
-  '/blog/how-ai-receptionist-works': 'How an AI Receptionist Works',
-  '/blog/ai-answering-service-small-business': 'AI Answering Service for Small Business',
-  '/blog/is-ai-receptionist-worth-it': 'Is an AI Receptionist Worth It?',
-  '/blog/how-to-make-ai-receptionist': 'How to Make an AI Receptionist',
   '/blog/instant-lead-reply-guide': 'What Instant Lead Reply Means',
-  '/blog/setup-instant-lead-reply': 'How to Set Up Instant Lead Reply',
   '/blog/how-instant-lead-reply-works': 'How Instant Lead Reply Works',
-  '/blog/how-to-schedule-text': 'How to Schedule Appointments by Text',
-  '/blog/automatic-google-reviews': 'Automatic Google Reviews for Local Businesses',
-  '/blog/benefits-of-outsourced-reception-services': 'Benefits of Outsourced Reception Services',
-  '/blog/phone-call-scripts': 'Phone Call Scripts for Local Businesses',
-  '/blog/understanding-live-answering-service-costs': 'Live Answering Service Costs Explained',
-  '/blog/tips-for-professional-telephone-etiquette': 'Professional Telephone Etiquette Tips',
-  '/blog/answering-service-scheduling': 'Answering Service Appointment Scheduling',
-  '/blog/top-10-ai-receptionist-agencies': 'Best AI Receptionist Agencies and AI Phone Receptionist Solutions',
-  '/blog/create-gemini-gem-business-assistant': 'Create a Gemini Gem Business Assistant',
-  '/blog/5-signs-you-need-ai-receptionist': '5 Signs You Need an AI Receptionist',
-  '/blog/speed-to-lead-local-business': 'Speed to Lead for Local Businesses',
-  '/blog/ai-vs-human-receptionist': 'AI vs Human Receptionist',
   '/blog/ai-chatbot-vs-live-chat-phone-answering': 'AI Chatbot vs Live Chat vs Phone Answering',
-  '/blog/best-ai-receptionist-small-business': 'Best AI Receptionist for Small Business',
-  '/blog/what-is-ai-receptionist-guide': 'What Is an AI Receptionist?',
-  '/blog/best-after-hours-answering-service': 'Best After-Hours Answering Service',
-  '/blog/ai-chatbot-vs-live-chat-phone-comparison': 'AI Chatbot vs Live Chat vs Phone Answering',
   '/blog/ai-receptionist-worth-it-roi': 'AI Receptionist ROI Guide',
   '/blog/missed-calls-statistics-local-business-2026': 'Missed Call Statistics for Local Businesses',
-  '/blog/ai-agent-for-small-business-24-7-call-answering': 'AI Agent for 24/7 Call Answering',
-  '/blog/ai-receptionist-lawyer-faq': 'AI Receptionist for Lawyers FAQ',
   '/blog/never-miss-a-call-after-business-hours': 'Never Miss a Call After Business Hours',
-  '/blog/ai-receptionist-for-law-firms': 'AI Receptionist for Law Firms: Speed-to-Lead Intake Guide',
-  '/blog/speed-to-lead-for-law-firms': 'Speed to Lead for Law Firms',
 };
 
 function titleFromPath(path: string) {
@@ -696,45 +668,15 @@ function buildFaqs(topic: string, profile: BusinessProfile): FaqItem[] {
   ];
 }
 
-function pageSpecificSections(path: string): BlogSection[] {
-  if (path === '/blog/top-10-ai-receptionist-agencies') {
-    return [
-      {
-        title: 'How To Pick The Best AI Receptionist',
-        paragraphs: [
-          'The best AI receptionist is not the product with the longest feature list. For a local service business, the best AI receptionist solution is the one that answers fast, sounds credible, qualifies the customer, and gets the next step booked before the buyer keeps searching.',
-          'If you are comparing the best AI phone receptionist options, look for speed-to-lead workflow first: live call answering, missed-call recovery, form follow-up, calendar booking, and clean handoff notes for the team.',
-        ],
-      },
-    ];
-  }
-
-
-  if (path === '/blog/ai-receptionist-for-law-firms') {
-    return [
-      {
-        title: 'Law Firm Intake Must Stay Fast And Qualified',
-        paragraphs: [
-          'For law firms, speed-to-lead does not mean rushing sensitive intake. It means acknowledging the prospective client quickly, collecting the practice area and contact details, and routing the consultation request before the prospect contacts the next firm.',
-        ],
-      },
-    ];
-  }
-
-  return [];
-}
-
 function buildArticle(pathname: string): BlogArticle {
+  const written = lawFirmArticles[pathname.replace(/\/$/, '') as keyof typeof lawFirmArticles];
+  if (written) return written;
   const path = pathname.replace(/\/$/, '');
   const title = titleFromPath(path);
   const topic = topicFromTitle(title);
   const intent = detectIntent(path, title);
   const profile = profileFor(path, title);
-  const customDescriptions: Record<string, string> = {
-    '/blog/top-10-ai-receptionist-agencies':
-      'Compare the best AI receptionist agencies, AI receptionist solutions, and AI phone receptionist options for local service businesses that need faster lead response.',
-  };
-  const description = customDescriptions[path] || `${title}: a practical Boltcall guide for ${profile.audience} that want faster lead response, fewer missed opportunities, and more booked jobs.`;
+  const description = `${title}: a practical Boltcall guide for ${profile.audience} that want faster lead response, fewer missed opportunities, and more booked jobs.`;
   const intro = `For ${profile.audience}, this comes down to one moment: what happens immediately after ${profile.buyer} reaches out. That moment decides whether the lead becomes ${profile.bookedOutcome} or quietly moves to a competitor.`;
 
   const article = {
@@ -745,7 +687,7 @@ function buildArticle(pathname: string): BlogArticle {
     date: 'June 14, 2026',
     readTime: '9 min read',
     intent,
-    sections: [...buildSections(intent, topic, profile), ...pageSpecificSections(path)],
+    sections: buildSections(intent, topic, profile),
     faqs: buildFaqs(topic, profile),
     conclusion: [
       `${title} should make the business faster, calmer, and easier to buy from. The strongest systems do not add more work for the team; they protect every high-intent lead from delay.`,
@@ -867,7 +809,7 @@ export default function CanonicalBlogArticlePage() {
         headline: article.title,
         description: article.description,
         datePublished: '2026-06-14',
-        dateModified: '2026-06-14',
+        dateModified: article.path in lawFirmArticles ? '2026-12-24' : '2026-06-14',
         url: article.path,
         image: getAbsoluteBlogPreviewImage(article.path),
       }),
@@ -893,6 +835,24 @@ export default function CanonicalBlogArticlePage() {
       cleanupSchemas();
     };
   }, [article]);
+
+  const isHandWritten = article.path in lawFirmArticles;
+  const lead = (
+    <div className="mb-12">
+      <p className="speakable-intro text-xl text-gray-700 leading-relaxed font-medium">
+        {article.intro}
+      </p>
+      {homepageLinkTargets.has(article.path) && (
+        <p className="mt-5 text-lg leading-8 text-gray-700">
+          For the broader platform view, see the{' '}
+          <Link to="/" className="font-semibold text-blue-600 hover:underline">
+            Boltcall speed-to-lead system
+          </Link>{' '}
+          for law firms.
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-white">
@@ -928,6 +888,8 @@ export default function CanonicalBlogArticlePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
         <div className="flex gap-8">
           <article className="flex-1 max-w-4xl">
+            {isHandWritten && lead}
+
             {article.sections[0] && (
               <section className="mb-10">
                 <NumberedHeading index={1}>{article.sections[0].title}</NumberedHeading>
@@ -956,22 +918,9 @@ export default function CanonicalBlogArticlePage() {
                 ) : null}
               </section>
             ) : null}
-            <div className="mb-12">
-              <p className="speakable-intro text-xl text-gray-700 leading-relaxed font-medium">
-                {article.intro}
-              </p>
-              {homepageLinkTargets.has(article.path) && (
-                <p className="mt-5 text-lg leading-8 text-gray-700">
-                  For the broader platform view, see the{' '}
-                  <Link to="/" className="font-semibold text-blue-600 hover:underline">
-                    Boltcall speed-to-lead system
-                  </Link>{' '}
-                  for law firms.
-                </p>
-              )}
-            </div>
+            {!isHandWritten && lead}
 
-            <BlogInlineImage pathname={article.path} slot={1} />
+            {!isHandWritten && <BlogInlineImage pathname={article.path} slot={1} />}
 
             {(() => {
               const remaining = article.sections.slice(1);
@@ -982,12 +931,12 @@ export default function CanonicalBlogArticlePage() {
                     <NumberedHeading index={i + 2}>{section.title}</NumberedHeading>
                     <SectionBody section={section} />
                   </section>
-                  {i === midPos && <BlogInlineImage pathname={article.path} slot={2} />}
+                  {!isHandWritten && i === midPos && <BlogInlineImage pathname={article.path} slot={2} />}
                 </Fragment>
               ));
             })()}
 
-            <BlogInlineImage pathname={article.path} slot={3} />
+            {!isHandWritten && <BlogInlineImage pathname={article.path} slot={3} />}
 
             <section className="mb-12">
               <NumberedHeading index={article.sections.length + 1}>FAQs</NumberedHeading>
@@ -1026,7 +975,7 @@ export default function CanonicalBlogArticlePage() {
                   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/boltcall' },
                 ]}
                 cta={{
-                  title: 'Missed jobs?',
+                  title: 'Missed calls?',
                   href: '/signup',
                   label: 'Start for free',
                 }}
