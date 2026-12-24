@@ -2,7 +2,7 @@
 title: "Attorney Answer Service: What to Buy and What to Ask"
 slug: attorney-answer-service
 target_query: "attorney answer service"
-status: published
+status: draft
 created: 2026-11-30
 updated: 2026-11-30
 schema_type: FAQPage

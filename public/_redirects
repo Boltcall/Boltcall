@@ -13,6 +13,21 @@ https://boltcall.netlify.app/* https://boltcall.org/:splat  301!
 # Duplicate cluster: AI chatbot vs live-chat
 /blog/ai-chatbot-vs-live-chat-phone-answering  /blog/ai-chatbot-vs-live-chat-phone-comparison  301!
 
+# 2026-12-23: reworded duplicates folded into the page that should rank.
+/blog/answering-service-lawyers  /industries/lawyer-answering-service/  301!
+/blog/answering-services-lawyer  /industries/lawyer-answering-service/  301!
+/blog/answering-services-attorneys  /industries/lawyer-answering-service/  301!
+/blog/attorney-answer-service  /industries/lawyer-answering-service/  301!
+/blog/attorneys-answering-service  /industries/lawyer-answering-service/  301!
+/blog/lawyer-answering-service  /industries/lawyer-answering-service/  301!
+/blog/legal-answering-service  /industries/lawyer-answering-service/  301!
+/blog/personal-injury-answering-service  /personal-injury/  301!
+/blog/personal-injury-attorney-answering-service  /personal-injury/  301!
+/blog/personal-injury-law-firm-answering-service  /personal-injury/  301!
+/blog/answering-service-with-legal-intake  /blog/answering-service-legal-intake/  301!
+/blog/ai-receptionist-law-firm  /blog/ai-receptionist-for-law-firms/  301!
+/blog/speed-to-lead-law-firm  /blog/speed-to-lead-for-law-firms/  301!
+
 # Duplicate cluster: instant lead reply (3 -> 1)
 /blog/instant-lead-reply-guide       /blog/setup-instant-lead-reply  301!
 /blog/how-instant-lead-reply-works   /blog/setup-instant-lead-reply  301!

@@ -2,7 +2,7 @@
 title: "What should a personal injury attorney answering service do?"
 slug: personal-injury-attorney-answering-service
 target_query: "personal injury attorney answering service"
-status: published
+status: draft
 created: 2026-12-08
 updated: 2026-12-08
 schema_type: FAQPage

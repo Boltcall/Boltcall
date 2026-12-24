@@ -2,7 +2,7 @@
 title: "What answering service should an attorney choose?"
 slug: answering-services-attorneys
 target_query: "answering services for attorneys"
-status: published
+status: draft
 created: 2026-12-03
 updated: 2026-12-03
 schema_type: FAQPage

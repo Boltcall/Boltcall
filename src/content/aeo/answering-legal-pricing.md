@@ -20,7 +20,7 @@ A cheaper answering service saves you nothing if a competing firm calls the pote
 
 This is built for solo and small to mid-size firms in personal injury, family, criminal defense, immigration and estate planning. If you are choosing a provider now, the cost of a slow reply is the case you never hear about: the caller who hit voicemail at 9 p.m. and phoned the next firm on the list.
 
-Boltcall is a flat monthly subscription, with no per-case fees and no share of your fees. Setup is free, and there is a 30-day money-back guarantee, so you can test it on real inquiries before committing. See [pricing](/pricing/) or [book a call](/book-a-call/). For the response-time evidence, read [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/).
+Boltcall is a flat monthly subscription, with no per-case fees and no share of your fees. Setup is free, and there is a 30-day money-back guarantee, so you can test it on real inquiries before committing. See [pricing](/pricing/) or [book a call](/book-a-call/). For the response-time evidence, read [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/).
 
 ## What pricing models do legal answering services use?
 

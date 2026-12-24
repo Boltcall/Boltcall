@@ -268,7 +268,7 @@ const Home: React.FC = () => {
                 {PRACTICE_AREAS.map((area) => (
                   <li key={area.id}>
                     <a
-                      href={`/industries/lawyer-answering-service#${area.id}`}
+                      href={area.id === 'personal-injury' ? '/personal-injury/' : `/industries/lawyer-answering-service/#${area.id}`}
                       className="block h-full rounded-xl border border-gray-200 bg-white p-5 hover:border-blue-500 hover:shadow-md transition"
                     >
                       <area.icon className="mb-3 h-5 w-5 text-blue-600" strokeWidth={2.5} aria-hidden="true" />

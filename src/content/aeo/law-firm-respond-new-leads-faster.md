@@ -28,7 +28,7 @@ A text-back alone still leaves the caller waiting for a person. Boltcall answers
 
 A fast first response is safe only if it stays inside intake. Boltcall opens every call by saying it is an AI assistant and that the call is recorded. It collects conflict-check names first and tells the caller the call does not make them a client. It never gives legal advice, assesses a case, predicts case value or quotes fees.
 
-Boltcall also flags urgent matters, such as custody, an arrest, a court date within 48 hours, deportation or an imminent deadline, and alerts the team. An urgent caller then does not sit in a general queue until you leave court. More detail is in [AI receptionist for law firm speed to lead](/blog/ai-receptionist-law-firm/).
+Boltcall also flags urgent matters, such as custody, an arrest, a court date within 48 hours, deportation or an imminent deadline, and alerts the team. An urgent caller then does not sit in a general queue until you leave court. More detail is in [AI receptionist for law firm speed to lead](/blog/ai-receptionist-for-law-firms/).
 
 ## How do you turn a fast reply into a signed case?
 

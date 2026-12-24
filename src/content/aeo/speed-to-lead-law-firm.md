@@ -5,7 +5,7 @@ target_query: "speed to lead software for law firm businesses"
 campaign_id: seo-aeo/ai-seo-answer-engine-source-pack
 seo_asset_id: "seo:/blog/speed-to-lead-law-firm/"
 seo_episode_id: "seo:/blog/speed-to-lead-law-firm/:episode:987a0f92e0274fca"
-status: published
+status: draft
 created: 2026-07-17
 schema_type: FAQPage
 source: seo-aeo-morning
