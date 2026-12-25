@@ -314,9 +314,7 @@ const FollowUpsContent: React.FC = () => {
 
   const deleteSequence = async (id: string) => {
     setDeletingId(id);
-    // Delete steps and enrollments first, then the sequence
-    await supabase.from('followup_sequence_steps').delete().eq('sequence_id', id);
-    await supabase.from('followup_enrollments').delete().eq('sequence_id', id);
+    // Both child tables cascade on deletion.
     const { error } = await supabase.from('followup_sequences').delete().eq('id', id);
     setDeletingId(null);
     if (error) {
@@ -647,7 +645,6 @@ const FollowUpsContent: React.FC = () => {
         {modalOpen && (
           <SequenceModal
             sequence={editingSequence}
-            userId={user?.id ?? ''}
             templateType={templateType}
             onClose={() => setModalOpen(false)}
             onSaved={() => {
@@ -669,7 +666,6 @@ const FollowUpsContent: React.FC = () => {
 
 interface SequenceModalProps {
   sequence: Sequence | null;
-  userId: string;
   templateType?: 'missed_call' | 'website_no_answer' | 'ad_no_answer' | null;
   onClose: () => void;
   onSaved: () => void;
@@ -716,7 +712,6 @@ const PRESET_CARD_TONE: Record<FollowupPresetId, { badge: string; className: str
 
 const SequenceModal: React.FC<SequenceModalProps> = ({
   sequence,
-  userId,
   templateType = null,
   onClose,
   onSaved,
@@ -752,9 +747,13 @@ const SequenceModal: React.FC<SequenceModalProps> = ({
         .order('step_order', { ascending: true });
       if (error) {
         handleError('follow-ups: load sequence steps', error, {
-          message: 'Failed to load steps.',
+          message: 'Failed to load steps. Reopen the editor to retry.',
           metadata: { sequenceId: sequence.id },
         });
+        setSteps([]);
+        setLoadingSteps(false);
+        onClose();
+        return;
       }
       setSteps(data && data.length > 0 ? data : [defaultStep(1)]);
       setLoadingSteps(false);
@@ -828,56 +827,19 @@ const SequenceModal: React.FC<SequenceModalProps> = ({
 
     setSaving(true);
     try {
-      let seqId = sequence?.id;
-
-      if (isEdit && seqId) {
-        // Update sequence
-        const { error } = await supabase
-          .from('followup_sequences')
-          .update({
-            name: name.trim(),
-            trigger_event: trigger,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', seqId);
-        if (error) throw error;
-
-        // Delete old steps and re-insert
-        await supabase
-          .from('followup_sequence_steps')
-          .delete()
-          .eq('sequence_id', seqId);
-      } else {
-        // Create sequence
-        const { data, error } = await supabase
-          .from('followup_sequences')
-          .insert({
-            user_id: userId,
-            name: name.trim(),
-            trigger_event: trigger,
-            is_active: true,
-          })
-          .select()
-          .single();
-        if (error) throw error;
-        seqId = data.id;
-      }
-
-      // Insert steps
-      const stepsToInsert = steps.map((s, i) => ({
-        sequence_id: seqId,
-        step_order: i + 1,
-        channel: s.channel,
-        delay_minutes: s.delay_minutes,
-        template: s.template.trim(),
-        subject: s.channel === 'email' ? s.subject.trim() : '',
-        is_active: s.is_active,
-      }));
-
-      const { error: stepsErr } = await supabase
-        .from('followup_sequence_steps')
-        .insert(stepsToInsert);
-      if (stepsErr) throw stepsErr;
+      const { error } = await supabase.rpc('save_followup_sequence', {
+        p_id: sequence?.id ?? null,
+        p_name: name.trim(),
+        p_trigger: trigger,
+        p_steps: steps.map((step) => ({
+          channel: step.channel,
+          delay_minutes: step.delay_minutes,
+          template: step.template.trim(),
+          subject: step.channel === 'email' ? step.subject.trim() : '',
+          is_active: step.is_active,
+        })),
+      });
+      if (error) throw error;
 
       showToast({
         variant: 'success',
@@ -1079,7 +1041,7 @@ const SequenceModal: React.FC<SequenceModalProps> = ({
               color="blue"
               size="sm"
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || loadingSteps}
               className="gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -1446,16 +1408,12 @@ const EnrollModal: React.FC<EnrollModalProps> = ({
 
     setSaving(true);
     try {
-      const { error } = await supabase.from('followup_enrollments').insert({
-        sequence_id: sequenceId,
-        user_id: userId,
-        contact_name: contactName.trim(),
-        contact_phone: contactPhone.trim() || null,
-        contact_email: contactEmail.trim() || null,
-        current_step: 1,
-        status: 'active',
-        enrolled_at: new Date().toISOString(),
-        next_step_at: new Date().toISOString(),
+      const { error } = await supabase.rpc('enroll_followup', {
+        p_sequence: sequenceId,
+        p_user: userId,
+        p_name: contactName.trim(),
+        p_phone: contactPhone.trim() || null,
+        p_email: contactEmail.trim() || null,
       });
       if (error) throw error;
       showToast({ variant: 'success', message: 'Contact enrolled.' });

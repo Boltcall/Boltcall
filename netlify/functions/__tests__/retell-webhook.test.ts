@@ -280,45 +280,7 @@ describe('retell-webhook', () => {
       return { data: row, error: null };
     });
 
-    const sequenceStepQuery = () => {
-      const filters: Record<string, any> = {};
-      return {
-        select: () => sequenceStepQuery(),
-        eq: (column: string, value: any) => {
-          filters[column] = value;
-          return {
-            eq: (column2: string, value2: any) => {
-              filters[column2] = value2;
-              return {
-                eq: (column3: string, value3: any) => {
-                  filters[column3] = value3;
-                  return {
-                    single: async () => {
-                      if (filters.step_order === 1) {
-                        return {
-                          data: {
-                            id: 'sequence-step-1',
-                            channel: 'sms',
-                            delay_minutes: 0,
-                            template: 'Hi {{client_name}}, we just tried calling you. Reply here and we can help.',
-                            subject: '',
-                          },
-                          error: null,
-                        };
-                      }
-                      if (filters.step_order === 2) {
-                        return { data: { delay_minutes: 30 }, error: null };
-                      }
-                      return { data: null, error: null };
-                    },
-                  };
-                },
-              };
-            },
-          };
-        },
-      };
-    };
+    const rpc = vi.fn().mockResolvedValue({ data: 'immediate', error: null });
 
     const chains = {
       agents: {
@@ -346,7 +308,6 @@ describe('retell-webhook', () => {
           }),
         }),
       },
-      followup_sequence_steps: sequenceStepQuery(),
       followup_enrollments: {
         insert: makeInsert('followup_enrollments'),
         // Dedup pre-check: no active enrollment for this phone yet
@@ -368,6 +329,7 @@ describe('retell-webhook', () => {
     } as Record<string, any>;
 
     getSupabaseMock.mockReturnValue({
+      rpc,
       from: vi.fn((table: string) => {
         if (chains[table]) return chains[table];
         throw new Error(`unexpected table ${table}`);
@@ -408,29 +370,16 @@ describe('retell-webhook', () => {
       textback: true,
       textback_source: 'followup_sequence',
     });
-    expect(inserts.scheduled_messages).toHaveLength(1);
-    expect(inserts.scheduled_messages[0]).toMatchObject({
-      type: 'followup',
-      channel: 'sms',
-      recipient_phone: '+15555550217',
-      user_id: 'founder-user-id',
-      message_body: 'Hi there, we just tried calling you. Reply here and we can help.',
-      metadata: expect.objectContaining({
-        call_id: 'call-facebook-sequence-no-answer',
-        lead_id: 'facebook-lead-1',
-        sequence_id: 'ad-no-answer-sequence',
-        sequence_step_order: 1,
-      }),
-    });
-    expect(inserts.scheduled_messages[0].type).not.toBe('missed_call_textback');
-    expect(inserts.followup_enrollments).toHaveLength(1);
-    expect(inserts.followup_enrollments[0]).toMatchObject({
-      sequence_id: 'ad-no-answer-sequence',
-      user_id: 'founder-user-id',
-      lead_id: 'facebook-lead-1',
-      contact_phone: '+15555550217',
-      current_step: 1,
-      status: 'active',
-    });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('enroll_followup', expect.objectContaining({
+      p_sequence: 'ad-no-answer-sequence',
+      p_user: 'founder-user-id',
+      p_lead: 'facebook-lead-1',
+      p_phone: '+15555550217',
+      p_event: 'call:call-facebook-sequence-no-answer',
+      p_metadata: expect.objectContaining({ call_id: 'call-facebook-sequence-no-answer' }),
+    }));
+    expect(inserts.scheduled_messages).toBeUndefined();
+    expect(inserts.followup_enrollments).toBeUndefined();
   });
 });
