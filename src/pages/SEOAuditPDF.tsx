@@ -1021,7 +1021,7 @@ const SEOAuditPDF: React.FC = () => {
 
               q: 'How accurate is the audit?',
 
-              a: 'Our audit pulls live data from Google Search Console signals, citation databases, and mobile performance APIs. It reflects your real-world online presence.',
+              a: 'It is based on what is publicly visible on your website. It does not include private data such as your Search Console or analytics.',
 
             },
 
@@ -1029,7 +1029,7 @@ const SEOAuditPDF: React.FC = () => {
 
               q: "What if I don't have a website?",
 
-              a: 'The audit still covers your Google Business Profile, citation consistency, review scores, and phone response rate — all critical for local visibility.',
+              a: 'This audit needs a live website address.',
 
             },
 

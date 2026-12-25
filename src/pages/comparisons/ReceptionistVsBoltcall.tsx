@@ -104,8 +104,8 @@ const ReceptionistVsBoltcall: React.FC = () => {
       brand: { '@type': 'Brand', name: 'Boltcall' },
       offers: {
         '@type': 'AggregateOffer',
-        lowPrice: '99',
-        highPrice: '200',
+        lowPrice: '549',
+        highPrice: '4997',
         priceCurrency: 'USD',
         offerCount: '3',
         url: 'https://boltcall.org/pricing/',

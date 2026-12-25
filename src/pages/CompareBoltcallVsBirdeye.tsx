@@ -318,11 +318,11 @@ const CompareBoltcallVsBirdeye: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <DollarSign className="w-4 h-4 text-blue-600" />
-                  <span className="text-gray-700"><strong>SEO:</strong> $489/mo (adds local SEO management)</span>
+                  <span className="text-gray-700"><strong>Pro:</strong> $897/mo (Starter plus lead follow-up sequences, SMS conversations, and a website widget)</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <DollarSign className="w-4 h-4 text-blue-600" />
-                  <span className="text-gray-700"><strong>AI Full:</strong> $799/mo (everything included)</span>
+                  <span className="text-gray-700"><strong>Ultimate:</strong> $4,997/mo (Done for you: intake scripts, 24/7 coverage, and ads management from month 2)</span>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">Free website included on all plans.</p>
               </div>

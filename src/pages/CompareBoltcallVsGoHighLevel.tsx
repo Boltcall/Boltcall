@@ -323,11 +323,11 @@ const CompareBoltcallVsGoHighLevel: React.FC = () => {
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                    <span><strong className="text-gray-900">$489/mo SEO:</strong> Everything above + local SEO optimization</span>
+                    <span><strong className="text-gray-900">$897/mo Pro:</strong> Starter plus lead follow-up sequences, SMS conversations, and a website widget</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                    <span><strong className="text-gray-900">$799/mo Full AI:</strong> Complete AI automation suite</span>
+                    <span><strong className="text-gray-900">$4,997/mo Ultimate:</strong> Done for you: intake scripts, 24/7 coverage, and ads management from month 2</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />

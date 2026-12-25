@@ -11,7 +11,7 @@ import ReadingProgress from '../components/ReadingProgress';
 import Breadcrumbs from '../components/Breadcrumbs';
 
 const comparisonData = [
-  { feature: 'Pricing', boltcall: '$549–$799/mo (transparent)', calomation: 'Quote-based (not public)', boltcallHas: true, calomationHas: true },
+  { feature: 'Pricing', boltcall: '$549–$4,997/mo (transparent)', calomation: 'Quote-based (not public)', boltcallHas: true, calomationHas: true },
   { feature: 'AI Phone Receptionist', boltcall: 'Yes, 24/7', calomation: 'Yes', boltcallHas: true, calomationHas: true },
   { feature: 'AI Chatbot', boltcall: 'Yes, included', calomation: 'Yes', boltcallHas: true, calomationHas: true },
   { feature: 'Speed-to-Lead', boltcall: 'Yes, automated <60s', calomation: 'Unknown', boltcallHas: true, calomationHas: false },
@@ -27,7 +27,7 @@ const comparisonData = [
 const faqs = [
   {
     question: 'How much does Calomation cost?',
-    answer: 'Calomation does not publish pricing on their website. You need to request a quote or book a demo to learn what their AI receptionist platform costs. This makes it difficult to compare value upfront. Boltcall, by contrast, lists all pricing publicly — starting at $549/month for the core plan, $489/month with SEO, and $799/month for the full AI automation suite.',
+    answer: 'Calomation does not publish pricing on their website. You need to request a quote or book a demo to learn what their AI receptionist platform costs. This makes it difficult to compare value upfront. Boltcall, by contrast, lists all pricing publicly — $549/month for Starter, $897/month for Pro, and $4,997/month for Ultimate.',
   },
   {
     question: 'Is Boltcall better than Calomation?',
@@ -247,8 +247,8 @@ const CompareBoltcallVsCalomation: React.FC = () => {
               <h3 className="text-xl font-bold text-blue-600 mb-3">Boltcall Pricing</h3>
               <ul className="space-y-2 text-gray-700">
                 <li className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" /> <span><strong>Starter Plan:</strong> $549/month — AI receptionist, chatbot, speed-to-lead, free website</span></li>
-                <li className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" /> <span><strong>SEO Plan:</strong> $489/month — everything in Starter plus local SEO optimization</span></li>
-                <li className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" /> <span><strong>Full AI Plan:</strong> $799/month — complete AI automation suite with all features</span></li>
+                <li className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" /> <span><strong>Pro Plan:</strong> $897/month. Starter plus lead follow-up sequences, SMS conversations, and a website widget</span></li>
+                <li className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" /> <span><strong>Ultimate Plan:</strong> $4,997/month. Done for you: intake scripts, 24/7 coverage, and ads management from month 2</span></li>
               </ul>
               <p className="text-sm text-gray-500 mt-4">All pricing is listed publicly at boltcall.org/pricing. No sales call required.</p>
             </div>

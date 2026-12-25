@@ -110,7 +110,7 @@ const AiLeadResponseDentalOffices: React.FC = () => {
           "name": "How much does it cost to set up AI lead response for a dental office?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Solutions like Boltcall start from $897/month with no setup fee on annual plans. Compared to the average value of a new dental patient ($1,200-$2,500 lifetime), capturing even one additional patient per month covers the cost many times over."
+            "text": "Solutions like Boltcall start from $549/month with no setup fee. Compared to the average value of a new dental patient ($1,200-$2,500 lifetime), capturing even one additional patient per month covers the cost many times over."
           }
         }
       ]

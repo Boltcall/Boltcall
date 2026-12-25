@@ -858,7 +858,7 @@ const AiReceptionistRoi: React.FC = () => {
                   a: 'Boltcall is trained on local service business call patterns. You customize the script for your specific services.',
                 },
                 {
-                  q: 'Is the $297/month worth it?',
+                  q: 'Is the $549/month worth it?',
                   a: "If the calculator shows you're losing even $1,000/month in missed calls, the math is clear. Most users recover their subscription cost in the first week.",
                 },
               ].map(({ q, a }) => (

@@ -295,8 +295,8 @@ const CompareBoltcallVsEmitrr: React.FC = () => {
                   <h3 className="font-bold text-blue-900 text-xl mb-3">Boltcall Pricing</h3>
                   <ul className="space-y-2 text-gray-700">
                     <li className="flex items-start"><CheckCircle className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" /> <span><strong>$549/mo Starter:</strong> AI receptionist, chatbot, speed-to-lead, free website</span></li>
-                    <li className="flex items-start"><CheckCircle className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" /> <span><strong>$489/mo SEO:</strong> Everything in Starter + local SEO optimization</span></li>
-                    <li className="flex items-start"><CheckCircle className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" /> <span><strong>$799/mo Full AI:</strong> Complete AI automation suite with priority support</span></li>
+                    <li className="flex items-start"><CheckCircle className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" /> <span><strong>$897/mo Pro:</strong> Starter plus lead follow-up sequences, SMS conversations, and a website widget</span></li>
+                    <li className="flex items-start"><CheckCircle className="h-5 w-5 text-blue-500 mr-2 mt-0.5 flex-shrink-0" /> <span><strong>$4,997/mo Ultimate:</strong> Done for you: intake scripts, 24/7 coverage, and ads management from month 2</span></li>
                   </ul>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-6 border border-gray-200">

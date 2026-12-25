@@ -711,7 +711,7 @@ const BlogCenter: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-gray-100 text-gray-700">
                 {[
-                  ['Boltcall AI Receptionist', '$97–$297/mo', '✓ Included', '✓ Included', '< 24 hours'],
+                  ['Boltcall AI Receptionist', 'From $549/mo', '✓ Included', '✓ Included', '< 24 hours'],
                   ['Human receptionist (part-time)', '$1,500–$2,500/mo', '✗ Limited hours', 'Manual', '2–4 weeks'],
                   ['Answering service (live agents)', '$300–$800/mo', '✓ Available', '✗ No booking', '1 week'],
                   ['Generic AI chatbot', '$50–$150/mo', '✗ Text only', '✗ Limited', '1–2 days'],
