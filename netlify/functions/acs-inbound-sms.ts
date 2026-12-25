@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import * as crypto from 'crypto';
 import { alertOwner, notifyError } from './_shared/notify';
 import { withLegacyHandler } from './_shared/runtime-compat';
+import { isOptIn, isOptOut, recordOptOut, removeOptOut } from './_shared/sms-optout';
 import { isLocalDev } from './_shared/prod-detect';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
@@ -103,6 +104,10 @@ const handler: Handler = async (event) => {
     console.log(`[acs-inbound-sms] From: ${maskPhone(from)}, To: ${to}`);
 
     try {
+      // Before anything that can fail: a STOP is keyed by the sender alone.
+      if (isOptOut(body)) await recordOptOut(supabase, from, null, 'acs-inbound-sms');
+      if (isOptIn(body)) await removeOptOut(supabase, from, 'acs-inbound-sms');
+
       // Look up which user owns the receiving phone number
       const { data: phoneRow, error: phoneError } = await supabase
         .from('phone_numbers')
@@ -133,6 +138,11 @@ const handler: Handler = async (event) => {
         .select('id')
         .single();
 
+      if (isOptOut(body) || isOptIn(body)) {
+        if (insertError) await notifyError('acs-inbound-sms: Insert failed', insertError, { from, to });
+        continue; // no AI reply, no appointment change
+      }
+
       if (insertError) {
         console.error('[acs-inbound-sms] Insert failed:', insertError);
         await notifyError('acs-inbound-sms: Insert failed', insertError, { from, to });
@@ -149,7 +159,7 @@ const handler: Handler = async (event) => {
 
       // Appointment confirm/cancel keyword detection
       const lower = body.toLowerCase().trim();
-      const isCancel = /^(no|cancel|n|stop|2)$/i.test(lower);
+      const isCancel = /^(no|cancel|n|2)$/i.test(lower);
 
       if (userId && isCancel) {
         const { data: appt } = await supabase

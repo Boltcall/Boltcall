@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { alertOwner, notifyError } from './_shared/notify';
 import { verifyTwilioSignature } from './_shared/verify-signatures';
 import { withLegacyHandler } from './_shared/runtime-compat';
+import { isOptIn, isOptOut, recordOptOut, removeOptOut } from './_shared/sms-optout';
 import { isLocalDev } from './_shared/prod-detect';
 import { appendChatMessage } from './_shared/chats-sync';
 import { ensureWorkspaceForUser } from './_shared/setup-workspace';
@@ -83,8 +84,9 @@ const handler: Handler = async (event) => {
       .select('user_id, workspace_id')
       .eq('phone_number', to)
       .single();
-    // PGRST116 = no such number. Anything else means we could not check.
-    if (phoneError && phoneError.code !== 'PGRST116') throw new Error(`Number lookup failed: ${phoneError.message}`);
+    // PGRST116 = no such number. Anything else means we could not check. A STOP
+    // is honoured either way: it is keyed by the sender alone.
+    if (phoneError && !isOptOut(body) && phoneError.code !== 'PGRST116') throw new Error(`Number lookup failed: ${phoneError.message}`);
 
     const userId = phoneRow?.user_id || null;
     const workspaceId = phoneRow?.workspace_id || null;
@@ -153,32 +155,8 @@ const handler: Handler = async (event) => {
     const lowerBody = body.toLowerCase().trim();
 
     // ─── SMS opt-out (TCPA) ────────────────────────────────────────
-    // Carrier keywords. "cancel" excluded — it belongs to the appointment
-    // flow below. All outbound SMS share one Twilio from-number, so an
-    // opt-out is platform-wide, keyed by phone alone.
-    const isOptOut = /^(stop|stopall|unsubscribe|end|quit)$/.test(lowerBody);
-    const isOptIn = /^(start|unstop)$/.test(lowerBody);
-
-    if (isOptOut) {
-      const [optoutRes, enrollRes, cancelRes] = await Promise.all([
-        supabase.from('sms_optouts').upsert({ phone: from, user_id: userId }, { onConflict: 'phone' }),
-        supabase
-          .from('followup_enrollments')
-          .update({ status: 'unsubscribed' })
-          .eq('contact_phone', from)
-          .eq('status', 'active'),
-        supabase
-          .from('scheduled_messages')
-          .update({ status: 'cancelled', error: 'recipient opted out (STOP)' })
-          .eq('recipient_phone', from)
-          .eq('status', 'scheduled'),
-      ]);
-      const optErr = optoutRes.error || enrollRes.error || cancelRes.error;
-      if (optErr) {
-        console.error('[twilio-inbound-sms] Opt-out processing failed:', optErr);
-        await notifyError('twilio-inbound-sms: Opt-out processing failed', optErr, { from });
-      }
-      console.log(`[twilio-inbound-sms] Opt-out processed for ${maskPhone(from)}`);
+    if (isOptOut(body)) {
+      await recordOptOut(supabase, from, userId, 'twilio-inbound-sms');
       return {
         statusCode: 200,
         headers: { 'Content-Type': 'text/xml' },
@@ -186,9 +164,8 @@ const handler: Handler = async (event) => {
       };
     }
 
-    if (isOptIn) {
-      const { error: optInErr } = await supabase.from('sms_optouts').delete().eq('phone', from);
-      if (optInErr) console.error('[twilio-inbound-sms] Opt-in processing failed:', optInErr);
+    if (isOptIn(body)) {
+      await removeOptOut(supabase, from, 'twilio-inbound-sms');
       return {
         statusCode: 200,
         headers: { 'Content-Type': 'text/xml' },
