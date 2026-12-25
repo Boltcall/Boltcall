@@ -121,7 +121,7 @@ const AiReceptionistRoi: React.FC = () => {
     const missedCallsPerMonth = inputs.missedCallsPerWeek * 4.33;
     const conversionRate = 0.25; // 25% of missed calls would have converted
     const aiCaptureRate = 0.70; // AI captures 70% of missed calls
-    const aiCostPerMonth = 179; // Boltcall Pro plan
+    const aiCostPerMonth = 897; // Boltcall Pro plan
 
     const recoveredCalls = missedCallsPerMonth * aiCaptureRate;
     const recoveredBookings = recoveredCalls * conversionRate;
@@ -899,12 +899,12 @@ const AiReceptionistRoi: React.FC = () => {
               </thead>
               <tbody>
                 {[
-                  ['HVAC contractor', '13', '$850', '$3,315', '18.5x'],
-                  ['Dental practice', '10', '$680', '$2,040', '11.4x'],
-                  ['Plumbing company', '15', '$420', '$1,890', '10.6x'],
-                  ['Law firm (intake)', '17', '$2,400', '$12,240', '68x'],
-                  ['Roofing company', '10', '$9,200', '$27,600', '154x'],
-                  ['Med spa', '12', '$380', '$1,368', '7.6x'],
+                  ['HVAC contractor', '13', '$850', '$3,315', '3.7x'],
+                  ['Dental practice', '10', '$680', '$2,040', '2.3x'],
+                  ['Plumbing company', '15', '$420', '$1,890', '2.1x'],
+                  ['Law firm (intake)', '17', '$2,400', '$12,240', '13.6x'],
+                  ['Roofing company', '10', '$9,200', '$27,600', '30.8x'],
+                  ['Med spa', '12', '$380', '$1,368', '1.5x'],
                 ].map(([biz, missed, value, recovered, roi]) => (
                   <tr key={biz} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                     <td className="px-4 py-3 text-gray-700 font-medium">{biz}</td>

@@ -418,7 +418,7 @@ const LawyerIntakeCalculator: React.FC = () => {
     const aiRetained = totalInquiriesMonth * aiAnswerRate * directConversion * aiConversionBoost;
     const casesRecovered = Math.max(0, aiRetained - totalRetained);
     const revenueRecovered = casesRecovered * avgCaseValue;
-    const boltcallCost = 179;
+    const boltcallCost = 897;
     const netGain = revenueRecovered - boltcallCost;
     const roi = boltcallCost > 0 ? (netGain / boltcallCost) * 100 : 0;
     const yearsPayback = avgCaseValue > 0 ? avgCaseValue / (boltcallCost * 12) : 0;
