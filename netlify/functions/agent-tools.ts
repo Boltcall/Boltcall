@@ -6,6 +6,7 @@ import timezonePlugin from 'dayjs/plugin/timezone.js';
 import { deductTokens, getServiceSupabase, TOKEN_COSTS } from './_shared/token-utils';
 import { alertOwner, notifyError, notifyInfo } from './_shared/notify';
 import { resolveTwilioFromNumber } from './_shared/twilio-from-number';
+import { getOptedOut } from './_shared/sms-optout';
 import { verifyRetellSignature } from './_shared/verify-signatures';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { estimateBookingValueCents } from './_shared/booking-value';
@@ -931,6 +932,10 @@ async function handleSendSms(
 
     if (!fromNumber) {
       return 'SMS sending is not configured. Please contact the business directly.';
+    }
+
+    if ((await getOptedOut(getServiceSupabase(), [phone_number])).size) {
+      return 'No text was sent: this number replied STOP earlier. Tell the caller to text START to get texts again, or give them the information now.';
     }
 
     const result = await sendTwilioSms(phone_number, fromNumber, message);
