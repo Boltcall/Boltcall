@@ -39,7 +39,7 @@ const LeadMagnetThankYouPage: React.FC = () => {
           </h1>
           <p className="text-[#e0e0e0]/80 text-lg max-w-md">
             Your request was received. Check your inbox for the resource,
-            including your spam folder. You can also download it here:
+            including your spam folder.{downloadUrl && ' You can also download it here:'}
           </p>
 
           {downloadUrl && (
