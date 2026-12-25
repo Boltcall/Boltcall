@@ -672,7 +672,7 @@ const SEOAuditPDF: React.FC = () => {
 
               "Fix 10+ technical issues that suppress your visibility",
 
-              "Appear in ChatGPT and Perplexity searches within weeks",
+              "See what to fix so AI tools can find and quote you",
 
               "Actionable recommendations you can implement today",
 
