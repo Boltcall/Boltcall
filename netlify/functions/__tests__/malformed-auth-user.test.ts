@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getUserById = vi.hoisted(() => vi.fn());
 const listUsers = vi.hoisted(() => vi.fn());
@@ -24,7 +24,11 @@ vi.mock('@supabase/supabase-js', () => ({
 import { getUserSummaries } from '../daily-lead-summary';
 import { findUserByEmail } from '../paypal-webhook';
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => vi.stubEnv('SUPABASE_SERVICE_KEY', 'test-key'));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 const stubUsers = (status: number, body: unknown) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
@@ -55,5 +59,23 @@ describe('one malformed auth user', () => {
   it('PayPal lookup throws when it cannot check, so the event is retried', async () => {
     stubUsers(500, { msg: 'Database error finding users' });
     await expect(findUserByEmail('a@b.co')).rejects.toThrow(/lookup by email failed/);
+  });
+
+  it('PayPal lookup uses the default project URL when no URL variable is set', async () => {
+    vi.stubEnv('SUPABASE_URL', '');
+    vi.stubEnv('VITE_SUPABASE_URL', '');
+    stubUsers(200, { users: [{ id: '2', email: 'a@b.co' }] });
+    expect(await findUserByEmail('a@b.co')).toEqual({ id: '2', email: 'a@b.co' });
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/[a-z]+\.supabase\.co\/auth\/v1\/admin\/users\?/),
+      expect.anything(),
+    );
+  });
+
+  it('PayPal lookup names the missing service key instead of calling without one', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_KEY', '');
+    stubUsers(200, { users: [] });
+    await expect(findUserByEmail('a@b.co')).rejects.toThrow(/SUPABASE_SERVICE_KEY is required/);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

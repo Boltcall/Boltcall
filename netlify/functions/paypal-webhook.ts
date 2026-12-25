@@ -9,7 +9,7 @@ import {
   paypalPlanId,
 } from './_shared/paypal-client';
 import { notifyError } from './_shared/notify';
-import { getServiceSupabase } from './_shared/token-utils';
+import { getServiceConfig, getServiceSupabase } from './_shared/token-utils';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
 type SupabaseAdmin = ReturnType<typeof getServiceSupabase>;
@@ -34,8 +34,7 @@ function supabaseAdmin(): SupabaseAdmin {
 export async function findUserByEmail(email: string | undefined): Promise<{ id: string; email: string | undefined } | null> {
   if (!email) return null;
   const target = email.trim().toLowerCase();
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-  const key = process.env.SUPABASE_SERVICE_KEY || '';
+  const { url, key } = getServiceConfig();
   const res = await fetch(`${url}/auth/v1/admin/users?per_page=50&filter=${encodeURIComponent(target)}`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
