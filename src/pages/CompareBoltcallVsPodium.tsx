@@ -66,7 +66,7 @@ const CompareBoltcallVsPodium: React.FC = () => {
           name: 'Is Boltcall cheaper than Podium?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Boltcall agency starts at $499 per month with the $2,500 setup waived on a 12-month commit. Podium publishes a $399 Essentials starter price, but most local businesses end up on quote-based plans that start higher than Boltcall once AI Employee, payments, and per-location fees are added.',
+            text: 'Boltcall starts at $549 per month with free setup. Podium publishes a $399 Essentials starter price, but most local businesses end up on quote-based plans once AI Employee, payments, and per-location fees are added.',
           },
         },
         {
@@ -133,9 +133,9 @@ const CompareBoltcallVsPodium: React.FC = () => {
     { feature: 'Auto-booking to calendar', boltcall: 'Native (Cal.com / Google)', podium: 'Via Scheduling add-on', boltcallYes: true, podiumYes: true },
     { feature: 'Review automation', boltcall: 'Included', podium: 'Best-in-class', boltcallYes: true, podiumYes: true },
     { feature: 'Payments', boltcall: 'External (Stripe / PayPal)', podium: 'Native Podium Payments', boltcallYes: false, podiumYes: true },
-    { feature: 'Pricing model', boltcall: 'Flat $499/mo agency', podium: 'Quote-based, scales fast', boltcallYes: true, podiumYes: false },
+    { feature: 'Pricing model', boltcall: 'Flat, from $549/mo', podium: 'Quote-based, scales fast', boltcallYes: true, podiumYes: false },
     { feature: 'Setup time', boltcall: 'Free setup', podium: 'Days to weeks', boltcallYes: true, podiumYes: false },
-    { feature: 'Annual contract', boltcall: 'Optional (setup waived)', podium: 'Typical', boltcallYes: true, podiumYes: false },
+    { feature: 'Annual contract', boltcall: 'Not required', podium: 'Typical', boltcallYes: true, podiumYes: false },
     { feature: 'Best for', boltcall: 'Lead conversion focused', podium: 'Multi-location, review-led', boltcallYes: true, podiumYes: true },
   ];
 
@@ -285,16 +285,16 @@ const CompareBoltcallVsPodium: React.FC = () => {
                 Pricing: flat vs quote-based
               </h2>
               <p className="text-lg text-slate-700 mb-6">
-                The biggest economic difference is the pricing model itself, not the entry-level number. Boltcall publishes a flat agency price. Podium publishes a starter price, then customizes from there based on location count, AI Employee usage, and Podium Payments volume.
+                The biggest economic difference is the pricing model itself, not the entry-level number. Boltcall publishes flat plan prices. Podium publishes a starter price, then customizes from there based on location count, AI Employee usage, and Podium Payments volume.
               </p>
 
               <div className="grid md:grid-cols-2 gap-6 mb-6">
                 <div className="bg-blue-50 border-2 border-blue-200 rounded-[0.65rem] p-6">
                   <h3 className="text-xl font-bold text-blue-700 mb-4">Boltcall, flat and published</h3>
                   <ul className="space-y-3 text-slate-700">
-                    <li className="flex justify-between"><span>Agency core (managed)</span><span className="font-bold">$499/mo</span></li>
-                    <li className="flex justify-between"><span>Setup fee</span><span className="font-bold">$2,500 (waived on 12-mo)</span></li>
-                    <li className="flex justify-between"><span>SaaS DIY tier</span><span className="font-bold">From $897/mo</span></li>
+                    <li className="flex justify-between"><span>Starter</span><span className="font-bold">$549/mo</span></li>
+                    <li className="flex justify-between"><span>Pro</span><span className="font-bold">$897/mo</span></li>
+                    <li className="flex justify-between"><span>Setup fee</span><span className="font-bold">Free</span></li>
                     <li className="border-t border-blue-200 pt-3 text-sm text-slate-600">
                       <CheckCircle className="h-4 w-4 text-emerald-500 inline mr-1" /> Month-to-month available.
                     </li>
@@ -356,7 +356,7 @@ const CompareBoltcallVsPodium: React.FC = () => {
               <ul className="space-y-3 mb-4">
                 <li className="flex items-start gap-3 text-slate-700"><CheckCircle className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" /><span><strong>Lead-to-booking speed.</strong> 11-second standard, instrumented and reported. The whole stack is engineered around it.</span></li>
                 <li className="flex items-start gap-3 text-slate-700"><CheckCircle className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" /><span><strong>Free setup.</strong> We build the AI receptionist, lead routing, and booking flow.</span></li>
-                <li className="flex items-start gap-3 text-slate-700"><CheckCircle className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" /><span><strong>Flat, published pricing.</strong> $499/mo agency, no per-message bloat, no surprise per-location fee.</span></li>
+                <li className="flex items-start gap-3 text-slate-700"><CheckCircle className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" /><span><strong>Flat, published pricing.</strong> From $549/mo, no per-message bloat, no surprise per-location fee.</span></li>
                 <li className="flex items-start gap-3 text-slate-700"><CheckCircle className="w-5 h-5 text-emerald-500 mt-1 flex-shrink-0" /><span><strong>Specialist depth, not generalist breadth.</strong> Every feature serves the speed-to-lead path. No bloat from products you do not use.</span></li>
               </ul>
             </motion.section>
@@ -420,7 +420,7 @@ const CompareBoltcallVsPodium: React.FC = () => {
               <div className="bg-blue-600 rounded-2xl p-10 text-center text-white">
                 <h2 className="text-3xl font-bold mb-3">See if Boltcall fits</h2>
                 <p className="text-lg text-blue-50 mb-7 max-w-2xl mx-auto">
-                  Run our free Speed-to-Lead Audit and see exactly how many leads your business is losing to slow follow-up. No sales call required.
+                  Get a free SEO and AI search audit of your website. The report arrives by email within 2 business days, no sales call.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <Link

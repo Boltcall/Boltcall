@@ -855,7 +855,7 @@ const AIRevenueAudit: React.FC = () => {
               </thead>
               <tbody>
                 {[
-                  { solution: 'Boltcall AI Receptionist', cost: '$297–$497', coverage: '100% (24/7)', automation: 'Yes', roi: '30 days', highlight: true },
+                  { solution: 'Boltcall AI Receptionist', cost: 'From $549', coverage: '100% (24/7)', automation: 'Yes', roi: '30 days', highlight: true },
                   { solution: 'Human receptionist', cost: '$3,200–$4,800', coverage: '~60% (business hours only)', automation: 'Manual', roi: 'Never', highlight: false },
                   { solution: 'Answering service', cost: '$250–$1,200', coverage: '~70%', automation: 'No', roi: 'Breaks even', highlight: false },
                   { solution: 'Virtual assistant', cost: '$800–$2,000', coverage: '~40%', automation: 'Limited', roi: '6–12 months', highlight: false },

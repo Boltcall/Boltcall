@@ -38,7 +38,7 @@ const alternatives: Alternative[] = [
     url: 'https://boltcall.org',
     bestFor: 'Local businesses where the #1 problem is missed leads or slow follow-up',
     responseTime: '11 seconds',
-    pricing: '$499/mo agency, from $897/mo SaaS',
+    pricing: 'From $549/mo',
     highlight: 'The only entry on this list engineered around a single number: how fast a new lead becomes a booked appointment.',
     strengths: [
       '11 Second Response standard, instrumented end-to-end',
@@ -196,7 +196,7 @@ const PodiumAlternatives: React.FC = () => {
           name: 'What is the best Podium alternative for a single-location local business?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Boltcall is the strongest fit for single-location businesses focused on lead conversion. It is built around an 11 Second Response standard, includes AI phone, SMS, and web chat, and starts at $499/mo agency or $897/mo SaaS with no annual contract.',
+            text: 'Boltcall is the strongest fit for single-location businesses focused on lead conversion. It is built around an 11 Second Response standard, includes AI phone, SMS, and web chat, and starts at $549/mo with no annual contract.',
           },
         },
         {
@@ -212,7 +212,7 @@ const PodiumAlternatives: React.FC = () => {
           name: 'Are there cheaper alternatives to Podium?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. Boltcall SaaS DIY starts at $549 per month and the managed agency tier is a flat $897 per month. HaloAI CRM starts at $397 per month. Both publish their pricing rather than quote-based, so you avoid the per-location and per-message escalations Podium customers often hit.',
+            text: 'Yes. Boltcall starts at $549 per month. HaloAI CRM starts at $397 per month. Both publish their pricing rather than quote-based, so you avoid the per-location and per-message escalations Podium customers often hit.',
           },
         },
         {
@@ -471,7 +471,7 @@ const PodiumAlternatives: React.FC = () => {
             <div className="bg-blue-600 rounded-2xl p-10 text-center text-white">
               <h2 className="text-3xl font-bold mb-3">Stop losing leads to slow follow-up</h2>
               <p className="text-lg text-blue-50 mb-7 max-w-2xl mx-auto">
-                Run our free Speed-to-Lead Audit and see exactly how many leads your business is losing. Report by email within 2 business days, no sales call.
+                Get a free SEO and AI search audit of your website. The report arrives by email within 2 business days, no sales call.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link

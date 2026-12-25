@@ -529,8 +529,8 @@ const AIReceptionistWorthItROI: React.FC = () => {
                       <div>
                         <h4 className="font-bold mb-3">AI System Costs</h4>
                         <ul className="space-y-1 text-sm">
-                          <li>• $489/month (Boltcall SEO plan)</li>
-                          <li>• $500 setup costs</li>
+                          <li>• $549/month (Boltcall Starter plan)</li>
+                          <li>• $0 setup costs (free setup)</li>
                           <li>• 70% missed call recovery rate</li>
                         </ul>
                       </div>
@@ -541,9 +541,9 @@ const AIReceptionistWorthItROI: React.FC = () => {
                       <div className="space-y-2 text-sm">
                         <p>Monthly lost revenue: 65 calls × $185 × 45% = <strong>$5,411</strong></p>
                         <p>AI recovered revenue: $5,411 × 70% = <strong>$3,788</strong></p>
-                        <p>Monthly net benefit: $3,788 - $489 = <strong>$3,299</strong></p>
-                        <p>Break-even: $500 ÷ $3,299 = <strong>0.15 months (4.5 days)</strong></p>
-                        <p className="font-bold text-green-600 pt-2">Annual ROI: 809% ($39,588 benefit on $4,868 investment)</p>
+                        <p>Monthly net benefit: $3,788 - $549 = <strong>$3,239</strong></p>
+                        <p>Break-even: <strong>no setup cost to recover</strong></p>
+                        <p className="font-bold text-green-600 pt-2">Annual ROI: 590% ($38,868 benefit on $6,588 investment)</p>
                       </div>
                     </div>
                   </div>
@@ -597,7 +597,7 @@ const AIReceptionistWorthItROI: React.FC = () => {
               <tbody>
                 {[
                   ['Monthly cost', '$3,200 – $4,500', '$549-897'],
-                  ['Annual cost', '$38,400 – $54,000+', '$948 – $2,148'],
+                  ['Annual cost', '$38,400 – $54,000+', '$6,588 – $10,764'],
                   ['Hours covered per week', '40 hrs (business hours only)', '168 hrs (24/7)'],
                   ['After-hours call handling', 'Voicemail or missed', 'Answered instantly'],
                   ['Weekend and holiday coverage', 'No (or overtime cost)', 'Yes — included'],
