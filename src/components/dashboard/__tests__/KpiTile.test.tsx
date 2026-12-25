@@ -107,5 +107,6 @@ describe('KpiTile', () => {
   it('should hide a zero delta', () => {
     render(<KpiTile {...defaultProps} delta={0} />);
     expect(screen.queryByText('0.0%')).not.toBeInTheDocument();
+    expect(screen.queryByText(/vs baseline/)).not.toBeInTheDocument();
   });
 });
