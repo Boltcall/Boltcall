@@ -134,19 +134,23 @@ const handler: Handler = async (event) => {
     };
 
     // Check if integration already exists
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from('user_integrations')
       .select('id')
       .eq('user_id', userId)
       .eq('provider', 'google_calendar')
       .maybeSingle();
 
+    if (lookupError) throw lookupError;
+
+    // supabase-js returns write errors instead of throwing them.
+    let saveError;
     if (existing) {
       // F111: a reconnect whose OAuth response omits refresh_token (Google only
       // issues one on first consent) must not null out the working token —
       // `undefined` makes supabase-js drop the key instead of overwriting it,
       // matching the gmail/outlook callback pattern.
-      await supabase
+      ({ error: saveError } = await supabase
         .from('user_integrations')
         .update({
           is_connected: true,
@@ -154,9 +158,9 @@ const handler: Handler = async (event) => {
           config,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', existing.id);
+        .eq('id', existing.id));
     } else {
-      await supabase
+      ({ error: saveError } = await supabase
         .from('user_integrations')
         .insert({
           user_id: userId,
@@ -164,8 +168,10 @@ const handler: Handler = async (event) => {
           is_connected: true,
           api_key: refreshToken || null,
           config,
-        });
+        }));
     }
+    // The catch below sends the owner back with an error, not "connected".
+    if (saveError) throw saveError;
 
     const encodedName = encodeURIComponent(calendarName);
     return redirect(`/dashboard/integrations?gcal=success&calendar=${encodedName}`);

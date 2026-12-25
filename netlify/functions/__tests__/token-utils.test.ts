@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const mockUpdate = vi.fn();
 const mockInsert = vi.fn();
 const mockSelect = vi.fn();
+const mockUpsert = vi.fn();
 
 const mockSupabase = {
   from: vi.fn((table: string) => {
@@ -14,6 +15,7 @@ const mockSupabase = {
             single: mockSelect,
           }),
         }),
+        upsert: mockUpsert,
         update: () => {
           const cas: any = { eq: () => cas, select: mockUpdate };
           return cas;
@@ -65,6 +67,23 @@ describe('deductTokens', () => {
     expect(result.tokensDeducted).toBe(15);
     // bonus: 20 - 15 = 5, balance: 100 - 0 = 100, remaining = 105
     expect(result.remainingBalance).toBe(105);
+  });
+
+  it('creates the starter balance for a user who has no row yet, then debits it', async () => {
+    mockSelect
+      .mockResolvedValueOnce({ data: null, error: { code: 'PGRST116', message: 'Cannot coerce the result to a single JSON object' } })
+      .mockResolvedValueOnce({ data: { balance: 0, bonus_balance: 50, tokens_used_this_period: 0 }, error: null });
+    mockUpsert.mockResolvedValue({ error: null });
+    mockUpdate.mockResolvedValue({ data: [{ user_id: 'user-1' }], error: null });
+    mockInsert.mockResolvedValue({ error: null });
+
+    const result = await deductTokens('user-1', 5, 'ai_kb_extract', 'KB', {}, mockSupabase as any);
+
+    expect(mockUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: 'user-1', balance: 0, bonus_balance: 50 }),
+      { onConflict: 'user_id', ignoreDuplicates: true },
+    );
+    expect(result).toMatchObject({ success: true, remainingBalance: 45 });
   });
 
   it('returns error when insufficient balance', async () => {

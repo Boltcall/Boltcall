@@ -2,6 +2,7 @@ import { Handler } from '@netlify/functions';
 import { deductTokens, deductTokensBatch, getServiceSupabase, TOKEN_COSTS } from './_shared/token-utils';
 import { authenticateApiKey } from './_shared/validate-api-key';
 import { sendAcsSms } from './_shared/acs-sdk';
+import { getOptedOut, OPTED_OUT_ERROR } from './_shared/sms-optout';
 import { requireUser } from './_shared/user-auth';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
@@ -74,6 +75,10 @@ const handler: Handler = async (event) => {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'No active sending number found for this user' }) };
       }
 
+      if ((await getOptedOut(getServiceSupabase(), [to])).size) {
+        return { statusCode: 409, headers, body: JSON.stringify({ error: OPTED_OUT_ERROR }) };
+      }
+
       const result = await sendAcsSms(fromNumber, to, message);
       if (!result.success) {
         return { statusCode: 500, headers, body: JSON.stringify({ error: result.error || 'SMS send failed' }) };
@@ -104,9 +109,12 @@ const handler: Handler = async (event) => {
         return { statusCode: 400, headers, body: JSON.stringify({ error: 'No active sending number found for this user' }) };
       }
 
+      const optedOut = await getOptedOut(getServiceSupabase(), messages.map((msg: { to: string }) => msg.to));
       const results = await Promise.allSettled(
         messages.map((msg: { to: string; message: string }) =>
-          sendAcsSms(fromNumber, msg.to, msg.message)
+          optedOut.has(msg.to)
+            ? Promise.reject(new Error(OPTED_OUT_ERROR))
+            : sendAcsSms(fromNumber, msg.to, msg.message)
         )
       );
 

@@ -102,57 +102,6 @@ describe('SpeedToLeadPage', () => {
         };
       }
 
-      if (url === '/.netlify/functions/saas-v2-lead-status-flow?period=30d') {
-        return {
-          ok: true,
-          status: 200,
-          headers: {
-            get: (name: string) => (name.toLowerCase() === 'content-type' ? 'application/json' : null),
-          },
-          json: async () => ({
-            period: '30d',
-            period_label: 'Last 30 days',
-            comparison_label: 'previous last 30 days',
-            filtered_total: 1,
-            series: [
-              { label: 'Week 1', new: 1, contacted: 0, booked: 0, lost: 0 },
-              { label: 'Week 2', new: 0, contacted: 0, booked: 0, lost: 0 },
-              { label: 'Week 3', new: 0, contacted: 0, booked: 0, lost: 0 },
-              { label: 'Week 4', new: 0, contacted: 0, booked: 0, lost: 0 },
-              { label: 'Week 5', new: 0, contacted: 0, booked: 0, lost: 0 },
-              { label: 'Week 6', new: 0, contacted: 0, booked: 0, lost: 0 },
-            ],
-            metrics: [
-              { key: 'new', current_total: 1, previous_total: 0, delta: 100 },
-              { key: 'contacted', current_total: 0, previous_total: 0, delta: 0 },
-              { key: 'booked', current_total: 0, previous_total: 0, delta: 0 },
-              { key: 'lost', current_total: 0, previous_total: 0, delta: 0 },
-            ],
-          }),
-          text: async () =>
-            JSON.stringify({
-              period: '30d',
-              period_label: 'Last 30 days',
-              comparison_label: 'previous last 30 days',
-              filtered_total: 1,
-              series: [
-                { label: 'Week 1', new: 1, contacted: 0, booked: 0, lost: 0 },
-                { label: 'Week 2', new: 0, contacted: 0, booked: 0, lost: 0 },
-                { label: 'Week 3', new: 0, contacted: 0, booked: 0, lost: 0 },
-                { label: 'Week 4', new: 0, contacted: 0, booked: 0, lost: 0 },
-                { label: 'Week 5', new: 0, contacted: 0, booked: 0, lost: 0 },
-                { label: 'Week 6', new: 0, contacted: 0, booked: 0, lost: 0 },
-              ],
-              metrics: [
-                { key: 'new', current_total: 1, previous_total: 0, delta: 100 },
-                { key: 'contacted', current_total: 0, previous_total: 0, delta: 0 },
-                { key: 'booked', current_total: 0, previous_total: 0, delta: 0 },
-                { key: 'lost', current_total: 0, previous_total: 0, delta: 0 },
-              ],
-            }),
-        };
-      }
-
       throw new Error(`Unexpected authedFetch URL: ${String(url)}`);
     });
   });
@@ -189,22 +138,5 @@ describe('SpeedToLeadPage', () => {
       'Status',
       'Next Action',
     ]);
-  });
-
-  it('renders the backend lead status flow card as a visible second graph on V1', async () => {
-    render(<SpeedToLeadPage />);
-
-    await waitFor(() => {
-      expect(screen.getByText('Lead status flow')).toBeInTheDocument();
-    });
-
-    expect(screen.getByText('Backend lead velocity snapshot')).toBeInTheDocument();
-    expect(screen.getByText('Lead Performance')).toBeInTheDocument();
-    expect(authedFetchMock).toHaveBeenCalledWith(
-      '/.netlify/functions/saas-v2-leads?limit=50',
-    );
-    expect(authedFetchMock).toHaveBeenCalledWith(
-      '/.netlify/functions/saas-v2-lead-status-flow?period=30d',
-    );
   });
 });

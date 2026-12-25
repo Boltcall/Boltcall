@@ -6,6 +6,7 @@ import timezonePlugin from 'dayjs/plugin/timezone.js';
 import { deductTokens, getServiceSupabase, TOKEN_COSTS } from './_shared/token-utils';
 import { alertOwner, notifyError, notifyInfo } from './_shared/notify';
 import { resolveTwilioFromNumber } from './_shared/twilio-from-number';
+import { getOptedOut } from './_shared/sms-optout';
 import { verifyRetellSignature } from './_shared/verify-signatures';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { estimateBookingValueCents } from './_shared/booking-value';
@@ -523,6 +524,21 @@ async function handleBookAppointment(
     return 'I need at least your name, preferred date, and time to book an appointment.';
   }
 
+  // The caller hears that the team will sort it out, so the team has to know.
+  const unconfirmed = async (message: string): Promise<string> => {
+    const sent = userId && await alertOwner(getServiceSupabase(), userId, `Booking not confirmed: ${name}`, [
+      'A caller tried to book, but Boltcall could not confirm it. Check your calendar, then call them back.',
+      `Name: ${name}`,
+      `Phone: ${phone || 'not given (see the call record)'}`,
+      `Email: ${email || 'not given'}`,
+      `Requested time: ${[date, time, args.timezone].filter(Boolean).join(' ')}`,
+      ...(service ? [`About: ${service}`] : []),
+      `What happened: ${message}`,
+    ], { urgent: true });
+    if (!sent) await notifyError('agent-tools: booking not confirmed, owner not alerted', message, { userId, callId });
+    return message;
+  };
+
   const gcal = userId ? await getGoogleCalendarForUser(userId).catch(() => null) : null;
   if (userId && !gcal && !calApiKey) return recordCallbackRequest(args, userId, callId);
 
@@ -559,9 +575,9 @@ async function handleBookAppointment(
           headers: { Authorization: `Bearer ${gcal.accessToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ timeMin: startISO, timeMax: endDate.toISOString(), timeZone: timezone, items: [{ id: calendarId }] }),
         });
-        if (!busyResponse.ok) return 'Calendar availability could not be verified. No appointment was made.';
+        if (!busyResponse.ok) return await unconfirmed('Calendar availability could not be verified. No appointment was made.');
         const busyCalendar = (await busyResponse.json()).calendars?.[calendarId];
-        if (!busyCalendar || busyCalendar.errors?.length || !Array.isArray(busyCalendar.busy)) return 'Calendar availability could not be verified. No appointment was made.';
+        if (!busyCalendar || busyCalendar.errors?.length || !Array.isArray(busyCalendar.busy)) return await unconfirmed('Calendar availability could not be verified. No appointment was made.');
         if (busyCalendar.busy.length) return 'That slot is no longer available. No appointment was made. Please choose another slot.';
 
         const gcalEvent = {
@@ -594,7 +610,7 @@ async function handleBookAppointment(
           bookedVia = 'google_calendar';
         } else {
           console.error('[agent-tools] Google Calendar booking failed:', res.status);
-          return 'The calendar did not confirm the booking. Do not book again until the team checks whether an appointment was created.';
+          return await unconfirmed('The calendar did not confirm the booking. Do not book again until the team checks whether an appointment was created.');
         }
       }
     }
@@ -625,7 +641,7 @@ async function handleBookAppointment(
 
       if (!response.ok) {
         console.error('[agent-tools] Cal.com booking error:', response.status);
-        if (response.status >= 500 || response.status === 408) return 'The calendar outcome is uncertain. Do not book again until the team checks whether an appointment was created.';
+        if (response.status >= 500 || response.status === 408) return await unconfirmed('The calendar outcome is uncertain. Do not book again until the team checks whether an appointment was created.');
         return `I wasn't able to book that time slot. It may no longer be available. Would you like to try a different time?`;
       }
 
@@ -633,15 +649,15 @@ async function handleBookAppointment(
       const booking = bookingData.status === 'success' ? bookingData.data : null;
       bookingId = booking?.uid || 'N/A';
       if (booking?.uid && booking.status === 'pending') {
-        return `Your booking request is pending host approval, reference ${booking.uid}. It is not confirmed. Do not book again; ask the team to track this request.`;
+        return await unconfirmed(`Your booking request is pending host approval, reference ${booking.uid}. It is not confirmed. Do not book again; ask the team to track this request.`);
       }
       if (booking?.status !== 'accepted') {
-        return 'The calendar did not confirm an accepted booking. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.';
+        return await unconfirmed('The calendar did not confirm an accepted booking. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.');
       }
     }
 
     if (!bookingId || bookingId === 'N/A') {
-      return 'The calendar response did not include a booking reference. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.';
+      return await unconfirmed('The calendar response did not include a booking reference. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.');
     }
 
     // Insert into Supabase
@@ -675,7 +691,7 @@ async function handleBookAppointment(
         if (appointmentError) throw new Error('Appointment storage failed');
       } catch (dbErr) {
         console.error('[agent-tools] Failed to insert appointment:', dbErr);
-        return `The calendar returned reference ${bookingId}, but local records could not be saved. Do not book again. Ask the team to reconcile this reference.`;
+        return await unconfirmed(`The calendar returned reference ${bookingId}, but local records could not be saved. Do not book again. Ask the team to reconcile this reference.`);
       }
 
       try {
@@ -692,7 +708,7 @@ async function handleBookAppointment(
         if (leadError) throw new Error('Lead storage failed');
       } catch (dbErr) {
         console.error('[agent-tools] Failed to insert lead:', dbErr);
-        return `The calendar returned reference ${bookingId}, but intake records could not be saved. Do not book again. Ask the team to reconcile this reference.`;
+        return await unconfirmed(`The calendar returned reference ${bookingId}, but intake records could not be saved. Do not book again. Ask the team to reconcile this reference.`);
       }
 
       try {
@@ -711,11 +727,25 @@ async function handleBookAppointment(
     return `Great! Your appointment is confirmed for ${formattedDate} at ${formattedTime}.${refText} Is there anything else I can help you with?`;
   } catch (err) {
     console.error('[agent-tools] book_appointment error:', err);
-    return 'The booking outcome could not be verified. Do not book again until the team checks the calendar. No callback has been arranged by this tool.';
+    return await unconfirmed('The booking outcome could not be verified. Do not book again until the team checks the calendar. No callback has been arranged by this tool.');
   }
 }
 
 // ── Tool: cancel_appointment ──
+
+// The caller hears that the team will sort it out, so the team has to know.
+async function changeNotMade(args: any, userId: string, callId: string, reschedule: boolean, message: string): Promise<string> {
+  const sent = await alertOwner(getServiceSupabase(), userId, `${reschedule ? 'Reschedule' : 'Cancellation'} not confirmed: ${args.name || args.phone || args.email}`, [
+    `A caller asked to ${reschedule ? 'move' : 'cancel'} an appointment, but Boltcall could not confirm the change. Check your calendar, then call them back.`,
+    `Name: ${args.name || 'not given'}`,
+    `Phone: ${args.phone || 'not given (see the call record)'}`,
+    `Email: ${args.email || 'not given'}`,
+    ...(reschedule ? [`New time asked for: ${[args.new_date, args.new_time, args.timezone].filter(Boolean).join(' ')}`] : []),
+    `What happened: ${message}`,
+  ], { urgent: true });
+  if (!sent) await notifyError('agent-tools: appointment change not confirmed, owner not alerted', message, { userId, callId });
+  return message;
+}
 
 async function changeCalcomAppointment(args: any, userId: string, callId: string, reschedule: boolean): Promise<string> {
   // Names are not unique. Resolve from tenant-owned local records using a
@@ -737,15 +767,15 @@ async function changeCalcomAppointment(args: any, userId: string, callId: string
     .select('cal_booking_id,raw_webhook').eq('user_id', userId).eq('status', 'confirmed')
     .eq(args.email ? 'client_email' : 'client_phone', args.email || args.phone)
     .gte('starts_at', new Date().toISOString()).order('starts_at').limit(2);
-  if (error) return 'Appointment records could not be checked. No appointment was changed.';
+  if (error) return await changeNotMade(args, userId, callId, reschedule, 'Appointment records could not be checked. No appointment was changed.');
   if (!appointments?.length) return 'No matching upcoming appointment was found. No appointment was changed.';
-  if (appointments.length !== 1) return 'More than one appointment matches. Ask the team to identify the exact appointment. No appointment was changed.';
+  if (appointments.length !== 1) return await changeNotMade(args, userId, callId, reschedule, 'More than one appointment matches. Ask the team to identify the exact appointment. No appointment was changed.');
   const appointment = appointments[0];
   if (appointment.raw_webhook?.booked_via !== 'cal.com' || !appointment.cal_booking_id || /^\d+$/.test(appointment.cal_booking_id)) {
-    return 'The calendar booking UID could not be verified. Ask the team to reconcile the appointment. No appointment was changed.';
+    return await changeNotMade(args, userId, callId, reschedule, 'The calendar booking UID could not be verified. Ask the team to reconcile the appointment. No appointment was changed.');
   }
   const key = await getCalApiKey(userId);
-  if (!key) return 'Calendar connection is unavailable. No appointment was changed.';
+  if (!key) return await changeNotMade(args, userId, callId, reschedule, 'Calendar connection is unavailable. No appointment was changed.');
   try {
     const path = `/bookings/${encodeURIComponent(appointment.cal_booking_id)}/${reschedule ? 'reschedule' : 'cancel'}`;
     const response = await calcomFetch(key, path, { method: 'POST', body: JSON.stringify(reschedule
@@ -754,17 +784,17 @@ async function changeCalcomAppointment(args: any, userId: string, callId: string
     const result = response.ok ? await response.json() : null;
     const booking = result?.status === 'success' ? result.data : null;
     if (!booking?.uid || booking.status !== (reschedule ? 'accepted' : 'cancelled')) {
-      return 'The calendar outcome is uncertain. Do not repeat the change until the team checks the calendar.';
+      return await changeNotMade(args, userId, callId, reschedule, 'The calendar outcome is uncertain. Do not repeat the change until the team checks the calendar.');
     }
     const { error: saveError } = await db.from('appointments').update({
       status: reschedule ? 'confirmed' : 'cancelled', cal_booking_id: booking.uid,
       ...(reschedule ? { starts_at: start, timezone: args.timezone } : {}),
       raw_webhook: { ...appointment.raw_webhook, call_id: callId, reason: args.reason, changed_via: 'agent_tool' },
     }).eq('user_id', userId).eq('cal_booking_id', appointment.cal_booking_id);
-    if (saveError) return `The calendar changed reference ${booking.uid}, but local records could not be saved. Do not repeat the change. Ask the team to reconcile it.`;
+    if (saveError) return await changeNotMade(args, userId, callId, reschedule, `The calendar changed reference ${booking.uid}, but local records could not be saved. Do not repeat the change. Ask the team to reconcile it.`);
     return reschedule ? `Your appointment has been rescheduled to ${args.new_date} at ${args.new_time} (${args.timezone}). Reference ${booking.uid}.`
       : `Your appointment has been cancelled. Reference ${booking.uid}.`;
-  } catch { return 'The calendar outcome could not be verified. Do not repeat the change until the team checks the calendar.'; }
+  } catch { return await changeNotMade(args, userId, callId, reschedule, 'The calendar outcome could not be verified. Do not repeat the change until the team checks the calendar.'); }
 }
 
 async function handleCancelAppointment(args: any, userId: string | null, callId: string, locale = 'en-US'): Promise<string> {
@@ -823,7 +853,7 @@ async function handleCancelAppointment(args: any, userId: string | null, callId:
   }
 
   if (!gcal) return changeCalcomAppointment(args, userId, callId, false);
-  return 'The cancellation could not be verified. Ask the team to check the calendar before trying again.';
+  return changeNotMade(args, userId, callId, false, 'The cancellation could not be verified. Ask the team to check the calendar before trying again.');
 }
 
 // ── Tool: reschedule_appointment ──
@@ -881,7 +911,7 @@ async function handleRescheduleAppointment(args: any, userId: string | null, cal
   }
 
   if (!gcal) return changeCalcomAppointment(args, userId, callId, true);
-  return 'The reschedule could not be verified. Ask the team to check the calendar before trying again.';
+  return changeNotMade(args, userId, callId, true, 'The reschedule could not be verified. Ask the team to check the calendar before trying again.');
 }
 
 // ── Tool: send_sms ──
@@ -902,6 +932,10 @@ async function handleSendSms(
 
     if (!fromNumber) {
       return 'SMS sending is not configured. Please contact the business directly.';
+    }
+
+    if ((await getOptedOut(getServiceSupabase(), [phone_number])).size) {
+      return 'No text was sent: this number replied STOP earlier. Tell the caller to text START to get texts again, or give them the information now.';
     }
 
     const result = await sendTwilioSms(phone_number, fromNumber, message);

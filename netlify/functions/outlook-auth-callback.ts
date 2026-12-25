@@ -112,7 +112,7 @@ const handler: Handler = async (event) => {
     // Step 3: Upsert into email_accounts
     const supabase = getServiceSupabase();
 
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from('email_accounts')
       .select('id')
       .eq('user_id', userId)
@@ -120,8 +120,12 @@ const handler: Handler = async (event) => {
       .eq('email_address', emailAddress)
       .maybeSingle();
 
+    if (lookupError) throw lookupError;
+
+    // supabase-js returns write errors instead of throwing them.
+    let saveError;
     if (existing) {
-      await supabase
+      ({ error: saveError } = await supabase
         .from('email_accounts')
         .update({
           access_token: accessToken,
@@ -130,9 +134,9 @@ const handler: Handler = async (event) => {
           is_active: true,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', existing.id);
+        .eq('id', existing.id));
     } else {
-      await supabase
+      ({ error: saveError } = await supabase
         .from('email_accounts')
         .insert({
           user_id: userId,
@@ -148,8 +152,10 @@ const handler: Handler = async (event) => {
             excluded_senders: [],
             daily_cap: 50,
           },
-        });
+        }));
     }
+    // The catch below sends the owner back with an error, not "connected".
+    if (saveError) throw saveError;
 
     const encodedEmail = encodeURIComponent(emailAddress);
     return redirect(`/dashboard/email?connect=success&email=${encodedEmail}`);

@@ -21,8 +21,11 @@ vi.mock('../_shared/fire-webhooks', () => ({
   fireWebhooks: vi.fn(),
 }));
 
+const notifyErrorMock = vi.hoisted(() => vi.fn());
+const alertOwnerMock = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../_shared/notify', () => ({
-  notifyError: vi.fn(),
+  notifyError: notifyErrorMock,
+  alertOwner: alertOwnerMock,
 }));
 
 vi.mock('../_shared/validate-api-key', () => ({
@@ -130,5 +133,33 @@ describe('lead-webhook Facebook leadgen', () => {
     expect(res.statusCode).toBe(200);
     expect(fetch).not.toHaveBeenCalled();
     expect(handleInboundLeadMock).not.toHaveBeenCalled();
+  });
+
+  it('returns 500 when the lead could not be saved, so Meta sends it again', async () => {
+    handleInboundLeadMock.mockResolvedValue({ status: 'failed', lead: null, warnings: ['insert_failed'] });
+    const { testHandler: handler } = await import('../lead-webhook');
+    const res = await handler(makeFacebookLeadgenEvent(), {} as any);
+    expect(res.statusCode).toBe(500);
+    expect(notifyErrorMock).toHaveBeenCalled();
+  });
+
+  it('returns 500 when the Graph API is temporarily down', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
+    const { testHandler: handler } = await import('../lead-webhook');
+    expect((await handler(makeFacebookLeadgenEvent(), {} as any)).statusCode).toBe(500);
+  });
+
+  it('tells the owner when Facebook access has expired; a retry cannot fix that', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 400, json: async () => ({ error: { code: 190 } }) })));
+    const { testHandler: handler } = await import('../lead-webhook');
+    expect((await handler(makeFacebookLeadgenEvent(), {} as any)).statusCode).toBe(200);
+    expect(alertOwnerMock).toHaveBeenCalledWith(expect.anything(), 'founder-user-id', expect.stringMatching(/Facebook lead/), expect.any(Array), { urgent: true });
+    expect(notifyErrorMock).toHaveBeenCalled();
+  });
+
+  it('passes the leadgen id as the external id, so a resent lead is not called twice', async () => {
+    const { testHandler: handler } = await import('../lead-webhook');
+    await handler(makeFacebookLeadgenEvent(), {} as any);
+    expect(handleInboundLeadMock.mock.calls[0][0].body).toMatchObject({ external_id: '1234567890' });
   });
 });

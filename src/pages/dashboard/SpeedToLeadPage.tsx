@@ -8,7 +8,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useIndustry } from '../../hooks/useIndustry';
 import { localize } from '../../lib/industryWording';
 import { useErrorHandler } from '../../hooks/useErrorHandler';
-import LeadStatusFlowCard from '../../components/v2/LeadStatusFlowCard';
 import OverviewMetricCard from '../../components/dashboard/OverviewMetricCard';
 import Card from '../../components/ui/Card';
 import { getValueRouting, valueBadge, valueDetail, type ValueRouting } from '../../lib/leadValue';
@@ -674,32 +673,7 @@ const SpeedToLeadPage: React.FC<SpeedToLeadPageProps> = ({
         )}
       </motion.div>
 
-      {/* Section 3: Backend lead status flow */}
-      {!previewMode && leads.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.4 }}
-          className="bg-white dark:bg-[#111114] rounded-lg border border-gray-200 dark:border-[#1e1e24] p-5"
-        >
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{lawFirm ? 'Intake flow overview' : 'Lead flow overview'}</h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              A second graph powered by the backend so you can see how leads move from fresh inquiry to booking or loss.
-            </p>
-          </div>
-          <LeadStatusFlowCard
-            filters={{
-              status: normalizeV1StatusFilter(statusFilter),
-              date_from: '',
-              date_to: '',
-              source: sourceFilter === 'all' ? '' : sourceFilter,
-            }}
-          />
-        </motion.div>
-      )}
-
-      {/* Section 4: Lead List Table */}
+      {/* Section 3: Lead List Table */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

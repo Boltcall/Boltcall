@@ -5,6 +5,7 @@ import { isWithinBusinessHours } from './_shared/business-hours';
 import { chatCompletion } from './_shared/azure-ai';
 import { buildAgentContext } from './_shared/agent-context';
 import { sendAcsSms } from './_shared/acs-sdk';
+import { getOptedOut, OPTED_OUT_ERROR } from './_shared/sms-optout';
 import { requireInternalOrMatchingUser } from './_shared/user-auth';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { appendChatMessage } from './_shared/chats-sync';
@@ -71,15 +72,29 @@ const handler: Handler = async (event) => {
       return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ message: 'Draft already exists', status: message.ai_draft_status }) };
     }
 
+    // Nobody answered this text: the owner has to. Regenerate is the owner clicking, so they already know.
+    const alertUnanswered = async (why: string) => {
+      if (action === 'regenerate') return;
+      const sent = await alertOwner(supabase, userId, `Text from ${message.from_number} was not answered`, [
+        why,
+        `From: ${message.from_number}`,
+        `Message: ${message.body}`,
+        'Please reply yourself: https://boltcall.org/dashboard/sms',
+      ], { urgent: true });
+      if (!sent) await notifyError('sms-ai-responder: unanswered text, owner alert not sent', why, { messageId, userId });
+    };
+
     const threadId = buildThreadId(message.from_number, message.to_number);
     if (!message.thread_id) {
       await supabase.from('sms_conversations').update({ thread_id: threadId }).eq('id', messageId).eq('user_id', userId);
     }
 
-    const { data: history } = await supabase
+    const { data: newestFirst } = await supabase
       .from('sms_conversations')
       .select('direction, from_number, body, created_at, qualification')
-      .eq('thread_id', threadId).eq('user_id', userId).order('created_at', { ascending: true }).limit(20);
+      .eq('thread_id', threadId).eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
+    // Newest 20, read oldest to newest: a long thread must not hide the latest message.
+    const history = (newestFirst || []).reverse();
 
     const { data: settings } = await supabase.from('sms_settings').select('*').eq('user_id', userId).maybeSingle();
     // Speed-to-lead: with no saved settings the agent answers instantly (not draft mode).
@@ -90,6 +105,7 @@ const handler: Handler = async (event) => {
 
     const aiMessageCount = (history || []).filter(h => h.direction === 'outbound' && h.qualification).length;
     if (aiMessageCount >= smsSettings.max_ai_messages_per_conversation) {
+      await alertUnanswered('Boltcall reached your limit of automatic replies for this conversation, so it did not answer.');
       return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ message: 'Max AI messages reached', skipped: true }) };
     }
 
@@ -187,6 +203,7 @@ RESPOND IN THIS EXACT JSON FORMAT:
       rawResponse = await chatCompletion(systemPrompt, userPrompt, { maxTokens: 512 });
     } catch (aiErr: any) {
       console.error('[sms-ai-responder] AI error:', aiErr.message);
+      await alertUnanswered('Boltcall could not write a reply, so nothing was sent.');
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'AI generation failed' }) };
     }
 
@@ -275,9 +292,18 @@ RESPOND IN THIS EXACT JSON FORMAT:
       } else {
         console.error('[sms-ai-responder] Failed to send SMS:', sendResult.error);
         await supabase.from('sms_conversations').update({ ai_draft_status: 'pending' }).eq('id', messageId).eq('user_id', userId);
+        await alertUnanswered(`Boltcall wrote a reply, but it could not be sent. The draft: ${replyText}`);
       }
     } else {
       await deductTokens(userId, SMS_AI_TOKEN_COST, 'sms_sent', `AI SMS draft for ${message.from_number}`, { message_id: messageId, thread_id: threadId });
+      // The urgent alert above already carries the draft.
+      if (qualification.urgent !== true && qualification.intent !== 'spam' && action !== 'regenerate') {
+        await alertOwner(supabase, userId, `Text from ${message.from_number} is waiting for your approval`, [
+          `Message: ${message.body}`,
+          `Draft reply: ${replyText || 'none, please write one'}`,
+          'Nothing is sent until you approve it: https://boltcall.org/dashboard/sms',
+        ]);
+      }
       if (qualification.intent === 'booking' || qualification.score >= 70) {
         await notifyInfo(`📱 *Hot SMS Lead \\- Draft Ready*\nFrom: ${message.from_number}\nIntent: ${qualification.intent} (${qualification.score}/100)\nMessage: ${message.body.slice(0, 100)}\nDraft: ${replyText.slice(0, 100)}`);
       }
@@ -309,7 +335,8 @@ async function handleApprove(supabase: any, messageId: string, userId: string) {
   }
   const sendResult = await sendSms(msg.to_number, msg.from_number, msg.ai_draft);
   if (!sendResult.success) {
-    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Failed to send SMS' }) };
+    const optedOut = sendResult.error === OPTED_OUT_ERROR;
+    return { statusCode: optedOut ? 409 : 500, headers: CORS_HEADERS, body: JSON.stringify({ error: optedOut ? OPTED_OUT_ERROR : 'Failed to send SMS' }) };
   }
   const threadId = msg.thread_id || buildThreadId(msg.from_number, msg.to_number);
   await supabase.from('sms_conversations').insert({
@@ -328,6 +355,12 @@ async function handleApprove(supabase: any, messageId: string, userId: string) {
 
 // ACS primary, Twilio fallback
 async function sendSms(from: string, to: string, message: string): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  // A draft can be approved long after the person replied STOP.
+  try {
+    if ((await getOptedOut(getServiceSupabase(), [to])).size) return { success: false, error: OPTED_OUT_ERROR };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
   if (process.env.ACS_CONNECTION_STRING) return sendAcsSms(from, to, message);
   return sendTwilioSms(from, to, message);
 }

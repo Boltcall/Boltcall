@@ -2,11 +2,12 @@ import { Handler } from '@netlify/functions';
 import { maskPhone } from './_shared/redact-secrets';
 import { createClient } from '@supabase/supabase-js';
 import * as crypto from 'crypto';
-import { notifyError } from './_shared/notify';
+import { alertOwner, notifyError } from './_shared/notify';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { isLocalDev } from './_shared/prod-detect';
 import { findOrCreateLead } from './_shared/lead-linking';
 import { internalSecretValue } from './_shared/user-auth';
+import { isOptIn, isOptOut, recordOptOut, removeOptOut } from './_shared/sms-optout';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
 
@@ -101,6 +102,9 @@ const handler: Handler = async (event) => {
     return { statusCode: 200, body: 'ok' };
   }
 
+  // Nothing was saved, so ask Meta to send it again. Messages already saved are skipped as duplicates.
+  let retry = false;
+
   try {
     const entries = payload?.entry || [];
     for (const entry of entries) {
@@ -114,13 +118,23 @@ const handler: Handler = async (event) => {
         const displayPhoneNumber = metadata.display_phone_number || phoneNumberId || '';
 
         let userId: string | null = null;
+        let enabled = true;
         if (phoneNumberId) {
-          const { data: settingsRow } = await supabase
+          const { data: settingsRow, error: settingsError } = await supabase
             .from('whatsapp_settings')
-            .select('user_id')
+            .select('user_id, is_enabled')
             .eq('wa_phone_number_id', phoneNumberId)
             .maybeSingle();
+          if (settingsError) {
+            await notifyError('whatsapp-webhook: Business lookup failed', settingsError.message, { phoneNumberId });
+            // PGRST116 = two businesses share this number: sending it again cannot help.
+            if (settingsError.code !== 'PGRST116') {
+              retry = true;
+              continue;
+            }
+          }
           userId = settingsRow?.user_id || null;
+          enabled = settingsRow?.is_enabled !== false;
         }
 
         const messages = value.messages || [];
@@ -134,6 +148,11 @@ const handler: Handler = async (event) => {
             console.warn('[whatsapp-webhook] Invalid from phone, skipping:', maskPhone(from));
             continue;
           }
+
+          // Same list as SMS, which stores numbers with a "+". Meta sends them without.
+          const smsNumber = `+${from.replace(/\D/g, '')}`;
+          if (isOptOut(body)) await recordOptOut(supabase, smsNumber, userId, 'whatsapp-webhook');
+          if (isOptIn(body)) await removeOptOut(supabase, smsNumber, 'whatsapp-webhook');
 
           const mediaUrls: any[] = [];
           for (const mediaType of ['image', 'video', 'audio', 'document', 'sticker']) {
@@ -167,6 +186,7 @@ const handler: Handler = async (event) => {
             }
             console.error('[whatsapp-webhook] Insert failed:', insertError);
             await notifyError('whatsapp-webhook: Insert failed', insertError as any, { from, to });
+            retry = true;
             continue;
           }
 
@@ -184,12 +204,12 @@ const handler: Handler = async (event) => {
           // Trigger AI responder. Fire-and-forget is unreliable on Netlify
           // (Lambda freezes the execution context on return). Await with a
           // 12s timeout — Meta accepts up to 20s webhook ack time.
-          if (userId && insertedMsg?.id) {
+          if (userId && enabled && insertedMsg?.id && !isOptOut(body) && !isOptIn(body)) {
             const responderUrl = (process.env.URL || '') + '/.netlify/functions/whatsapp-ai-responder';
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 12000);
             try {
-              await fetch(responderUrl, {
+              const res = await fetch(responderUrl, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -198,6 +218,7 @@ const handler: Handler = async (event) => {
                 body: JSON.stringify({ messageId: insertedMsg.id, userId, action: 'generate' }),
                 signal: controller.signal,
               });
+              if (!res.ok) await notifyError('whatsapp-webhook: AI responder refused the message', `HTTP ${res.status}`, { messageId: insertedMsg.id, userId });
             } catch (err) {
               console.error('[whatsapp-webhook] Failed to trigger AI responder:', err);
             } finally {
@@ -213,10 +234,34 @@ const handler: Handler = async (event) => {
           const dbStatus = status.status === 'delivered' ? 'sent'
                          : status.status === 'failed'    ? 'failed'
                          : null;
-          if (dbStatus) {
+          if (dbStatus === 'sent') {
             await supabase.from('whatsapp_conversations')
               .update({ status: dbStatus })
               .eq('wa_message_id', status.id);
+          } else if (dbStatus === 'failed') {
+            // Only rows not failed yet, so a repeated report does not alert twice.
+            const { data: failed, error: failedError } = await supabase.from('whatsapp_conversations')
+              .update({ status: dbStatus })
+              .eq('wa_message_id', status.id)
+              .neq('status', 'failed')
+              .select('user_id, to_number, body');
+            if (failedError) {
+              await notifyError('whatsapp-webhook: Failed delivery not recorded', failedError.message, { waMessageId: status.id });
+              retry = true;
+              continue;
+            }
+            for (const row of failed || []) {
+              if (!row.user_id) continue;
+              const reason = status.errors?.[0]?.title || 'no reason given';
+              const sent = await alertOwner(supabase, row.user_id, `WhatsApp to ${row.to_number} was not delivered`, [
+                'WhatsApp accepted this message but could not deliver it, so the customer did not get it.',
+                `To: ${row.to_number}`,
+                `Message: ${row.body}`,
+                `Reason from WhatsApp: ${reason}`,
+                'Please contact them another way.',
+              ], { urgent: true });
+              if (!sent) await notifyError('whatsapp-webhook: undelivered message, owner alert not sent', reason, { waMessageId: status.id, userId: row.user_id });
+            }
           }
         }
       }
@@ -226,7 +271,7 @@ const handler: Handler = async (event) => {
     await notifyError('whatsapp-webhook: Process error', err as Error, {});
   }
 
-  // Always return 200 immediately so Meta doesn't retry
+  if (retry) return { statusCode: 500, body: 'Temporary failure, please resend' };
   return { statusCode: 200, body: 'ok' };
 };
 

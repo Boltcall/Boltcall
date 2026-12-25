@@ -51,14 +51,13 @@ const KpiTile: React.FC<KpiTileProps> = ({
     >
       <OverviewMetricCard
         label={title}
-        period="Dashboard overview"
         value={formatValue(value, format)}
         badge={`${Math.abs(delta).toFixed(1)}%`}
         badgeTone={isPositive ? 'positive' : 'negative'}
         chartData={sparkline}
         accentColor="#2563eb"
         icon={Activity}
-        caption={delta >= 0 ? 'Up vs baseline' : 'Down vs baseline'}
+        caption={delta === 0 ? undefined : delta > 0 ? 'Up vs baseline' : 'Down vs baseline'}
       />
     </motion.div>
   );

@@ -27,15 +27,21 @@ export function getSupabase(): SupabaseClient {
 }
 
 /**
- * Strict service-role client. Throws if SUPABASE_SERVICE_KEY is unset, so a
+ * Service-role URL and key. Throws if SUPABASE_SERVICE_KEY is unset, so a
  * misconfigured environment fails loud instead of silently degrading to anon.
  */
-export function getServiceSupabase(): SupabaseClient {
+export function getServiceConfig(): { url: string; key: string } {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY || '';
   if (!url || !key) {
     throw new Error('SUPABASE_SERVICE_KEY is required for this operation');
   }
+  return { url, key };
+}
+
+/** Strict service-role client. */
+export function getServiceSupabase(): SupabaseClient {
+  const { url, key } = getServiceConfig();
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
@@ -119,6 +125,18 @@ async function debitBalance(supabase: SupabaseClient, userId: string, cost: numb
       .eq('user_id', userId)
       .single();
 
+    // PGRST116 = no row yet. /start spends tokens before the dashboard has ever
+    // loaded, so grant the same 50-credit starter row TokenContext would, then retry.
+    if (fetchError?.code === 'PGRST116') {
+      const { error: createError } = await supabase
+        .from('token_balances')
+        .upsert(
+          { user_id: userId, balance: 0, bonus_balance: 50, tokens_used_this_period: 0 },
+          { onConflict: 'user_id', ignoreDuplicates: true },
+        );
+      if (createError) return fail(`Failed to create starter balance: ${createError.message}`);
+      continue;
+    }
     if (fetchError || !balance) return fail(fetchError?.message || 'No token balance found for user');
 
     const totalAvailable = (balance.balance || 0) + (balance.bonus_balance || 0);

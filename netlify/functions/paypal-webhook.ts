@@ -1,4 +1,5 @@
 import type { Handler } from '@netlify/functions';
+import { consumePublicRateLimit } from './_shared/public-rate-limit';
 import {
   PAYPAL_API_BASE,
   PAYPAL_INTERVALS,
@@ -9,7 +10,7 @@ import {
   paypalPlanId,
 } from './_shared/paypal-client';
 import { notifyError } from './_shared/notify';
-import { getServiceSupabase } from './_shared/token-utils';
+import { getServiceConfig, getServiceSupabase } from './_shared/token-utils';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
 type SupabaseAdmin = ReturnType<typeof getServiceSupabase>;
@@ -26,31 +27,47 @@ function supabaseAdmin(): SupabaseAdmin {
 // hosted-button payments). Subscriptions API flows attach the user UUID via
 // `custom_id` in the create-subscription call so we don't need this scan.
 
-async function findUserByEmail(email: string | undefined): Promise<{ id: string; email: string | undefined } | null> {
+//
+// Asks for the one address instead of listing every user: a single malformed
+// auth row makes listUsers fail for everybody. A failed lookup throws, so the
+// handler alerts and returns 500 and PayPal redelivers. null only ever means
+// "no such user", never "we could not check".
+export async function findUserByEmail(email: string | undefined): Promise<{ id: string; email: string | undefined } | null> {
   if (!email) return null;
-  const target = email.toLowerCase();
-  const MAX_PAGES = 50; // 50 * 1000 = 50k users; stop before Netlify budget bites
-  try {
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      const { data, error } = await supabaseAdmin().auth.admin.listUsers({ page, perPage: 1000 });
-      if (error || !data?.users) return null;
-      const match = data.users.find(u => u.email?.toLowerCase() === target);
-      if (match) return { id: match.id, email: match.email };
-      if (data.users.length < 1000) return null; // last page
-    }
-    console.error(`findUserByEmail exceeded ${MAX_PAGES} pages`);
-    return null;
-  } catch (e) {
-    console.error('findUserByEmail failed:', e);
-    return null;
-  }
+  const target = email.trim().toLowerCase();
+  const { url, key } = getServiceConfig();
+  const res = await fetch(`${url}/auth/v1/admin/users?per_page=50&filter=${encodeURIComponent(target)}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`User lookup by email failed (${res.status}); PayPal should retry this event`);
+  const { users } = (await res.json()) as { users?: Array<{ id: string; email?: string }> };
+  if (!Array.isArray(users)) throw new Error('User lookup by email returned no user list; PayPal should retry this event');
+  // The filter is a substring match, so still require the exact address.
+  const match = users.find((u) => u.email?.toLowerCase() === target);
+  return match ? { id: match.id, email: match.email } : null;
 }
 
 // ── Webhook Signature Verification ───────────────────────────────────────────
 
+// A rejected event can be a real payment that never activates the customer.
+// Anyone can post here, so alert at most once an hour.
+async function alertRejected(reason: unknown): Promise<void> {
+  try {
+    const limit = await consumePublicRateLimit(supabaseAdmin(), {
+      bucket: 'paypal_webhook_rejected', key: 'all', maxAttempts: 1, windowSeconds: 3600,
+    });
+    if (!limit.allowed) return;
+  } catch (e) {
+    console.error('paypal-webhook: alert limit check failed:', e);
+    return;
+  }
+  await notifyError('paypal-webhook: event rejected, a paid customer may not be activated', reason);
+}
+
 async function verifyWebhookSignature(event: any): Promise<boolean> {
   if (!PAYPAL_WEBHOOK_ID) {
     console.error('PAYPAL_WEBHOOK_ID not set — rejecting PayPal webhook');
+    await notifyError('paypal-webhook: PAYPAL_WEBHOOK_ID is not set, no payment can activate', 'Every PayPal event is rejected');
     return false;
   }
 
@@ -76,12 +93,14 @@ async function verifyWebhookSignature(event: any): Promise<boolean> {
   });
 
   if (!res.ok) {
-    console.error('Webhook verification API error:', await res.text());
-    return false;
+    // Not a bad signature: we could not check. Throw so PayPal gets a 500 and retries.
+    throw new Error(`PayPal signature check failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   }
 
   const result = await res.json();
-  return result.verification_status === 'SUCCESS';
+  if (result.verification_status === 'SUCCESS') return true;
+  await alertRejected('PayPal says the signature does not match. Check PAYPAL_WEBHOOK_ID.');
+  return false;
 }
 
 // ── Event Handlers ───────────────────────────────────────────────────────────
@@ -410,7 +429,14 @@ const handler: Handler = async (event) => {
   }
 
   // Verify webhook signature
-  const isValid = await verifyWebhookSignature(event);
+  let isValid: boolean;
+  try {
+    isValid = await verifyWebhookSignature(event);
+  } catch (error) {
+    console.error('PayPal webhook could not be verified:', error);
+    await alertRejected(error);
+    return { statusCode: 500, body: 'Could not verify signature' };
+  }
   if (!isValid) {
     console.error('PayPal webhook signature verification failed');
     return { statusCode: 401, body: 'Invalid signature' };

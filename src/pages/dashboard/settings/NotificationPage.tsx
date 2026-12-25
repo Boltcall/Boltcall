@@ -188,7 +188,7 @@ const NotificationPage: React.FC = () => {
                   </div>
                   <p className="text-sm font-medium text-gray-900 dark:text-white">{type.title}</p>
                 </div>
-                <PremiumToggle checked={settings.types[type.key]} onChange={(v) => toggleType(type.key, v)} />
+                <PremiumToggle ariaLabel={type.title} checked={settings.types[type.key]} onChange={(v) => toggleType(type.key, v)} />
               </div>
             );
           })}
@@ -215,7 +215,7 @@ const NotificationPage: React.FC = () => {
                     <p className="text-xs text-gray-500 dark:text-gray-400">{ch.description}</p>
                   </div>
                 </div>
-                <PremiumToggle checked={settings.channels[ch.key]} onChange={(v) => toggleChannel(ch.key, v)} />
+                <PremiumToggle ariaLabel={ch.name} checked={settings.channels[ch.key]} onChange={(v) => toggleChannel(ch.key, v)} />
               </div>
             );
           })}
@@ -266,7 +266,7 @@ const NotificationPage: React.FC = () => {
         <div className="px-6 py-4 space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-gray-900 dark:text-white">Enable Quiet Hours</p>
-            <PremiumToggle checked={settings.quietHours.enabled} onChange={(v) => setQuietHours({ enabled: v })} />
+            <PremiumToggle ariaLabel="Quiet hours" checked={settings.quietHours.enabled} onChange={(v) => setQuietHours({ enabled: v })} />
           </div>
           {settings.quietHours.enabled && (
             <div className="grid grid-cols-2 gap-4">

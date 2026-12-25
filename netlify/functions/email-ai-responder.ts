@@ -1,6 +1,6 @@
 import { Handler } from '@netlify/functions';
 import { getServiceSupabase, deductTokens } from './_shared/token-utils';
-import { notifyError } from './_shared/notify';
+import { alertOwner, notifyError } from './_shared/notify';
 import { getValidAccessToken, type EmailAccount } from './_shared/email-token-refresh';
 import { chatCompletion } from './_shared/azure-ai';
 import { buildAgentContext } from './_shared/agent-context';
@@ -20,7 +20,7 @@ import { scoreText as scoreAiCopy, AI_TEMPLATED_THRESHOLD } from '../../src/lib/
  * }
  *
  * Pipeline:
- *   1. Fetch thread messages (last 5)
+ *   1. Fetch thread messages (newest 5)
  *   2. Fetch business profile + lead info
  *   3. Build Claude prompt with context
  *   4. Generate AI draft
@@ -77,15 +77,19 @@ const handler: Handler = async (event) => {
       return { statusCode: 404, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Thread not found' }) };
     }
 
-    const { data: messages } = await supabase
+    // Newest 5, read oldest to newest: a long thread must not hide the latest email.
+    // Our own replies have sent_at instead of received_at.
+    const { data: newest } = await supabase
       .from('email_messages')
       .select('*')
       .eq('thread_id', threadId)
       .eq('user_id', userId)
-      .order('received_at', { ascending: true })
+      .order('received_at', { ascending: false, nullsFirst: false })
       .limit(5);
+    const at = (m: any) => Date.parse(m.received_at || m.sent_at) || 0;
+    const messages = [...(newest || [])].sort((a, b) => at(a) - at(b));
 
-    if (!messages || messages.length === 0) {
+    if (messages.length === 0) {
       return { statusCode: 404, headers: CORS_HEADERS, body: JSON.stringify({ error: 'No messages in thread' }) };
     }
 
@@ -157,6 +161,18 @@ const handler: Handler = async (event) => {
     const accountSettings = thread.email_accounts?.settings || { response_tone: 'professional' };
     const tone = accountSettings.response_tone || 'professional';
 
+    // In draft mode the owner answers from the inbox. With auto-send they think it was answered.
+    const alertUnanswered = async (why: string) => {
+      if (!accountSettings.auto_send || action === 'regenerate') return;
+      const sent = await alertOwner(supabase, userId, `Email from ${latestInbound.from_address} was not answered`, [
+        why,
+        `From: ${latestInbound.from_address}`,
+        `Subject: ${thread.subject || '(no subject)'}`,
+        'Please reply yourself: https://boltcall.org/dashboard/email',
+      ], { urgent: true });
+      if (!sent) await notifyError('email-ai-responder: unanswered email, owner alert not sent', why, { threadId, userId });
+    };
+
     // 5. Build conversation history
     const conversationHistory = messages
       .map(m => {
@@ -219,10 +235,12 @@ Draft a response to the latest message from ${latestInbound.from_address}.`;
       draftText = await chatCompletion(systemPrompt, userPrompt, { maxTokens: 1024, heavy: true });
     } catch (aiErr: any) {
       console.error('[email-ai-responder] AI error:', aiErr.message);
+      await alertUnanswered('Boltcall could not write a reply, so nothing was sent.');
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'AI generation failed' }) };
     }
 
     if (!draftText) {
+      await alertUnanswered('Boltcall could not write a reply, so nothing was sent.');
       return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Empty AI response' }) };
     }
 
@@ -254,6 +272,7 @@ Draft a response to the latest message from ${latestInbound.from_address}.`;
 
     // 10. If auto_send, send immediately via provider's native API
     if (accountSettings.auto_send) {
+      let emailSent = false;
       try {
         // Get the email account to send through the client's own inbox
         const { data: emailAccount } = await supabase
@@ -263,51 +282,53 @@ Draft a response to the latest message from ${latestInbound.from_address}.`;
           .eq('user_id', userId)
           .single();
 
-        if (emailAccount) {
-          const sendResult = await sendViaProvider(
-            emailAccount as EmailAccount,
-            supabase,
-            latestInbound.from_address,
-            `Re: ${thread.subject || '(no subject)'}`,
-            draftText,
-            draftHtml
-          );
+        if (!emailAccount) throw new Error('Email account not found');
+        const sendResult = await sendViaProvider(
+          emailAccount as EmailAccount,
+          supabase,
+          latestInbound.from_address,
+          `Re: ${thread.subject || '(no subject)'}`,
+          draftText,
+          draftHtml
+        );
 
-          if (sendResult.success) {
-            // Record the outbound message
-            await supabase.from('email_messages').insert({
-              thread_id: threadId,
-              user_id: userId,
-              provider_message_id: sendResult.messageId || `ai_response_${Date.now()}`,
-              direction: 'outbound',
-              from_address: emailAccount.email_address,
-              to_addresses: [latestInbound.from_address],
-              subject: `Re: ${thread.subject || '(no subject)'}`,
-              body_text: draftText,
-              body_html: draftHtml,
-              sent_at: new Date().toISOString(),
-              sent_via: emailAccount.provider === 'gmail' ? 'gmail_api' : 'outlook_api',
-            });
+        if (!sendResult.success) throw new Error('The email provider refused the message');
+        emailSent = true;
+        // Record the outbound message
+        await supabase.from('email_messages').insert({
+          thread_id: threadId,
+          user_id: userId,
+          provider_message_id: sendResult.messageId || `ai_response_${Date.now()}`,
+          direction: 'outbound',
+          from_address: emailAccount.email_address,
+          to_addresses: [latestInbound.from_address],
+          subject: `Re: ${thread.subject || '(no subject)'}`,
+          body_text: draftText,
+          body_html: draftHtml,
+          sent_at: new Date().toISOString(),
+          sent_via: emailAccount.provider === 'gmail' ? 'gmail_api' : 'outlook_api',
+        });
 
-            // Update thread status
-            await supabase
-              .from('email_threads')
-              .update({ status: 'replied', updated_at: new Date().toISOString() })
-              .eq('id', threadId)
-              .eq('user_id', userId);
+        // Update thread status
+        await supabase
+          .from('email_threads')
+          .update({ status: 'replied', updated_at: new Date().toISOString() })
+          .eq('id', threadId)
+          .eq('user_id', userId);
 
-            // Deduct send tokens
-            await deductTokens(userId, 3, 'email_sent', `Email sent via ${emailAccount.provider} for thread ${threadId}`);
-          }
-        }
+        // Deduct send tokens
+        await deductTokens(userId, 3, 'email_sent', `Email sent via ${emailAccount.provider} for thread ${threadId}`);
       } catch (sendErr) {
         console.error('Auto-send failed:', sendErr);
         // Revert draft status to pending so user can manually send
-        await supabase
-          .from('email_messages')
-          .update({ ai_draft_status: 'pending' })
-          .eq('id', latestInbound.id)
-          .eq('user_id', userId);
+        if (!emailSent) {
+          await supabase
+            .from('email_messages')
+            .update({ ai_draft_status: 'pending' })
+            .eq('id', latestInbound.id)
+            .eq('user_id', userId);
+          await alertUnanswered('Boltcall wrote a reply, but it could not be sent. The draft is waiting for you.');
+        }
       }
     }
 

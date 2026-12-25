@@ -118,7 +118,18 @@ const handler: Handler = async (event) => {
 
     const waMessageId = metaData?.messages?.[0]?.id || null;
     const fromNumber = settings.wa_phone_number_id;
-    const threadId = buildThreadId(fromNumber, to);
+    // Inbound threads are keyed by the display number, which we do not store in the
+    // settings. Join the customer's thread, or the AI and the dashboard miss this reply.
+    const { data: lastInbound } = await supabase
+      .from('whatsapp_conversations')
+      .select('thread_id')
+      .eq('user_id', userId)
+      .eq('direction', 'inbound')
+      .eq('from_number', toDigits)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const threadId = lastInbound?.thread_id || buildThreadId(fromNumber, to);
 
     // 3. Store outbound message
     await supabase.from('whatsapp_conversations').insert({
@@ -130,6 +141,8 @@ const handler: Handler = async (event) => {
       wa_message_id: waMessageId,
       thread_id: threadId,
       status: 'sent',
+      // Marks an AI reply, which is what the reply limit counts.
+      ...(isInternalCall && payload.qualification ? { qualification: payload.qualification } : {}),
     });
 
     // 4. Deduct WhatsApp send tokens

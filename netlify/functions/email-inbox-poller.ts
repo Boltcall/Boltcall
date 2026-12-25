@@ -2,6 +2,7 @@ import { Handler, schedule } from '@netlify/functions';
 import { getServiceSupabase } from './_shared/token-utils';
 import { getValidAccessToken, shouldSkipSender, type EmailAccount } from './_shared/email-token-refresh';
 import { authorizeRunner } from './_shared/agency-runner-auth';
+import { alertOwner, notifyError } from './_shared/notify';
 import { appendChatMessage } from './_shared/chats-sync';
 import { ensureWorkspaceForUser } from './_shared/setup-workspace';
 
@@ -50,7 +51,50 @@ async function pollGmailAccount(account: EmailAccount, accessToken: string, supa
   return messagesProcessed;
 }
 
+/** Trying this email again cannot help, so it must not hold up the ones after it. */
+class PermanentError extends Error {}
+
+/** Postgres class 22 (bad data) and 23 (constraint) fail the same way every time. */
+function saveError(what: string, error: { code?: string; message: string } | null): Error {
+  const message = `${what} not saved: ${error?.message}`;
+  return /^2[23]/.test(error?.code || '') ? new PermanentError(message) : new Error(message);
+}
+
+/**
+ * Runs every message, then throws if any should be tried again. The caller moves the
+ * sync cursor only after this returns, so the next poll fetches those again.
+ */
+async function processAll<T>(supabase: any, account: EmailAccount, items: Iterable<T>, processOne: (item: T) => Promise<boolean>): Promise<number> {
+  let processed = 0;
+  const errors: string[] = [];
+  const skipped: string[] = [];
+  for (const item of items) {
+    try {
+      if (await processOne(item)) processed++;
+    } catch (err) {
+      (err instanceof PermanentError ? skipped : errors).push((err as Error).message);
+    }
+  }
+  if (errors.length) throw new Error(`${errors.length} email(s) not saved, will retry: ${errors[0]}`);
+  // Reported only once the batch is done, or every retry of it would report them again.
+  if (skipped.length) {
+    await notifyError('email-inbox-poller: email skipped, it can never be saved', skipped.join('; '), { accountId: account.id, userId: account.user_id });
+    await alertOwner(supabase, account.user_id, `${skipped.length} email(s) in ${account.email_address} could not be read`, [
+      'Boltcall could not read or save them, so they were not answered.',
+      'Please check your inbox for recent emails without a reply.',
+    ], { urgent: true });
+  }
+  return processed;
+}
+
 async function gmailInitialSync(account: EmailAccount, accessToken: string, supabase: any): Promise<number> {
+  // Read the cursor before the list, so mail that arrives while we work is in the next sync.
+  const profileRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!profileRes.ok) throw new Error(`Gmail profile failed: ${profileRes.status}`);
+  const { historyId } = await profileRes.json();
+
   // Fetch recent inbox messages (last 7 days)
   const listRes = await fetch(
     `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=is:inbox+newer_than:7d&maxResults=${MAX_MESSAGES_PER_ACCOUNT}`,
@@ -58,78 +102,71 @@ async function gmailInitialSync(account: EmailAccount, accessToken: string, supa
   );
 
   if (!listRes.ok) {
-    console.error(`Gmail list failed for ${account.email_address}:`, await listRes.text());
-    return 0;
+    throw new Error(`Gmail list failed: ${listRes.status} ${await listRes.text()}`);
   }
 
   const listData = await listRes.json();
   const messageIds: Array<{ id: string; threadId: string }> = listData.messages || [];
 
-  let processed = 0;
-  for (const msg of messageIds) {
-    const result = await processGmailMessage(account, accessToken, msg.id, supabase);
-    if (result) processed++;
-  }
+  const processed = await processAll(supabase, account, messageIds, (msg) => processGmailMessage(account, accessToken, msg.id, supabase));
 
-  // Update sync cursor to latest historyId
-  try {
-    const profileRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (profileRes.ok) {
-      const profile = await profileRes.json();
-      await supabase
-        .from('email_accounts')
-        .update({ sync_cursor: profile.historyId, last_synced_at: new Date().toISOString() })
-        .eq('id', account.id);
-    }
-  } catch {
-    // Non-fatal
-  }
+  await supabase
+    .from('email_accounts')
+    .update({ sync_cursor: historyId, last_synced_at: new Date().toISOString() })
+    .eq('id', account.id);
 
   return processed;
 }
 
 async function gmailIncrementalSync(account: EmailAccount, accessToken: string, supabase: any): Promise<number> {
-  const historyRes = await fetch(
-    `https://gmail.googleapis.com/gmail/v1/users/me/history?startHistoryId=${account.sync_cursor}&historyTypes=messageAdded&labelId=INBOX&maxResults=${MAX_MESSAGES_PER_ACCOUNT}`,
-    { headers: { Authorization: `Bearer ${accessToken}` } }
-  );
-
-  if (!historyRes.ok) {
-    const errText = await historyRes.text();
-    // historyId too old — fall back to initial sync
-    if (historyRes.status === 404) {
-      console.log(`History expired for ${account.email_address}, doing initial sync`);
-      await supabase.from('email_accounts').update({ sync_cursor: null }).eq('id', account.id);
-      return gmailInitialSync(account, accessToken, supabase);
-    }
-    console.error(`Gmail history failed for ${account.email_address}:`, errText);
-    return 0;
-  }
-
-  const historyData = await historyRes.json();
-  const newHistoryId = historyData.historyId;
-
-  // Extract unique message IDs from history records
-  const messageIds = new Set<string>();
-  for (const record of historyData.history || []) {
-    for (const added of record.messagesAdded || []) {
-      messageIds.add(added.message.id);
-    }
-  }
-
+  let mailboxHistoryId: string | undefined;
+  let pageToken = '';
   let processed = 0;
-  for (const msgId of messageIds) {
-    const result = await processGmailMessage(account, accessToken, msgId, supabase);
-    if (result) processed++;
-  }
 
-  // Update cursor
-  await supabase
-    .from('email_accounts')
-    .update({ sync_cursor: newHistoryId, last_synced_at: new Date().toISOString() })
-    .eq('id', account.id);
+  // One small page at a time, saving the position after each, so a backlog too big
+  // for one run still moves forward.
+  do {
+    const historyRes = await fetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/history?startHistoryId=${account.sync_cursor}&historyTypes=messageAdded&labelId=INBOX&maxResults=${MAX_MESSAGES_PER_ACCOUNT}${pageToken && `&pageToken=${encodeURIComponent(pageToken)}`}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+
+    if (!historyRes.ok) {
+      const errText = await historyRes.text();
+      // historyId too old — fall back to initial sync
+      if (historyRes.status === 404) {
+        console.log(`History expired for ${account.email_address}, doing initial sync`);
+        await supabase.from('email_accounts').update({ sync_cursor: null }).eq('id', account.id);
+        return gmailInitialSync(account, accessToken, supabase);
+      }
+      throw new Error(`Gmail history failed: ${historyRes.status} ${errText}`);
+    }
+
+    const historyData = await historyRes.json();
+    mailboxHistoryId ??= historyData.historyId;
+
+    // Extract unique message IDs from history records
+    const records = historyData.history || [];
+    const messageIds = new Set<string>();
+    for (const record of records) {
+      for (const added of record.messagesAdded || []) {
+        messageIds.add(added.message.id);
+      }
+    }
+    processed += await processAll(supabase, account, messageIds, (id) => processGmailMessage(account, accessToken, id, supabase));
+    pageToken = historyData.nextPageToken || '';
+
+    // The response's historyId is the whole mailbox's position, so it is only safe after
+    // the last page. Until then use the last record's id: records come oldest first, and
+    // the next sync returns what comes after it.
+    const cursor = pageToken ? records.at(-1)?.id : mailboxHistoryId;
+    if (cursor) {
+      await supabase
+        .from('email_accounts')
+        .update({ sync_cursor: cursor, last_synced_at: new Date().toISOString() })
+        .eq('id', account.id);
+    }
+  } while (pageToken);
 
   return processed;
 }
@@ -141,7 +178,12 @@ async function processGmailMessage(account: EmailAccount, accessToken: string, m
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
 
-  if (!msgRes.ok) return false;
+  if (msgRes.status === 404) return false; // deleted before we got to it
+  if (!msgRes.ok) {
+    // Access, quota and timeout errors pass. Any other 4xx is about this one message.
+    const permanent = msgRes.status < 500 && ![401, 403, 408, 429].includes(msgRes.status);
+    throw new (permanent ? PermanentError : Error)(`Gmail message ${messageId} fetch failed: ${msgRes.status}`);
+  }
   const msg: GmailMessage = await msgRes.json();
 
   // Extract headers
@@ -232,28 +274,26 @@ async function pollOutlookAccount(account: EmailAccount, accessToken: string, su
       await supabase.from('email_accounts').update({ sync_cursor: null }).eq('id', account.id);
       return pollOutlookAccount({ ...account, sync_cursor: null }, accessToken, supabase);
     }
-    console.error(`Outlook fetch failed for ${account.email_address}:`, errText);
-    return 0;
+    throw new Error(`Outlook fetch failed: ${res.status} ${errText}`);
   }
 
   const data = await res.json();
   const messages = data.value || [];
-  let processed = 0;
 
-  for (const msg of messages) {
+  const processed = await processAll(supabase, account, messages, async (msg: any) => {
     const fromEmail = msg.from?.emailAddress?.address || '';
     const fromName = msg.from?.emailAddress?.name || '';
 
     // Skip outbound
-    if (fromEmail.toLowerCase() === account.email_address.toLowerCase()) continue;
+    if (fromEmail.toLowerCase() === account.email_address.toLowerCase()) return false;
 
     // Skip newsletters etc.
-    if (shouldSkipSender(fromEmail, account.settings.excluded_senders)) continue;
+    if (shouldSkipSender(fromEmail, account.settings.excluded_senders)) return false;
 
     const toAddresses = (msg.toRecipients || []).map((r: any) => r.emailAddress?.address).filter(Boolean);
     const bodyText = msg.body?.contentType === 'text' ? msg.body.content : stripHtml(msg.body?.content || '');
 
-    const result = await storeMessage(supabase, account, {
+    return storeMessage(supabase, account, {
       providerThreadId: msg.conversationId || msg.id,
       providerMessageId: msg.id,
       fromAddress: fromEmail,
@@ -263,9 +303,7 @@ async function pollOutlookAccount(account: EmailAccount, accessToken: string, su
       bodyText,
       receivedAt: msg.receivedDateTime || new Date().toISOString(),
     });
-
-    if (result) processed++;
-  }
+  });
 
   // Store delta link for next sync
   const deltaLink = data['@odata.deltaLink'];
@@ -294,11 +332,23 @@ interface ParsedMessage {
 }
 
 async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMessage): Promise<boolean> {
-  // Check daily cap
+  // The daily cap limits AI replies. The email itself is always saved.
   const { data: dailyCount } = await supabase.rpc('get_email_daily_count', { p_account_id: account.id });
-  if (dailyCount && dailyCount >= account.settings.daily_cap) {
-    return false;
-  }
+  const overCap = Boolean(dailyCount && dailyCount >= account.settings.daily_cap);
+
+  // A retried batch brings back messages we already have. One that just came in and
+  // never got its draft (we were cut off) still needs it.
+  const { data: seen, error: seenError } = await supabase
+    .from('email_messages')
+    .select('thread_id, ai_draft_status')
+    .eq('user_id', account.user_id)
+    .eq('provider_message_id', msg.providerMessageId)
+    .limit(1)
+    .maybeSingle();
+  if (seenError) throw new Error(`Message lookup failed: ${seenError.message}`);
+  const justArrived = Date.now() - Date.parse(msg.receivedAt) < 60 * 60 * 1000;
+  if (seen && !seen.ai_draft_status && justArrived && !overCap) await triggerDraft(account, seen.thread_id);
+  if (seen) return false;
 
   // Match sender to leads table
   let leadId: string | null = null;
@@ -314,7 +364,7 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
   } else {
     // Create new lead
     const nameParts = (msg.fromName || msg.fromAddress.split('@')[0]).split(' ');
-    const { data: newLead } = await supabase
+    const { data: newLead, error: leadError } = await supabase
       .from('leads')
       .insert({
         user_id: account.user_id,
@@ -328,6 +378,7 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
       .select('id')
       .single();
 
+    if (leadError) await notifyError('email-inbox-poller: lead not created', leadError.message, { userId: account.user_id });
     leadId = newLead?.id || null;
   }
 
@@ -353,8 +404,7 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
     .single();
 
   if (threadError || !thread) {
-    console.error('Failed to upsert thread:', threadError?.message);
-    return false;
+    throw saveError('Thread', threadError);
   }
 
   // Insert message (ON CONFLICT DO NOTHING via unique index)
@@ -369,15 +419,15 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
         from_address: msg.fromAddress,
         to_addresses: msg.toAddresses,
         subject: msg.subject,
-        body_text: msg.bodyText.substring(0, 50000), // Cap at 50K chars
+        // Cap at 50K chars. Postgres refuses NUL, which would fail this email on every retry.
+        body_text: msg.bodyText.replaceAll('\0', '').substring(0, 50000),
         received_at: msg.receivedAt,
       },
       { onConflict: 'thread_id,provider_message_id', ignoreDuplicates: true }
     );
 
   if (msgError) {
-    console.error('Failed to insert message:', msgError.message);
-    return false;
+    throw saveError('Message', msgError);
   }
 
   // Update thread message count
@@ -399,33 +449,47 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
       customerName: msg.fromName || null,
       customerEmail: msg.fromAddress,
       sender: 'customer',
-      content: msg.bodyText.slice(0, 2000),
+      content: msg.bodyText.replaceAll('\0', '').slice(0, 2000),
     });
   } catch (chatSyncErr) {
     console.error('[email-inbox-poller] chats dual-write failed:', chatSyncErr);
   }
 
-  // Trigger AI draft generation (fire-and-forget via internal function call)
+  if (!overCap) {
+    await triggerDraft(account, thread.id);
+  } else if (dailyCount === account.settings.daily_cap && account.settings.auto_send) {
+    // The first email over the cap, so once a day.
+    await alertOwner(supabase, account.user_id, 'Boltcall stopped answering emails for today', [
+      `${account.email_address} reached your limit of ${account.settings.daily_cap} emails a day, so the AI is not replying to new ones.`,
+      `First email without a reply: ${msg.fromAddress}, "${msg.subject}"`,
+      'Reply yourself, or raise the limit: https://boltcall.org/dashboard/email',
+    ], { urgent: true });
+  }
+
+  return true;
+}
+
+/** Asks the AI responder for a draft. It tells the owner itself when it cannot answer. */
+async function triggerDraft(account: EmailAccount, threadId: string): Promise<void> {
   try {
     const baseUrl = process.env.URL || process.env.DEPLOY_URL || 'https://boltcall.org';
-    await fetch(`${baseUrl}/.netlify/functions/email-ai-responder`, {
+    const res = await fetch(`${baseUrl}/.netlify/functions/email-ai-responder`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...(process.env.CRON_SECRET ? { 'x-cron-secret': process.env.CRON_SECRET } : {}),
       },
       body: JSON.stringify({
-        threadId: thread.id,
+        threadId,
         userId: account.user_id,
         accountId: account.id,
         action: 'generate',
       }),
     });
-  } catch {
-    // Non-fatal: AI draft will be generated on next poll or manual trigger
+    if (!res.ok) await notifyError('email-inbox-poller: AI responder refused the email', `HTTP ${res.status}`, { threadId, userId: account.user_id });
+  } catch (err) {
+    await notifyError('email-inbox-poller: AI responder not reached', err, { threadId, userId: account.user_id });
   }
-
-  return true;
 }
 
 // ─── Utilities ──────────────────────────────────────────────────────────
@@ -474,6 +538,7 @@ const emailPoller: Handler = async (event) => {
     .order('last_synced_at', { ascending: true, nullsFirst: true })
     .limit(MAX_ACCOUNTS_PER_RUN);
 
+  if (error) await notifyError('email-inbox-poller: could not list inboxes', error.message);
   if (error || !accounts || accounts.length === 0) {
     return {
       statusCode: 200,
@@ -505,6 +570,7 @@ const emailPoller: Handler = async (event) => {
       accountsPolled++;
     } catch (err) {
       console.error(`Failed to poll ${account.provider} account ${account.email_address}:`, err);
+      await notifyError('email-inbox-poller: inbox not read', err, { accountId: account.id, userId: account.user_id });
       // Update last_synced_at to avoid retrying immediately
       await supabase
         .from('email_accounts')

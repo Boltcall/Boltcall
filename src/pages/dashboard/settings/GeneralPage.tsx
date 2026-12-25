@@ -12,6 +12,7 @@ import { PopButton } from '../../../components/ui/pop-button';
 import Button from '../../../components/ui/Button';
 import ModalShell from '../../../components/ui/modal-shell';
 import { UnsavedChanges } from '../../../components/ui/unsaved-changes';
+import { INDUSTRY_OPTIONS } from '../../../lib/setup/onboarding';
 import { usePermission } from '../../../hooks/usePermission';
 
 // Full ISO 3166-1 country list, computed once. There is no built-in enumerator,
@@ -30,11 +31,15 @@ const ALL_COUNTRIES: string[] = (() => {
         if (name && name !== code) out.push(name);
       }
     }
-    return out.sort((a, b) => a.localeCompare(b));
+    // Intl resolves some retired codes to a current name, so the same country can appear twice.
+    return [...new Set(out)].sort((a, b) => a.localeCompare(b));
   } catch {
     return ['United States', 'Canada', 'United Kingdom', 'Australia'];
   }
 })();
+
+// Only the slugs whose label isn't just the title-cased slug.
+const LEGACY_INDUSTRY_LABELS: Record<string, string> = { medspa: 'Med Spa', hvac: 'HVAC', legal: 'Law Firm' };
 
 const GeneralPage: React.FC = () => {
   const { t } = useTranslation('settings');
@@ -265,34 +270,18 @@ const GeneralPage: React.FC = () => {
 
   const countries = ALL_COUNTRIES;
 
-  // Keep these slugs aligned with business_profiles.main_category so saved
-  // values (for example 'plumber') round-trip cleanly in settings.
-  // 'legal' is a legacy slug some older profiles still hold; keep it selectable
-  // only for those, so new selections all land on the canonical 'law_firm' value.
-  const industries: { value: string; label: string }[] = [
-    { value: 'dentist', label: 'Dentist' },
-    { value: 'medspa', label: 'Med Spa' },
-    { value: 'plumber', label: 'Plumber' },
-    { value: 'hvac', label: 'HVAC' },
-    { value: 'law_firm', label: 'Law Firm' },
-    ...(businessInfo.industry === 'legal' ? [{ value: 'legal', label: 'Law Firm' }] : []),
-    { value: 'salon', label: 'Salon' },
-    { value: 'fitness', label: 'Fitness' },
-    { value: 'restaurant', label: 'Restaurant' },
-    { value: 'retail', label: 'Retail' },
-    { value: 'real_estate', label: 'Real Estate' },
-    { value: 'healthcare', label: 'Healthcare' },
-    { value: 'construction', label: 'Construction' },
-    { value: 'roofing', label: 'Roofing' },
-    { value: 'education', label: 'Education' },
-    { value: 'technology', label: 'Technology' },
-    { value: 'finance', label: 'Finance' },
-    { value: 'consulting', label: 'Consulting' },
-    { value: 'manufacturing', label: 'Manufacturing' },
-    { value: 'hospitality', label: 'Hospitality' },
-    { value: 'transportation', label: 'Transportation' },
-    { value: 'other', label: 'Other' },
-  ];
+  // Onboarding's slugs are canonical. A value saved under an older slug is appended so it round-trips.
+  const saved = businessInfo.industry;
+  const industries: { value: string; label: string }[] =
+    !saved || INDUSTRY_OPTIONS.some((o) => o.value === saved)
+      ? [...INDUSTRY_OPTIONS]
+      : [
+          ...INDUSTRY_OPTIONS,
+          {
+            value: saved,
+            label: LEGACY_INDUSTRY_LABELS[saved] ?? saved.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+          },
+        ];
 
   return (
     <div className="space-y-8">

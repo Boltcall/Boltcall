@@ -104,11 +104,7 @@ const MessageActivityPage: React.FC = () => {
   return (
     <div className="p-6 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Activity className="w-5 h-5 text-brand-blue" />
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Message Activity</h2>
-        </div>
+      <div className="flex items-center justify-end">
         <button
           onClick={fetchMessages}
           disabled={loading}

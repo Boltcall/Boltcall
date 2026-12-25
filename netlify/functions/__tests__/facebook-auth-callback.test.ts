@@ -69,6 +69,7 @@ describe('facebook-auth-callback', () => {
       eq: vi.fn(() => connectionsChain),
       maybeSingle: connectionMaybeSingleMock,
       upsert: upsertMock,
+      delete: vi.fn(() => connectionsChain),
     };
 
     getServiceSupabaseMock.mockReturnValue({

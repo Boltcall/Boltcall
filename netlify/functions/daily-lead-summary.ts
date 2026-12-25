@@ -30,21 +30,19 @@ interface UserSummary {
   completed: number;
 }
 
-async function getUserSummaries(): Promise<UserSummary[]> {
+export async function getUserSummaries(): Promise<UserSummary[]> {
   const supabase = getServiceClient();
-
-  // List all auth users
-  const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ perPage: 500 });
-  if (usersError || !usersData?.users?.length) return [];
 
   const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const summaries: UserSummary[] = [];
 
   // Batch: fetch callbacks for all users created/updated in the last 24h
-  const { data: callbacks } = await supabase
+  const { data: callbacks, error: callbacksError } = await supabase
     .from('callbacks')
     .select('user_id, status')
     .gte('created_at', yesterday);
+
+  if (callbacksError) throw new Error(`daily-lead-summary: callbacks query failed: ${callbacksError.message}`);
 
   // Group callbacks by user_id
   const callbacksByUser: Record<string, { completed: number; pending: number }> = {};
@@ -55,7 +53,8 @@ async function getUserSummaries(): Promise<UserSummary[]> {
   }
 
   // Fetch business names in one query
-  const userIds = usersData.users.map((u) => u.id);
+  const userIds = Object.keys(callbacksByUser);
+  if (!userIds.length) return [];
   const { data: profiles } = await supabase
     .from('business_profiles')
     .select('user_id, business_name')
@@ -64,10 +63,14 @@ async function getUserSummaries(): Promise<UserSummary[]> {
   const profileByUser: Record<string, string> = {};
   for (const p of profiles || []) profileByUser[p.user_id] = p.business_name || '';
 
-  for (const user of usersData.users) {
-    if (!user.email) continue;
-    const stats = callbacksByUser[user.id];
-    if (!stats) continue; // No activity in last 24h — skip
+  // One lookup per active user, so a malformed auth row costs that user their
+  // email instead of failing listUsers and with it everybody's.
+  for (const userId of userIds) {
+    const { data, error } = await supabase.auth.admin.getUserById(userId);
+    if (error) console.warn(`[daily-lead-summary] skipped user ${userId}: ${error.message}`);
+    const user = data?.user;
+    if (!user?.email) continue;
+    const stats = callbacksByUser[userId];
 
     summaries.push({
       userId: user.id,

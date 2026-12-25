@@ -140,19 +140,15 @@ describe('google-leads-webhook', () => {
     expect(mockHandleInboundLead).not.toHaveBeenCalled();
   });
 
-  it('starts Google lead first touch in non-blocking mode', async () => {
+  it('waits for the call to start, so a failed call is never reported to the owner as started', async () => {
     const { testHandler: handler } = await import('../google-leads-webhook');
-
+    mockHandleInboundLead.mockResolvedValue({ status: 'captured', first_touch_status: 'started', warnings: [] });
     const res = await handler(makeEvent({
       google_key: 'valid-key',
       lead_id: 'lead-1',
       user_column_data: [{ column_id: 'PHONE_NUMBER', string_value: '+15551112222' }],
     }), {} as any);
-
     expect(res.statusCode).toBe(200);
-    expect(mockHandleInboundLead).toHaveBeenCalledWith(
-      expect.objectContaining({ source: 'google_lead_form' }),
-      expect.objectContaining({ awaitFirstTouch: false }),
-    );
+    expect(mockHandleInboundLead.mock.calls.at(-1)![1]).not.toHaveProperty('awaitFirstTouch', false);
   });
 });

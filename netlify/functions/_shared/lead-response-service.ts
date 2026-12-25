@@ -28,7 +28,6 @@ export type LeadResponseDeps = {
   retellFactory?: () => any;
   fireWebhooks?: (userId: string, event: string, payload: Record<string, any>) => void | Promise<void>;
   syncCrm?: (lead: Record<string, any>, userId: string, originalBody: Record<string, any>) => void | Promise<void>;
-  awaitFirstTouch?: boolean;
   now?: () => Date;
 };
 
@@ -230,7 +229,7 @@ async function startFirstTouch(
         user_id: lead.user_id,
         type: 'followup',
         channel: 'call',
-        recipient_phone: lead.phone,
+        recipient_phone: toE164(lead.phone),
         message_body: 'First-touch AI call deferred for quiet hours',
         scheduled_for: nextAllowedSendTime(tz, now),
         status: 'scheduled',
@@ -250,37 +249,25 @@ async function startFirstTouch(
     return 'deferred';
   }
 
-  const emitStarted = (emitted: string[] = eventsEmitted) =>
-    emitLifecycleEvent(deps, 'first_touch_started', lead, { source: lead.source }, emitted);
-  const emitFailed = (error: any, emitted: string[] = eventsEmitted) =>
-    emitLifecycleEvent(deps, 'first_touch_failed', lead, {
-      source: lead.source,
-      outcome: 'failure',
-      error: error?.message || String(error),
-    }, emitted);
-
   try {
     const retell = deps.retellFactory();
-    const callPromise = retell.call.createPhoneCall({
+    // Retell only dials E.164; forms send whatever the lead typed. The timeout
+    // leaves room for the owner alert below, and no retry means no double call.
+    await retell.call.createPhoneCall({
       from_number: fromNumber,
-      to_number: lead.phone,
+      to_number: toE164(lead.phone),
       agent_id: agentId,
       metadata: { source: lead.source, user_id: lead.user_id, lead_id: lead.id },
-    });
-
-    if (deps.awaitFirstTouch === false) {
-      Promise.resolve(callPromise)
-        .then(() => emitStarted([]))
-        .catch((error: any) => emitFailed(error, []));
-      return 'started';
-    }
-
-    await callPromise;
-    await emitStarted();
+    }, { timeout: 8000, maxRetries: 0 });
+    await emitLifecycleEvent(deps, 'first_touch_started', lead, { source: lead.source }, eventsEmitted);
     return 'started';
   } catch (error: any) {
     warnings.push('first_touch_failed');
-    await emitFailed(error);
+    await emitLifecycleEvent(deps, 'first_touch_failed', lead, {
+      source: lead.source,
+      outcome: 'failure',
+      error: error?.message || String(error),
+    }, eventsEmitted);
     return 'failed';
   }
 }

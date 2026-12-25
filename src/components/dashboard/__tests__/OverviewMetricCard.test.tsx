@@ -1,42 +1,21 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import OverviewMetricCard from '../OverviewMetricCard';
 
-vi.mock('recharts', async () => {
-  const actual = await vi.importActual<typeof import('recharts')>('recharts');
-  return {
-    ...actual,
-    ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-      <div className="recharts-responsive-container">{children}</div>
-    ),
-  };
-});
-
 describe('OverviewMetricCard', () => {
-  it('renders a numeric value even when no explicit chartData is provided', () => {
-    const { container } = render(
-      <OverviewMetricCard label="Total Leads" value={12} badgeTone="positive" chartData={[]} />,
-    );
+  it('hides the trend line and a zero delta when there is no data', () => {
+    const { container } = render(<OverviewMetricCard label="Total Leads" value={0} badge="0.0%" chartData={[0, 0]} />);
 
     expect(screen.getByText('Total Leads')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
-    expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(screen.queryByText('0.0%')).not.toBeInTheDocument();
+    expect(container.querySelector('polyline')).not.toBeInTheDocument();
   });
 
-  it('uses comparisonValue as the baseline series when provided', () => {
-    render(
-      <OverviewMetricCard
-        label="Calls answered"
-        value={9}
-        comparisonValue={4}
-        badgeTone="positive"
-        chartData={[]}
-      />,
-    );
+  it('draws the trend line when there is a real series', () => {
+    const { container } = render(<OverviewMetricCard label="Calls answered" value={9} badge="12%" chartData={[4, 9]} />);
 
-    expect(screen.getByText('9')).toBeInTheDocument();
-    expect(screen.queryByText('No data yet')).not.toBeInTheDocument();
+    expect(screen.getByText('12%')).toBeInTheDocument();
+    expect(container.querySelector('polyline')).toBeInTheDocument();
   });
 });

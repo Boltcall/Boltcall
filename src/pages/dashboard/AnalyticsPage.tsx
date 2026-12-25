@@ -2,8 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { PageSkeleton } from '../../components/ui/loading-skeleton';
 import { AlertCircle, RefreshCw, Loader2, Coins, CalendarDays } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { BarChart3 } from 'lucide-react';
 import KpiTile from '../../components/dashboard/KpiTile';
 import Card from '../../components/ui/Card';
 import {
@@ -163,25 +161,6 @@ const AnalyticsPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-
-      {/* Deep Analytics banner */}
-      <Link
-        to="/dashboard/deep-analytics"
-        className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/30 border border-blue-200 dark:border-blue-900/40 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 ease-out group"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-brand-blue/10 rounded-lg">
-            <BarChart3 className="w-5 h-5 text-brand-blue" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-text-main">Deep Analytics</p>
-            <p className="text-xs text-text-muted">Conversion funnels, ROI metrics, agent performance, and more</p>
-          </div>
-        </div>
-        <span className="text-sm font-medium text-brand-blue group-hover:underline">
-          Open &rarr;
-        </span>
-      </Link>
 
       {/* Header with date range picker and refresh */}
       <div className="flex items-center justify-between flex-wrap gap-3">
