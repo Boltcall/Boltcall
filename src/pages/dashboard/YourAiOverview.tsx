@@ -6,6 +6,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRetellCallHistory } from '../../lib/retell';
+import { useSetupProgress } from '../../hooks/useSetupProgress';
 import SectionCard from '../../components/dashboard/page/SectionCard';
 
 dayjs.extend(relativeTime);
@@ -88,6 +89,9 @@ const YourAiOverview: React.FC = () => {
   }, [agent?.retell_agent_id]);
 
   const isLive = !agent?.status || agent.status === 'active';
+  // Without a number nothing can reach the agent, so "live" would be a lie.
+  const { hasPhoneNumber, loading: setupLoading } = useSetupProgress();
+  const unconnected = isLive && !setupLoading && !hasPhoneNumber;
 
   // Same persistence path as AgentDetailPage (direct agents update).
   // ponytail: Retell name sync skipped here — Personality tab does full sync.
@@ -181,9 +185,14 @@ const YourAiOverview: React.FC = () => {
               </button>
             )}
             <p className="text-sm mt-1 flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-green-500' : 'bg-gray-400'}`} />
-              <span className={isLive ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}>
-                {isLive
+              <span className={`w-2 h-2 rounded-full ${unconnected ? 'bg-amber-500' : isLive ? 'bg-green-500' : 'bg-gray-400'}`} />
+              <span className={unconnected ? 'text-amber-700 dark:text-amber-400' : isLive ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}>
+                {unconnected ? (
+                  <>
+                    {agent.name} is ready but not connected to a number.{' '}
+                    <Link to="/dashboard/your-ai/phone" className="font-medium underline">Get a number</Link>
+                  </>
+                ) : isLive
                   ? `${agent.name} is live${answeredToday > 0 ? ` — answered ${answeredToday} call${answeredToday !== 1 ? 's' : ''} today` : ''}`
                   : `${agent.name} is paused — calls go to voicemail`}
               </span>

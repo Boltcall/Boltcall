@@ -12,6 +12,8 @@ interface PremiumToggleProps {
   /** Uncontrolled mode */
   defaultChecked?: boolean
   label?: string
+  /** Accessible name when there is no visible label */
+  ariaLabel?: string
   disabled?: boolean
   className?: string
 }
@@ -21,6 +23,7 @@ export function PremiumToggle({
   defaultChecked = false,
   onChange,
   label,
+  ariaLabel,
   disabled = false,
   className,
 }: PremiumToggleProps) {
@@ -57,6 +60,7 @@ export function PremiumToggle({
       <button
         type="button"
         role="switch"
+        aria-label={ariaLabel ?? label}
         aria-checked={isChecked}
         disabled={disabled}
         onClick={handleToggle}
