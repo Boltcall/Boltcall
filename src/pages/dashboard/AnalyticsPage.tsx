@@ -2,7 +2,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { PageSkeleton } from '../../components/ui/loading-skeleton';
 import { AlertCircle, RefreshCw, Loader2, Coins, CalendarDays } from 'lucide-react';
-import { BarChart3 } from 'lucide-react';
 import KpiTile from '../../components/dashboard/KpiTile';
 import Card from '../../components/ui/Card';
 import {
