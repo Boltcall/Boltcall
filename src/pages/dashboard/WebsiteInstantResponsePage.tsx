@@ -121,8 +121,7 @@ document.getElementById("lead-form")
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Website Instant Response</h1>
-        <p className="mt-1 text-gray-500 dark:text-gray-400">
+        <p className="text-gray-500 dark:text-gray-400">
           Every form submission on your site gets an instant follow-up. Works with any platform — no code changes required.
         </p>
       </motion.div>

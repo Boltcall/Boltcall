@@ -200,8 +200,7 @@ const AdInstantResponsePage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Ad Instant Response</h1>
-        <p className="mt-1 text-gray-500 dark:text-gray-400">
+        <p className="text-gray-500 dark:text-gray-400">
           Connect your ad platforms so every lead from your campaigns gets followed up the moment they come in.
         </p>
       </motion.div>
