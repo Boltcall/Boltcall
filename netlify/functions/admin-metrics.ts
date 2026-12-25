@@ -1,4 +1,5 @@
 import { Handler } from '@netlify/functions';
+import type { User } from '@supabase/supabase-js';
 import { getServiceSupabase } from './_shared/token-utils';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
@@ -21,7 +22,7 @@ export async function loadAuthUsers(admin: ReturnType<typeof getServiceSupabase>
   if (!bulk.error) return { users: bulk.data.users, unreadable: 0 };
   console.warn(`[admin-metrics] bulk user list failed, reading one by one: ${bulk.error.message}`);
 
-  const users: typeof bulk.data.users = [];
+  const users: User[] = [];
   let unreadable = 0;
   // ponytail: one request per user, fine for hundreds; repair the bad row before thousands.
   for (let first = 1; ; first += FALLBACK_BATCH) {
