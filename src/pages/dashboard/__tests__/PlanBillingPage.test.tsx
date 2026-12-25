@@ -3,6 +3,9 @@ import { expect, it, vi } from 'vitest';
 import PlanBillingPage from '../settings/PlanBillingPage';
 
 const checkout = vi.hoisted(() => vi.fn());
+vi.mock('../../../contexts/SubscriptionContext', () => ({
+  useSubscription: () => ({ isTrialing: false, trialDaysRemaining: 0, planLevel: null }),
+}));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../../lib/supabase', () => ({
   supabase: { auth: { getSession: async () => ({
