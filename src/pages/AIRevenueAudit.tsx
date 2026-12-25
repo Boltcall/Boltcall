@@ -773,7 +773,7 @@ const AIRevenueAudit: React.FC = () => {
               Once the baseline is established, the calculator models what happens when an AI receptionist fills those gaps. It applies industry-standard capture rates for AI-handled calls and follow-up automation — typically recovering 60 to 80 percent of leads that would otherwise be lost. The result is a monthly revenue recovery estimate: real dollars your business could be bringing in with minimal additional effort or overhead, since the AI handles calls and follow-ups automatically around the clock.
             </p>
             <p className="text-gray-700 leading-relaxed">
-              The final section of the report projects your full ROI from AI implementation. It factors in staffing time saved on scheduling and admin tasks, the cost of the Boltcall subscription, and your estimated net monthly gain — then calculates how quickly the system pays for itself. For most service businesses, payback occurs within the first week of the first month, making this one of the highest-return technology investments available to local business owners today.
+              The final section of the report projects your full ROI from AI implementation. It factors in staffing time saved on scheduling and admin tasks, the cost of the Boltcall subscription, and your estimated net monthly gain — then calculates how quickly the system pays for itself.
             </p>
           </div>
         </div>
