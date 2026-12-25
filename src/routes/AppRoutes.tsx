@@ -77,7 +77,6 @@ const SmsPage = React.lazy(() => import('../pages/dashboard/SmsPage'));
 const WhatsappPage = React.lazy(() => import('../pages/dashboard/WhatsappPage'));
 const EmailPage = React.lazy(() => import('../pages/dashboard/EmailPage'));
 const SettingsPage = React.lazy(() => import('../pages/dashboard/SettingsPage'));
-const BusinessPage = React.lazy(() => import('../pages/dashboard/BusinessPage'));
 const KnowledgeBasePage = React.lazy(() => import('../pages/dashboard/KnowledgeBasePage'));
 const PhoneNumbersPage = React.lazy(() => import('../pages/dashboard/PhoneNumbersPage'));
 const IntegrationsPage = React.lazy(() => import('../pages/dashboard/IntegrationsPage'));
@@ -538,7 +537,7 @@ const NavigationWrapper: React.FC = () => {
 
           {/* Free pages */}
           <Route path="integrations" element={<IntegrationsPage />} />
-          <Route path="business" element={<BusinessPage />} />
+          <Route path="business" element={<Navigate to="/dashboard/settings/general" replace />} />
 
           {/* Pro-gated pages */}
           <Route path="deep-analytics" element={<PlanGate requiredPlan="pro"><DeepAnalyticsPage /></PlanGate>} />
