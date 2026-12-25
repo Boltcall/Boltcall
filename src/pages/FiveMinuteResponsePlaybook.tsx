@@ -1026,43 +1026,6 @@ const FiveMinuteResponsePlaybook: React.FC = () => {
         </div>
       </section>
 
-      {/* 5-Minute Response: Impact Data Table */}
-      <section className="bg-white py-12 border-t border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-bold text-gray-900 mb-2 text-center">5-Minute Response Impact: Before and After Data</h2>
-          <p className="text-gray-500 text-sm text-center mb-6">What businesses typically see when they reduce response time to under 5 minutes</p>
-          <div className="overflow-x-auto rounded-xl border border-gray-200">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 text-left">
-                  <th className="px-4 py-3 font-semibold text-gray-700 border-b border-gray-200">Metric</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 border-b border-gray-200">Before (47-min avg response)</th>
-                  <th className="px-4 py-3 font-semibold text-indigo-700 border-b border-gray-200 bg-indigo-50">After (5-min response)</th>
-                  <th className="px-4 py-3 font-semibold text-gray-700 border-b border-gray-200">Improvement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  ['Lead qualification rate', '22%', '56%', '+155%'],
-                  ['Appointment booking rate', '18%', '45%', '+150%'],
-                  ['After-hours lead capture', '0%', '100%', 'Infinite uplift'],
-                  ['No-show rate', '22%', '10%', '-55%'],
-                  ['Monthly revenue from leads', 'Baseline', '+3.9x baseline', '+290%'],
-                  ['Google review requests sent/month', '0–2', '12–18', '+900%'],
-                ].map(([metric, before, after, improvement]) => (
-                  <tr key={metric} className="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-700 font-medium">{metric}</td>
-                    <td className="px-4 py-3 text-red-600">{before}</td>
-                    <td className="px-4 py-3 text-indigo-700 font-medium bg-indigo-50/30">{after}</td>
-                    <td className="px-4 py-3 text-green-700 font-semibold">{improvement}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-xs text-gray-400 mt-3 text-center">Based on Boltcall customer data and Lead Response Management study benchmarks.</p>
-        </div>
-      </section>
       <Footer />
 
     </div>

@@ -1,6 +1,8 @@
 // useAnalytics — central data-fetching hook for the deep analytics page
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useSubscription } from '../contexts/SubscriptionContext';
+import { PLAN_INFO, type PlanLevel } from '../lib/stripe';
 import {
   fetchFunnelData,
   fetchRoiMetrics,
@@ -80,15 +82,23 @@ export interface AnalyticsData {
 
 const ROI_CONFIG_KEY = 'boltcall_roi_config';
 
-function loadRoiConfig(): RoiConfig {
+function loadRoiConfig(): Partial<RoiConfig> {
   try {
     const raw = localStorage.getItem(ROI_CONFIG_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return JSON.parse(raw) ?? {};
   } catch { /* noop */ }
-  return { avgDealValue: 500, hourlyRate: 25, subscriptionCost: 179 };
+  return {};
 }
 
-function saveRoiConfig(config: RoiConfig) {
+/** Monthly price of a paid plan. 0 means unknown: no plan, trial, loading, or custom (enterprise). */
+function planMonthlyCost(sub: { plan_level: PlanLevel; status: string; billing_interval: string } | null): number {
+  if (!sub || sub.status === 'trialing' || sub.plan_level === 'enterprise') return 0;
+  const plan = PLAN_INFO[sub.plan_level];
+  if (!plan) return 0;
+  return sub.billing_interval === 'yearly' ? plan.yearlyPrice / 12 : plan.monthlyPrice;
+}
+
+function saveRoiConfig(config: Partial<RoiConfig>) {
   try {
     localStorage.setItem(ROI_CONFIG_KEY, JSON.stringify(config));
   } catch { /* noop */ }
@@ -109,7 +119,15 @@ export function useAnalytics(filters: AnalyticsFilters): AnalyticsData {
   const [roiMetrics, setRoiMetrics] = useState<RoiMetrics | null>(null);
   const [roiTrend, setRoiTrend] = useState<RoiTrendPoint[]>([]);
   const [roiLoading, setRoiLoading] = useState(true);
-  const [roiConfig, setRoiConfig] = useState<RoiConfig>(loadRoiConfig);
+  const [savedConfig, setSavedConfig] = useState(loadRoiConfig);
+  const planCost = planMonthlyCost(useSubscription().subscription);
+  // A saved value wins over the plan price.
+  const roiConfig = useMemo<RoiConfig>(() => ({
+    avgDealValue: savedConfig.avgDealValue ?? 500,
+    hourlyRate: savedConfig.hourlyRate ?? 25,
+    subscriptionCost: savedConfig.subscriptionCost || planCost,
+  }), [savedConfig, planCost]);
+  const roiRequestRef = useRef(0);
 
   // Response time state
   const [responseTime, setResponseTime] = useState<ResponseTimeStats | null>(null);
@@ -159,12 +177,14 @@ export function useAnalytics(filters: AnalyticsFilters): AnalyticsData {
 
   const loadRoi = useCallback(async () => {
     setRoiLoading(true);
+    const request = ++roiRequestRef.current;
     try {
       const [metrics, trend] = await Promise.all([
         fetchRoiMetrics(filters, roiConfig),
         fetchRoiTrend(6),
       ]);
-      if (mountedRef.current) {
+      // Ignore a slower request made before the plan price arrived.
+      if (mountedRef.current && request === roiRequestRef.current) {
         setRoiMetrics(metrics);
         setRoiTrend(trend);
       }
@@ -277,9 +297,11 @@ export function useAnalytics(filters: AnalyticsFilters): AnalyticsData {
 
   // ROI config update
   const updateRoiConfig = useCallback((config: RoiConfig) => {
-    setRoiConfig(config);
-    saveRoiConfig(config);
-  }, []);
+    // Don't freeze the plan price as a typed value, so a plan change still applies.
+    const next = { ...config, subscriptionCost: config.subscriptionCost === planCost ? undefined : config.subscriptionCost };
+    setSavedConfig(next);
+    saveRoiConfig(next);
+  }, [planCost]);
 
   // Re-fetch ROI when config changes
   useEffect(() => {

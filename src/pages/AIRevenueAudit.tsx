@@ -800,45 +800,9 @@ const AIRevenueAudit: React.FC = () => {
         </div>
       </section>
 
-      {/* Revenue Impact Stats Table */}
-      <section id="revenue-stats" className="py-12 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Revenue Impact by the Numbers</h2>
-          <p className="text-gray-500 mb-6 text-sm">Industry benchmarks vs. businesses running Boltcall AI Receptionist.</p>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-blue-600 text-white">
-                  <th className="text-left px-4 py-3 font-semibold">Metric</th>
-                  <th className="text-left px-4 py-3 font-semibold">Industry Average</th>
-                  <th className="text-left px-4 py-3 font-semibold">With AI Receptionist</th>
-                  <th className="text-left px-4 py-3 font-semibold">Improvement</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { metric: 'Missed call rate', industry: '62%', ai: '0%', improvement: '-62 pts' },
-                  { metric: 'Lead response time', industry: '47 hours', ai: '< 60 seconds', improvement: '99.9% faster' },
-                  { metric: 'After-hours lead capture', industry: '8%', ai: '94%', improvement: '+86 pts' },
-                  { metric: 'Monthly missed revenue', industry: '$18,400', ai: '$1,200', improvement: '-$17,200' },
-                  { metric: 'Booking conversion rate', industry: '23%', ai: '51%', improvement: '+122%' },
-                  { metric: 'Annual ROI on AI receptionist', industry: '—', ai: '380%', improvement: '—' },
-                ].map((row, i) => (
-                  <tr key={row.metric} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="px-4 py-3 font-medium text-gray-900">{row.metric}</td>
-                    <td className="px-4 py-3 text-gray-600">{row.industry}</td>
-                    <td className="px-4 py-3 text-blue-700 font-semibold">{row.ai}</td>
-                    <td className="px-4 py-3 text-green-700 font-semibold">{row.improvement}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
 
       {/* Pricing Comparison Table */}
-      <section id="pricing" className="py-12 bg-gray-50">
+      <section id="pricing" className="py-12 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">How Boltcall Compares to Other Solutions</h2>
           <p className="text-gray-500 mb-6 text-sm">See why local businesses choose AI over traditional receptionist options.</p>

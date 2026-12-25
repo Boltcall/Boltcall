@@ -40,7 +40,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
   const [showConfig, setShowConfig] = useState(false);
   const [avgDealValue, setAvgDealValue] = useState(metrics?.avgDealValue || 500);
   const [hourlyRate, setHourlyRate] = useState(metrics?.hourlyRate || 25);
-  const [subscriptionCost, setSubscriptionCost] = useState(metrics?.subscriptionCost || 179);
+  const [subscriptionCost, setSubscriptionCost] = useState(0);
 
   const handleSaveConfig = () => {
     onConfigChange?.({ avgDealValue, hourlyRate, subscriptionCost });
@@ -67,6 +67,16 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
 
   if (!metrics) return null;
 
+  const noCost = !metrics.subscriptionCost;
+
+  // Fill the form from the latest metrics, which may arrive after first render.
+  const toggleConfig = () => {
+    setAvgDealValue(metrics.avgDealValue);
+    setHourlyRate(metrics.hourlyRate);
+    setSubscriptionCost(metrics.subscriptionCost);
+    setShowConfig(!showConfig);
+  };
+
   const kpiCards = [
     {
       label: 'Total Leads',
@@ -79,7 +89,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
     },
     {
       label: 'Cost per Lead',
-      value: `$${metrics.costPerLead.toFixed(2)}`,
+      value: noCost ? 'N/A' : `$${metrics.costPerLead.toFixed(2)}`,
       icon: DollarSign,
       accentColor: '#d97706',
       badge: 'Efficiency',
@@ -99,12 +109,12 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
     },
     {
       label: 'ROI',
-      value: `${metrics.roiPercentage}%`,
+      value: noCost ? 'N/A' : `${metrics.roiPercentage}%`,
       icon: Percent,
       accentColor: metrics.roiPercentage >= 0 ? '#059669' : '#dc2626',
-      badge: metrics.roiPercentage >= 0 ? 'Positive' : 'Negative',
-      badgeTone: metrics.roiPercentage >= 0 ? 'positive' as const : 'negative' as const,
-      caption: 'Return after subscription cost',
+      badge: noCost ? 'No price' : metrics.roiPercentage >= 0 ? 'Positive' : 'Negative',
+      badgeTone: noCost ? 'neutral' as const : metrics.roiPercentage >= 0 ? 'positive' as const : 'negative' as const,
+      caption: noCost ? 'Add your subscription cost in Configure' : 'Return after subscription cost',
     },
     {
       label: 'Time Saved',
@@ -134,7 +144,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
           <h3 className="text-lg font-semibold text-text-main">ROI Dashboard</h3>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowConfig(!showConfig)}
+              onClick={toggleConfig}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-text-muted hover:text-text-main border border-border rounded-lg hover:bg-gray-50 transition-colors"
             >
               <Calculator className="w-3.5 h-3.5" />
@@ -142,7 +152,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
             </button>
             <button
               onClick={() => exportToCsv(
-                [{ ...metrics }],
+                [noCost ? { ...metrics, roiPercentage: 'N/A', costPerLead: 'N/A' } : { ...metrics }],
                 'roi-metrics',
                 'ROI Dashboard'
               )}
@@ -190,7 +200,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
                 </label>
                 <input
                   type="number"
-                  value={subscriptionCost}
+                  value={subscriptionCost || ''}
                   onChange={(e) => setSubscriptionCost(Number(e.target.value))}
                   className="w-full px-3 py-2 text-sm border border-border rounded-lg"
                 />
@@ -263,7 +273,7 @@ const RoiDashboard: React.FC<RoiDashboardProps> = ({
               </div>
               <div className="flex justify-between">
                 <span>Monthly cost</span>
-                <span className="font-semibold">${metrics.subscriptionCost}</span>
+                <span className="font-semibold">{noCost ? 'N/A' : `$${metrics.subscriptionCost}`}</span>
               </div>
             </div>
           </div>
