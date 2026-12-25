@@ -25,17 +25,8 @@ import {
   // Flat sidebar icons (restore of pre-hub nav)
   Inbox,
   PhoneCall,
-  PhoneMissed,
-  Mic,
-  MessageCircle,
-  Mail,
-  Volume2,
-  BookOpen,
-  Phone,
   BarChart3,
-  Star,
   Plug,
-  Sparkles,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -96,7 +87,7 @@ const DashboardLayout: React.FC = () => {
   // (which fabricates 'pro' during the 7-day trial for feature-gating) — the
   // Plan/Billing page shows the raw plan too, so this must match it or "Home"
   // and "Billing" disagree about what plan the user is on.
-  const { subscription } = useSubscription();
+  const { subscription, isTrialing, trialDaysRemaining } = useSubscription();
   const rawPlanLevel = subscription?.plan_level ?? null;
   const userPlan: 'free' | 'pro' | 'elite' =
     rawPlanLevel === 'ultimate' || rawPlanLevel === 'enterprise'
@@ -239,30 +230,27 @@ const DashboardLayout: React.FC = () => {
     if (path.startsWith('/dashboard/conversations')) {
       return t('nav.conversations');
     }
-    if (path.startsWith('/dashboard/your-ai/phone')) {
-      return t('page.phoneNumbers');
-    }
-    if (path.startsWith('/dashboard/your-ai')) {
+    if (['/dashboard/your-ai', '/dashboard/ai-receptionist', '/dashboard/qa'].some((p) => path.startsWith(p))) {
       return t('nav.yourAi');
     }
     if (path.startsWith('/dashboard/growth')) {
       return t('nav.growth');
     }
 
+    if (['/dashboard/sms', '/dashboard/email', '/dashboard/chat-widget'].includes(path)) {
+      return 'Channels';
+    }
+
     // Define page name mappings using i18n keys
     const pageNames: Record<string, string> = {
       '/dashboard': t('page.overview'),
       '/dashboard/leads': lawFirm ? 'Potential Clients' : t('page.leads'),
-      '/dashboard/qa/review': 'Agent improvements',
-      '/dashboard/sms': 'SMS Agent',
       '/dashboard/instant-lead-response': t('page.instantLeadResponse'),
       '/dashboard/website-instant-response': 'Website Instant Response',
       '/dashboard/ad-instant-response': 'Ad Instant Response',
-      '/dashboard/ai-receptionist': 'AI Receptionist',
       '/dashboard/agents': t('page.aiAgents'),
       '/dashboard/knowledge-base': t('page.knowledgeBase'),
       '/dashboard/phone': t('page.phoneNumbers'),
-      '/dashboard/chat-widget': t('page.chatWidget'),
       '/dashboard/integrations': t('page.integrations'),
       '/dashboard/analytics': t('page.analytics'),
       '/dashboard/settings': t('page.settings'),
@@ -367,37 +355,23 @@ const DashboardLayout: React.FC = () => {
     }
   }, []);
 
-  // MAIN — flat 20-item nav (restored from pre-hub-consolidation UX).
-  // Deep-links straight to each hub-tab so no redirect flash on click.
-  // Labels stay literal here (not t(…)) since the hub keys don't cover every item.
-  const icon = (I: React.ComponentType<{ className?: string }>) => (
-    <I className="w-3.5 h-3.5 scale-[0.95]" />
-  );
-  // Law firms get intake wording; ids stay on the generic names so the onboarding tour still finds them.
+  // One entry per hub; sub-pages live in the hub's tabs. `match` keeps the entry lit on all of them.
+  // onboardingIds are the targets the product tour looks for.
+  const icon = (I: React.ComponentType<{ className?: string }>) => <I className="w-4 h-4" />;
   const navItemsMain = [
     { to: '/dashboard', label: 'Home', icon: icon(LayoutDashboard) },
-    { to: '/dashboard/leads', label: lawFirm ? 'Potential Clients' : 'Leads', icon: icon(Inbox), onboardingId: 'nav-leads' },
-    { to: '/dashboard/conversations/calls', label: lawFirm ? 'Intake Calls' : 'Calls', icon: icon(PhoneCall), onboardingId: 'nav-calls' },
-    { to: '/dashboard/conversations/missed', label: 'Missed Calls', icon: icon(PhoneMissed) },
-    { to: '/dashboard/conversations/messages', label: 'Text Messages', icon: icon(MessageSquare) },
-    { to: '/dashboard/growth/reminders', label: 'Reminders', icon: icon(Bell) },
-    { to: '/dashboard/ai-receptionist', label: lawFirm ? 'Intake Receptionist' : 'Voice Receptionist', icon: icon(Mic), onboardingId: 'nav-voice-receptionist' },
-    { to: '/dashboard/sms', label: 'SMS', icon: icon(MessageSquare) },
-    { to: '/dashboard/whatsapp', label: 'WhatsApp', icon: icon(MessageCircle) },
-    { to: '/dashboard/email', label: 'Email', icon: icon(Mail) },
-    { to: '/dashboard/chat-widget', label: 'Website Chat', icon: icon(Globe) },
-    { to: '/dashboard/your-ai/personality', label: 'Agents', icon: icon(Bot) },
+    { to: '/dashboard/leads', label: lawFirm ? 'Potential Clients' : t('page.leads'), icon: icon(Inbox), onboardingId: 'nav-leads' },
+    { to: '/dashboard/conversations/calls', match: ['conversations'], label: t('nav.conversations'), icon: icon(PhoneCall), onboardingId: 'nav-calls' },
     {
-      to: '/dashboard/qa/review',
-      label: 'Agent improvements',
-      icon: icon(Sparkles),
+      to: '/dashboard/your-ai/overview',
+      match: ['your-ai', 'ai-receptionist', 'qa', 'agents'],
+      label: t('nav.yourAi'),
+      icon: icon(Bot),
+      onboardingId: 'nav-voice-receptionist',
       badge: pendingSuggestions > 0 ? String(pendingSuggestions) : undefined,
     },
-    { to: '/dashboard/your-ai/voice', label: 'Voice Library', icon: icon(Volume2) },
-    { to: '/dashboard/your-ai/knowledge', label: 'Knowledge Base', icon: icon(BookOpen) },
-    { to: '/dashboard/your-ai/phone', label: 'Phone Numbers', icon: icon(Phone) },
-    { to: '/dashboard/growth/analytics', label: 'Analytics', icon: icon(BarChart3) },
-    { to: '/dashboard/growth/reputation', label: 'Reputation', icon: icon(Star) },
+    { to: '/dashboard/sms', match: ['sms', 'email', 'chat-widget', 'whatsapp'], label: 'Channels', icon: icon(MessageSquare) },
+    { to: '/dashboard/growth/analytics', match: ['growth', 'deep-analytics'], label: t('nav.growth'), icon: icon(BarChart3) },
     { to: '/dashboard/integrations', label: 'Integrations', icon: icon(Plug) },
   ];
 
@@ -411,7 +385,7 @@ const DashboardLayout: React.FC = () => {
   // Helper function to render navigation items
   const renderNavItem = (item: any, isActive: boolean, extraClassName = '') => {
     const isCollapsedView = sidebarCollapsed;
-    const sharedClassName = `relative flex items-center ${isCollapsedView ? 'justify-center' : 'gap-2 w-full'} px-2 py-2 rounded-lg text-xs font-medium transition-colors duration-200 ease-out group ${extraClassName} ${
+    const sharedClassName = `relative flex items-center ${isCollapsedView ? 'justify-center' : 'gap-2 w-full'} px-2.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ease-out group ${extraClassName} ${
       isActive
         ? isDarkMode
           ? 'bg-[#1a1a1f] text-white'
@@ -422,7 +396,7 @@ const DashboardLayout: React.FC = () => {
     }`;
     const innerContent = (
       <>
-        <span className={`relative flex items-center ${isCollapsedView ? '' : '-mt-[5px]'}`}>
+        <span className="relative flex items-center">
           {item.icon}
         </span>
         {/* Custom tooltip — card to the outside of icon (flips for RTL) */}
@@ -431,19 +405,7 @@ const DashboardLayout: React.FC = () => {
             {item.label}
           </span>
         )}
-        {!isCollapsedView && (
-          <span className="relative pb-1">
-            {item.label}
-            <div className={`absolute -bottom-1 left-0 h-0.5 bg-blue-600 ${
-              isActive ? 'w-full' : 'w-0 group-hover:w-full'
-            }`}
-            style={{
-              transition: isActive
-                ? 'width 320ms cubic-bezier(0.16, 1, 0.3, 1)'
-                : 'width 260ms cubic-bezier(0.4, 0, 0.2, 1)'
-            }} />
-          </span>
-        )}
+        {!isCollapsedView && <span className="truncate">{item.label}</span>}
         {!isCollapsedView && item.badge && (
           <span className={`ml-auto px-1.5 py-0.5 text-[9px] font-semibold rounded-full leading-none ${
             item.badge === 'Beta'
@@ -590,13 +552,15 @@ const DashboardLayout: React.FC = () => {
             {/* Navigation — scrollbar hidden by default, visible on sidebar hover */}
             <nav className="flex-1 flex flex-col overflow-y-auto sidebar-nav-scroll" aria-label="Main navigation">
               <div className="flex-1 px-2">
-                {/* Main — 5 hubs */}
+                {/* Main hubs */}
                 <div className="space-y-1 mb-4">
                   {navItemsMain.map((item) => {
                     const isActive =
                       item.to === '/dashboard'
                         ? location.pathname === '/dashboard' || location.pathname === '/dashboard/getting-started'
-                        : location.pathname === item.to || location.pathname.startsWith(item.to + '/');
+                        : (item.match ?? [item.to.slice('/dashboard/'.length)]).some(
+                            (m) => location.pathname === `/dashboard/${m}` || location.pathname.startsWith(`/dashboard/${m}/`),
+                          );
                     return renderNavItem(item, isActive);
                   })}
                 </div>
@@ -872,7 +836,7 @@ const DashboardLayout: React.FC = () => {
            {/* Page Content */}
            <div data-dashboard-content className="p-3 md:p-6">
              <UsageBanner className="mb-4" />
-             <CalendarConnectBanner className="mb-4" />
+             {location.pathname === '/dashboard' && <CalendarConnectBanner className="mb-4" />}
              <motion.div
                key={location.pathname.startsWith('/dashboard/settings/') ? '/dashboard/settings' : location.pathname}
                initial={{ opacity: 0, y: 8 }}
@@ -910,6 +874,7 @@ const DashboardLayout: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900">{t('help.title')}</h2>
               <button
                 onClick={() => setShowHelpSidebar(false)}
+                aria-label="Close help"
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -1024,10 +989,10 @@ const DashboardLayout: React.FC = () => {
               <div className="pt-4 border-t border-gray-200">
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <div className={`w-2 h-2 rounded-full ${
-                    userPlan === 'free' ? 'bg-gray-400' : 
+                    isTrialing ? 'bg-blue-500' : userPlan === 'free' ? 'bg-gray-400' : 
                     userPlan === 'pro' ? 'bg-blue-500' : 'bg-purple-500'
                   }`} />
-                  <span>{t('help.currentPlan')}: {userPlan === 'free' ? t('plan.free') : userPlan === 'pro' ? t('plan.pro') : t('plan.ultimate')}</span>
+                  <span>{t('help.currentPlan')}: {isTrialing ? `Pro trial, ${trialDaysRemaining} day${trialDaysRemaining === 1 ? '' : 's'} left` : userPlan === 'free' ? t('plan.free') : userPlan === 'pro' ? t('plan.pro') : t('plan.ultimate')}</span>
                 </div>
               </div>
             </div>

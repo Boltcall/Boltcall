@@ -131,7 +131,7 @@ const TodayGlanceCard: React.FC = () => {
           ? [0, 1, 2, 3, 4].map((index) => (
               <div
                 key={index}
-                className="h-[152px] animate-pulse rounded-[24px] border border-slate-200/80 bg-white/70"
+                className="h-24 animate-pulse rounded-xl border border-gray-200 bg-white dark:border-[#1e1e24] dark:bg-[#111114]"
               />
             ))
           : (
@@ -206,7 +206,7 @@ const TodayGlanceCard: React.FC = () => {
       </div>
 
       {!loading && (
-        <div className="rounded-[24px] border border-slate-200/80 bg-white/80 px-5 py-4 shadow-[0_18px_40px_-28px_rgba(15,23,42,0.35)]">
+        <div className="rounded-xl border border-gray-200 dark:border-[#1e1e24] bg-white dark:bg-[#111114] px-4 py-3">
           {needsAction > 0 ? (
             <Link
               to="/dashboard/leads"

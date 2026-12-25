@@ -1,4 +1,5 @@
 import { Handler } from '@netlify/functions';
+import type { User } from '@supabase/supabase-js';
 import { getServiceSupabase } from './_shared/token-utils';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
@@ -8,6 +9,35 @@ const headers = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json',
 };
+
+const FALLBACK_BATCH = 10;
+
+/**
+ * One malformed auth row makes the bulk list fail for everybody. When that
+ * happens, read one user per page so only the bad rows are lost, and count them.
+ * Throws when a whole batch fails: that is an outage, not a bad row.
+ */
+export async function loadAuthUsers(admin: ReturnType<typeof getServiceSupabase>['auth']['admin']) {
+  const bulk = await admin.listUsers({ perPage: 1000 });
+  if (!bulk.error) return { users: bulk.data.users, unreadable: 0 };
+  console.warn(`[admin-metrics] bulk user list failed, reading one by one: ${bulk.error.message}`);
+
+  const users: User[] = [];
+  let unreadable = 0;
+  // ponytail: one request per user, fine for hundreds; repair the bad row before thousands.
+  for (let first = 1; ; first += FALLBACK_BATCH) {
+    const pages = await Promise.all(
+      Array.from({ length: FALLBACK_BATCH }, (_, i) => admin.listUsers({ page: first + i, perPage: 1 })),
+    );
+    const failed = pages.filter((p) => p.error).length;
+    if (failed === FALLBACK_BATCH) throw new Error(`User list unavailable: ${bulk.error.message}`);
+    unreadable += failed;
+    for (const p of pages) if (!p.error) users.push(...p.data.users);
+    if (pages.some((p) => !p.error && p.data.users.length === 0)) break;
+  }
+  if (unreadable) console.warn(`[admin-metrics] ${unreadable} user(s) could not be read`);
+  return { users, unreadable };
+}
 
 const handler: Handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
@@ -42,7 +72,7 @@ const handler: Handler = async (event) => {
 
   // Fetch everything in parallel — service role bypasses all RLS
   const [
-    adminUsersResult,
+    authResult,
     { data: workspaces },
     { data: agents },
     { data: leads },
@@ -53,7 +83,10 @@ const handler: Handler = async (event) => {
     { data: phoneNumbers },
     { data: businessProfiles },
   ] = await Promise.all([
-    supa.auth.admin.listUsers({ perPage: 1000 }),
+    loadAuthUsers(supa.auth.admin).catch((err: Error) => {
+      console.error('[admin-metrics]', err.message);
+      return null;
+    }),
     supa.from('workspaces').select('id, name, user_id, created_at'),
     supa.from('agents').select('id, user_id, name, created_at'),
     supa.from('leads').select('id, user_id, created_at'),
@@ -65,7 +98,10 @@ const handler: Handler = async (event) => {
     supa.from('business_profiles').select('id, user_id, business_name, industry'),
   ]);
 
-  const authUsers = adminUsersResult.data?.users || [];
+  if (!authResult) {
+    return { statusCode: 502, headers, body: JSON.stringify({ error: 'Could not load users' }) };
+  }
+  const { users: authUsers, unreadable: unreadableUsers } = authResult;
 
   // Build per-user aggregation maps
   const agentsByUser: Record<string, number> = {};
@@ -118,7 +154,8 @@ const handler: Handler = async (event) => {
     headers,
     body: JSON.stringify({
       kpis: {
-        total_users: authUsers.length,
+        total_users: authUsers.length + unreadableUsers,
+        unreadable_users: unreadableUsers,
         total_agents: (agents || []).length,
         total_leads: (leads || []).length,
         total_phones: (phoneNumbers || []).length,

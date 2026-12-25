@@ -10,7 +10,7 @@ import {
   paypalPlanId,
 } from './_shared/paypal-client';
 import { notifyError } from './_shared/notify';
-import { getServiceSupabase } from './_shared/token-utils';
+import { getServiceConfig, getServiceSupabase } from './_shared/token-utils';
 import { withLegacyHandler } from './_shared/runtime-compat';
 
 type SupabaseAdmin = ReturnType<typeof getServiceSupabase>;
@@ -27,24 +27,24 @@ function supabaseAdmin(): SupabaseAdmin {
 // hosted-button payments). Subscriptions API flows attach the user UUID via
 // `custom_id` in the create-subscription call so we don't need this scan.
 
-async function findUserByEmail(email: string | undefined): Promise<{ id: string; email: string | undefined } | null> {
+//
+// Asks for the one address instead of listing every user: a single malformed
+// auth row makes listUsers fail for everybody. A failed lookup throws, so the
+// handler alerts and returns 500 and PayPal redelivers. null only ever means
+// "no such user", never "we could not check".
+export async function findUserByEmail(email: string | undefined): Promise<{ id: string; email: string | undefined } | null> {
   if (!email) return null;
-  const target = email.toLowerCase();
-  const MAX_PAGES = 50; // 50 * 1000 = 50k users; stop before Netlify budget bites
-  try {
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      const { data, error } = await supabaseAdmin().auth.admin.listUsers({ page, perPage: 1000 });
-      if (error || !data?.users) return null;
-      const match = data.users.find(u => u.email?.toLowerCase() === target);
-      if (match) return { id: match.id, email: match.email };
-      if (data.users.length < 1000) return null; // last page
-    }
-    console.error(`findUserByEmail exceeded ${MAX_PAGES} pages`);
-    return null;
-  } catch (e) {
-    console.error('findUserByEmail failed:', e);
-    return null;
-  }
+  const target = email.trim().toLowerCase();
+  const { url, key } = getServiceConfig();
+  const res = await fetch(`${url}/auth/v1/admin/users?per_page=50&filter=${encodeURIComponent(target)}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`User lookup by email failed (${res.status}); PayPal should retry this event`);
+  const { users } = (await res.json()) as { users?: Array<{ id: string; email?: string }> };
+  if (!Array.isArray(users)) throw new Error('User lookup by email returned no user list; PayPal should retry this event');
+  // The filter is a substring match, so still require the exact address.
+  const match = users.find((u) => u.email?.toLowerCase() === target);
+  return match ? { id: match.id, email: match.email } : null;
 }
 
 // ── Webhook Signature Verification ───────────────────────────────────────────

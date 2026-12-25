@@ -68,6 +68,38 @@ describe('agent-test tenant hardening', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('runs scenarios together so the full set finishes inside the gateway timeout', async () => {
+    userOwnsAgentMock.mockResolvedValue(true);
+    let open = 0;
+    let maxOpen = 0;
+    let chats = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+      if (url.includes('/get-agent/')) {
+        return json({ response_engine: { type: 'retell-llm', llm_id: 'llm_1' }, language: 'en-US' });
+      }
+      if (url.endsWith('/create-chat-agent')) return json({ agent_id: 'chat_agent_1' });
+      if (url.endsWith('/create-chat')) {
+        maxOpen = Math.max(maxOpen, ++open);
+        return json({ chat_id: `chat_${++chats}` });
+      }
+      if (url.endsWith('/create-chat-completion')) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        return json({ messages: [{ role: 'agent', content: 'Sure.' }] });
+      }
+      if (url.includes('/end-chat/')) open -= 1;
+      return json({});
+    }));
+    const { testHandler: handler } = await import('../agent-test');
+
+    const res = await handler(makePost({ action: 'run-tests', agentId: 'agent_1' }), {} as any);
+    const body = JSON.parse(res.body);
+
+    expect(res.statusCode).toBe(200);
+    expect(body.summary.total).toBeGreaterThan(1);
+    expect(maxOpen).toBe(body.summary.total);
+  });
+
   it('returns 400 for malformed JSON before auth or Retell work', async () => {
     const { testHandler: handler } = await import('../agent-test');
 

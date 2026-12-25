@@ -24,6 +24,7 @@ describe('resolveCompletedStepIds', () => {
       'manual_booking',
       'missed_calls',
       'no_system',
+      'phone_number',
       'slow_response',
       'test_agent',
     ]);

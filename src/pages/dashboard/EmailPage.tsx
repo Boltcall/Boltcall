@@ -136,7 +136,6 @@ const EmailPage: React.FC = () => {
       <div className="bg-white dark:bg-[#111114] border-b border-gray-200 dark:border-[#1e1e24] flex-shrink-0 px-3 md:px-6 pt-4 pb-0 overflow-x-auto">
         <div className="flex flex-col gap-1 mb-0 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3 sm:mr-6">
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Email</h1>
             {stats && (
               <div className="flex items-center gap-2">
                 {stats.pendingDrafts > 0 && (

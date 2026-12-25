@@ -14,6 +14,7 @@ import {
 import { supabase } from '../../../lib/supabase';
 import { TOKEN_PLANS } from '../../../lib/tokens';
 import { readPlanChoice, type PlanChoice } from '../../../lib/planChoice';
+import { useSubscription } from '../../../contexts/SubscriptionContext';
 import { useTokens } from '../../../contexts/TokenContext';
 
 interface Subscription {
@@ -42,6 +43,7 @@ interface Invoice {
 const PlanBillingPage: React.FC = () => {
   const { t } = useTranslation();
   const { monthlyAllocation, tokensUsed, totalAvailable } = useTokens();
+  const { isTrialing, trialDaysRemaining } = useSubscription();
   const [activeTab, setActiveTab] = useState<'plan' | 'invoices'>('plan');
   const [preference, setPreference] = useState<PlanChoice | null>(null);
   const [selectedInterval, setSelectedInterval] = useState<PlanChoice['interval']>('monthly');
@@ -281,14 +283,20 @@ const PlanBillingPage: React.FC = () => {
                     <Zap className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-gray-900 dark:text-white">{currentPlan.name}</p>
+                    <p className="text-base font-semibold text-gray-900 dark:text-white">{isTrialing ? 'Pro trial' : currentPlan.name}</p>
                     <p className="text-gray-600 dark:text-gray-400 text-sm">
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        ${currentInterval === 'yearly'
-                          ? Math.round(currentPlan.price.yearly / 12)
-                          : currentPlan.price.monthly}
-                      </span>
-                      {' '}{t('plan.perMonth')}
+                      {isTrialing ? (
+                        `${trialDaysRemaining} day${trialDaysRemaining === 1 ? '' : 's'} left`
+                      ) : (
+                        <>
+                          <span className="font-semibold text-gray-900 dark:text-white">
+                            ${currentInterval === 'yearly'
+                              ? Math.round(currentPlan.price.yearly / 12)
+                              : currentPlan.price.monthly}
+                          </span>
+                          {' '}{t('plan.perMonth')}
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>

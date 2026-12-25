@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   MessageSquare, Send, Bot, Check, X, RefreshCw, Phone,
-  Settings, ChevronRight, AlertCircle, Zap, Calendar,
+  ChevronRight, AlertCircle, Zap, Calendar,
   UserCheck, Clock, Filter,
 } from 'lucide-react';
 import ServiceEmptyState from '../../components/dashboard/ServiceEmptyState';
@@ -88,7 +88,6 @@ const SmsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showComposeModal, setShowComposeModal] = useState(false);
   const [composePhone, setComposePhone] = useState('');
   const [composeMessage, setComposeMessage] = useState('');
@@ -257,7 +256,6 @@ const SmsPage: React.FC = () => {
         .upsert({ user_id: user.id, ...settings, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
 
       if (upsertErr) throw upsertErr;
-      setShowSettingsModal(false);
     } catch (err: any) {
       setError(err.message);
     }
@@ -300,24 +298,15 @@ const SmsPage: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">SMS Agent</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <PopButton color="gray" size="sm" onClick={loadData} className="gap-1.5">
-            <RefreshCw className="w-4 h-4" />
+      <div className="flex items-center justify-end gap-2">
+          <button type="button" onClick={loadData} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-[#1e1e24] text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#17171b] transition-colors">
+            <RefreshCw className="w-3.5 h-3.5" />
             Refresh
-          </PopButton>
-          <PopButton color="gray" size="sm" onClick={() => setShowSettingsModal(true)} className="gap-1.5">
-            <Settings className="w-4 h-4" />
-            Settings
-          </PopButton>
+          </button>
           <PopButton color="blue" size="sm" onClick={() => setShowComposeModal(true)} className="gap-1.5">
             <Send className="w-4 h-4" />
             New SMS
           </PopButton>
-        </div>
       </div>
 
       {/* Stats Cards */}
@@ -356,13 +345,13 @@ const SmsPage: React.FC = () => {
               : 'AI generates drafts for your approval'}
           </span>
         </div>
-        <PopButton
-          color={settings.auto_reply_enabled ? 'green' : 'gray'}
-          size="sm"
-          onClick={() => setShowSettingsModal(true)}
+        <button
+          type="button"
+          onClick={() => setActiveTab('settings')}
+          className="text-sm font-medium text-blue-700 dark:text-blue-300 hover:underline"
         >
           Configure
-        </PopButton>
+        </button>
       </div>
 
       {/* Tabs */}
@@ -753,62 +742,6 @@ const SmsPage: React.FC = () => {
         </div>
       </ModalShell>
 
-      {/* ─── Settings Modal (quick toggle from banner) ─────────────── */}
-      <ModalShell
-        open={showSettingsModal}
-        onClose={() => setShowSettingsModal(false)}
-        title="Quick Settings"
-        footer={
-          <>
-            <PopButton onClick={() => setShowSettingsModal(false)} size="sm">Cancel</PopButton>
-            <PopButton color="blue" size="sm" onClick={async () => { await handleSaveSettings(); setShowSettingsModal(false); }}>
-              Save
-            </PopButton>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-700">AI Auto-Reply</span>
-            <button
-              onClick={() => setSettings(s => ({ ...s, auto_reply_enabled: !s.auto_reply_enabled }))}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.auto_reply_enabled ? 'bg-green-600' : 'bg-gray-300'}`}
-            >
-              <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${settings.auto_reply_enabled ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-700">Lead Qualification</span>
-            <button
-              onClick={() => setSettings(s => ({ ...s, qualification_enabled: !s.qualification_enabled }))}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.qualification_enabled ? 'bg-blue-600' : 'bg-gray-300'}`}
-            >
-              <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${settings.qualification_enabled ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-700">Appointment Booking</span>
-            <button
-              onClick={() => setSettings(s => ({ ...s, booking_enabled: !s.booking_enabled }))}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.booking_enabled ? 'bg-blue-600' : 'bg-gray-300'}`}
-            >
-              <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${settings.booking_enabled ? 'translate-x-6' : 'translate-x-1'}`} />
-            </button>
-          </div>
-          <div>
-            <label className="block text-sm text-gray-700 mb-1">Response Tone</label>
-            <select
-              value={settings.response_tone}
-              onChange={e => setSettings(s => ({ ...s, response_tone: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900"
-            >
-              <option value="professional">Professional</option>
-              <option value="friendly">Friendly</option>
-              <option value="casual">Casual</option>
-            </select>
-          </div>
-        </div>
-      </ModalShell>
     </div>
   );
 };

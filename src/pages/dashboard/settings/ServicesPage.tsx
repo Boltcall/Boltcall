@@ -250,6 +250,7 @@ const ServicesPage: React.FC = () => {
                 onClick={() => deleteRow(i)}
                 className="p-2 text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200 ease-out"
                 title={law ? 'Delete practice area' : 'Delete service'}
+                aria-label={law ? 'Delete practice area' : 'Delete service'}
               >
                 <Trash2 className="w-4 h-4" />
               </button>

@@ -4,6 +4,9 @@ import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
 // Mock framer-motion
+vi.mock('../../../../contexts/SubscriptionContext', () => ({
+  useSubscription: () => ({ isTrialing: false, trialDaysRemaining: 0, planLevel: null }),
+}));
 vi.mock('framer-motion', () => ({
   motion: {
     div: React.forwardRef(({ children, ...props }: any, ref: any) => <div ref={ref} {...props}>{children}</div>),

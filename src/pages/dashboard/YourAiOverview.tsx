@@ -6,6 +6,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRetellCallHistory } from '../../lib/retell';
+import { useSetupProgress } from '../../hooks/useSetupProgress';
 import SectionCard from '../../components/dashboard/page/SectionCard';
 
 dayjs.extend(relativeTime);
@@ -88,6 +89,9 @@ const YourAiOverview: React.FC = () => {
   }, [agent?.retell_agent_id]);
 
   const isLive = !agent?.status || agent.status === 'active';
+  // Without a number nothing can reach the agent, so "live" would be a lie.
+  const { hasPhoneNumber, loading: setupLoading } = useSetupProgress();
+  const unconnected = isLive && !setupLoading && !hasPhoneNumber;
 
   // Same persistence path as AgentDetailPage (direct agents update).
   // ponytail: Retell name sync skipped here — Personality tab does full sync.
@@ -159,7 +163,7 @@ const YourAiOverview: React.FC = () => {
     <div className="p-6 space-y-4 max-w-3xl mx-auto">
       {/* Identity card — rename is free endowment (P8); Pause always visible (P21) */}
       <SectionCard>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="min-w-0">
             {editingName ? (
               <input
@@ -181,9 +185,14 @@ const YourAiOverview: React.FC = () => {
               </button>
             )}
             <p className="text-sm mt-1 flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-green-500' : 'bg-gray-400'}`} />
-              <span className={isLive ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}>
-                {isLive
+              <span className={`w-2 h-2 flex-shrink-0 rounded-full ${unconnected ? 'bg-amber-500' : isLive ? 'bg-green-500' : 'bg-gray-400'}`} />
+              <span className={unconnected ? 'text-amber-700 dark:text-amber-400' : isLive ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'}>
+                {unconnected ? (
+                  <>
+                    {agent.name} is ready but not connected to a number.{' '}
+                    <Link to="/dashboard/your-ai/phone" className="font-medium underline">Get a number</Link>
+                  </>
+                ) : isLive
                   ? `${agent.name} is live${answeredToday > 0 ? ` — answered ${answeredToday} call${answeredToday !== 1 ? 's' : ''} today` : ''}`
                   : `${agent.name} is paused — calls go to voicemail`}
               </span>
@@ -191,13 +200,14 @@ const YourAiOverview: React.FC = () => {
           </div>
           <button
             onClick={togglePause}
+            aria-label={isLive ? `Pause ${agent.name}` : `Resume ${agent.name}`}
             className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-semibold border transition-colors ${
               isLive
                 ? 'border-gray-300 dark:border-[#2a2a30] text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#1a1a1f]'
                 : 'bg-green-600 hover:bg-green-700 border-transparent text-white'
             }`}
           >
-            {isLive ? `Pause ${agent.name}` : `Resume ${agent.name}`}
+            {isLive ? 'Pause' : 'Resume'}
           </button>
         </div>
       </SectionCard>

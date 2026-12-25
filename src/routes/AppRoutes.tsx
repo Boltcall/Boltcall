@@ -101,6 +101,7 @@ const ConversationsPage = React.lazy(() => import('../pages/dashboard/Conversati
 const YourAiPage = React.lazy(() => import('../pages/dashboard/YourAiPage'));
 const YourAiOverview = React.lazy(() => import('../pages/dashboard/YourAiOverview'));
 const GrowthPage = React.lazy(() => import('../pages/dashboard/GrowthPage'));
+const ChannelsPage = React.lazy(() => import('../pages/dashboard/ChannelsPage'));
 // ── Lazy loads — Agency OS (founder-gated via FounderGate) ───────────────
 const QueuePage = React.lazy(() => import('../pages/dashboard/agency/QueuePage'));
 const HealthPage = React.lazy(() => import('../pages/dashboard/agency/HealthPage'));
@@ -503,6 +504,19 @@ const NavigationWrapper: React.FC = () => {
             <Route path="test" element={<PlanGate requiredPlan="starter"><AgentTestsPage /></PlanGate>} />
           </Route>
 
+          {/* Your AI tabs that keep their own URLs */}
+          <Route element={<YourAiPage />}>
+            <Route path="qa/review"    element={<PlanGate requiredPlan="starter"><QAReviewPage /></PlanGate>} />
+            <Route path="ai-receptionist" element={<PlanGate requiredPlan="starter"><ReceptionistPage /></PlanGate>} />
+          </Route>
+
+          {/* Channels hub: SMS / Email / Website Chat */}
+          <Route element={<ChannelsPage />}>
+            <Route path="sms" element={<PlanGate requiredPlan="pro"><SmsPage /></PlanGate>} />
+            <Route path="email" element={<PlanGate requiredPlan="pro"><EmailPage /></PlanGate>} />
+            <Route path="chat-widget" element={<PlanGate requiredPlan="starter"><WebsiteBubblePage /></PlanGate>} />
+          </Route>
+
           {/* Growth hub — Analytics / Reputation / Reminders / Follow-ups */}
           <Route path="growth" element={<GrowthPage />}>
             <Route index element={<Navigate to="analytics" replace />} />
@@ -529,14 +543,12 @@ const NavigationWrapper: React.FC = () => {
 
           {/* Starter-gated pages */}
           <Route path="qa/rubrics"   element={<PlanGate requiredPlan="starter"><QARubricsPage /></PlanGate>} />
-          <Route path="qa/review"    element={<PlanGate requiredPlan="starter"><QAReviewPage /></PlanGate>} />
           <Route path="qa/analytics" element={<PlanGate requiredPlan="starter"><QAAnalyticsPage /></PlanGate>} />
-          <Route path="ai-receptionist" element={<PlanGate requiredPlan="starter"><ReceptionistPage /></PlanGate>} />
           <Route path="agents/:agentId" element={<PlanGate requiredPlan="starter"><AgentDetailPage /></PlanGate>} />
-          <Route path="chat-widget" element={<PlanGate requiredPlan="starter"><WebsiteBubblePage /></PlanGate>} />
 
           {/* Free pages */}
           <Route path="integrations" element={<IntegrationsPage />} />
+          <Route path="business" element={<Navigate to="/dashboard/settings/general" replace />} />
 
           {/* Pro-gated pages */}
           <Route path="deep-analytics" element={<PlanGate requiredPlan="pro"><DeepAnalyticsPage /></PlanGate>} />
@@ -544,9 +556,7 @@ const NavigationWrapper: React.FC = () => {
           <Route path="website-instant-response" element={<PlanGate requiredPlan="pro"><WebsiteInstantResponsePage /></PlanGate>} />
           <Route path="ad-instant-response" element={<PlanGate requiredPlan="pro"><AdInstantResponsePage /></PlanGate>} />
           <Route path="calcom" element={<PlanGate requiredPlan="pro"><CalcomPage /></PlanGate>} />
-          <Route path="sms" element={<PlanGate requiredPlan="pro"><SmsPage /></PlanGate>} />
           <Route path="whatsapp" element={<PlanGate requiredPlan="pro"><WhatsappPage /></PlanGate>} />
-          <Route path="email" element={<PlanGate requiredPlan="pro"><EmailPage /></PlanGate>} />
 
           {/* Legacy path redirects → hub tabs */}
           <Route path="speed-to-lead" element={<Navigate to="/dashboard/leads" replace />} />

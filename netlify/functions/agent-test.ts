@@ -310,12 +310,11 @@ const handler: Handler = async (event) => {
       try {
         // Step 2: Run all scenarios
         const scenariosToRun = customScenarios || DEFAULT_SCENARIOS;
-        const results: Awaited<ReturnType<typeof runScenario>>[] = [];
-
-        for (const scenario of scenariosToRun) {
-          const result = await runScenario(chatAgentId, scenario);
-          results.push(result);
-        }
+        // Each scenario is its own chat, so run them together: one after another
+        // outlasts the gateway's inactivity timeout and the owner gets a 504.
+        const results = await Promise.all(
+          scenariosToRun.map((scenario: Parameters<typeof runScenario>[1]) => runScenario(chatAgentId, scenario)),
+        );
 
         // Step 3: Summarize
         const passed = results.filter(r => r.analysis?.call_successful === true).length;

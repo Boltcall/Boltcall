@@ -803,6 +803,11 @@ const handler: Handler = async (event) => {
 
     const openai = getOpenAIClient();
     const deployment = getAzureDeployment(false);
+    // GPT-5 deployments reject max_tokens; the legacy gpt-4o api-version predates
+    // max_completion_tokens. The GPT-5 cap is higher because it includes reasoning.
+    const tokenCap = deployment.startsWith('gpt-5')
+      ? { max_completion_tokens: 2000 }
+      : { max_tokens: 1000 };
 
     // Fetch user context
     let ctx: any = await getBusinessContext(auth.userId);
@@ -824,7 +829,7 @@ const handler: Handler = async (event) => {
     // First call — may include tool calls
     let response = await openai.chat.completions.create({
       model: deployment,
-      max_tokens: 1000,
+      ...tokenCap,
       messages: currentMessages,
       tools,
     });
@@ -867,7 +872,7 @@ const handler: Handler = async (event) => {
       // Follow-up call with tool results
       response = await openai.chat.completions.create({
         model: deployment,
-        max_tokens: 1000,
+        ...tokenCap,
         messages: currentMessages,
         tools,
       });

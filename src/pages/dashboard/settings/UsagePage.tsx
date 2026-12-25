@@ -49,6 +49,7 @@ import {
   tokensToMinutes,
   tokensToSms,
 } from '../../../lib/tokens';
+import { useSubscription } from '../../../contexts/SubscriptionContext';
 import { useTokens } from '../../../contexts/TokenContext';
 import { supabase } from '../../../lib/supabase';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -74,6 +75,7 @@ interface TokenTransaction {
 
 const UsagePage: React.FC = () => {
   const { user } = useAuth();
+  const { isTrialing, trialDaysRemaining } = useSubscription();
   const {
     trend,
     isLoading,
@@ -122,7 +124,7 @@ const UsagePage: React.FC = () => {
       if (!user?.id) return;
       try {
         const { data, error } = await supabase
-          .from('token_rewards_claimed')
+          .from('token_rewards')
           .select('reward_type')
           .eq('user_id', user.id);
 
@@ -251,12 +253,18 @@ const UsagePage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs text-gray-500 dark:text-gray-400">Current Plan</p>
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">{planConfig.name}</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-white">{isTrialing ? 'Pro trial' : planConfig.name}</p>
             </div>
           </div>
           <p className="text-2xl font-bold text-gray-900 dark:text-white">
-            ${planConfig.monthlyPrice}
-            <span className="text-sm font-normal text-gray-400 dark:text-gray-500">/mo</span>
+            {isTrialing ? (
+              `${trialDaysRemaining} day${trialDaysRemaining === 1 ? '' : 's'} left`
+            ) : (
+              <>
+                ${planConfig.monthlyPrice}
+                <span className="text-sm font-normal text-gray-400 dark:text-gray-500">/mo</span>
+              </>
+            )}
           </p>
           {nextPlan && (
             <Link

@@ -192,7 +192,7 @@ const HomePage: React.FC = () => {
         <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-100">{hello}</h2>
         <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 mt-1">
           {outcome}
-          {!progress.loading && !progress.hasPhoneNumber && (
+          {!progress.loading && !progress.hasPhoneNumber && progress.isComplete && (
             <>
               {' '}
               <Link to="/dashboard/your-ai/phone" className="font-medium text-blue-600 hover:underline">
@@ -267,10 +267,15 @@ const HomePage: React.FC = () => {
       <WhileYouWereGone />
 
       {/* Zone C — today's numbers + wins feed (real data only, P12/P22) */}
-      <TodayGlanceCard />
-      <WinFeed />
+      {(progress.loading || progress.hasActivity !== false) && (
+        <>
+          <TodayGlanceCard />
+          <WinFeed />
+        </>
+      )}
 
-      {/* Zone D — the ONE next action (P3) */}
+      {/* Zone D — the ONE next action (P3). While setup is open the checklist above is that action. */}
+      {(progress.loading || progress.isComplete) && (
       <div className="rounded-xl border border-gray-200 dark:border-[#1e1e24] bg-white dark:bg-[#111114] p-4 md:p-5 flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{nextAction.label}</h3>
@@ -283,6 +288,7 @@ const HomePage: React.FC = () => {
           Do it now
         </Link>
       </div>
+      )}
     </div>
   );
 };
