@@ -859,7 +859,7 @@ const AiReceptionistRoi: React.FC = () => {
                 },
                 {
                   q: 'Is the $549/month worth it?',
-                  a: "If the calculator shows you're losing even $1,000/month in missed calls, the math is clear. Most users recover their subscription cost in the first week.",
+                  a: 'That depends on how many calls you miss and what a job is worth to you. Enter your own numbers in the calculator to see.',
                 },
               ].map(({ q, a }) => (
                 <details

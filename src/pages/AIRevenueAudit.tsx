@@ -850,23 +850,21 @@ const AIRevenueAudit: React.FC = () => {
                   <th className="text-left px-4 py-3 font-semibold">Monthly Cost</th>
                   <th className="text-left px-4 py-3 font-semibold">Missed Call Coverage</th>
                   <th className="text-left px-4 py-3 font-semibold">Booking Automation</th>
-                  <th className="text-left px-4 py-3 font-semibold">ROI Timeline</th>
                 </tr>
               </thead>
               <tbody>
                 {[
-                  { solution: 'Boltcall AI Receptionist', cost: 'From $549', coverage: '100% (24/7)', automation: 'Yes', roi: '30 days', highlight: true },
-                  { solution: 'Human receptionist', cost: '$3,200–$4,800', coverage: '~60% (business hours only)', automation: 'Manual', roi: 'Never', highlight: false },
-                  { solution: 'Answering service', cost: '$250–$1,200', coverage: '~70%', automation: 'No', roi: 'Breaks even', highlight: false },
-                  { solution: 'Virtual assistant', cost: '$800–$2,000', coverage: '~40%', automation: 'Limited', roi: '6–12 months', highlight: false },
-                  { solution: 'No coverage', cost: '$0', coverage: '0%', automation: 'No', roi: 'Negative', highlight: false },
+                  { solution: 'Boltcall AI Receptionist', cost: 'From $549', coverage: '100% (24/7)', automation: 'Yes', highlight: true },
+                  { solution: 'Human receptionist', cost: '$3,200–$4,800', coverage: '~60% (business hours only)', automation: 'Manual', highlight: false },
+                  { solution: 'Answering service', cost: '$250–$1,200', coverage: '~70%', automation: 'No', highlight: false },
+                  { solution: 'Virtual assistant', cost: '$800–$2,000', coverage: '~40%', automation: 'Limited', highlight: false },
+                  { solution: 'No coverage', cost: '$0', coverage: '0%', automation: 'No', highlight: false },
                 ].map((row, i) => (
                   <tr key={row.solution} className={row.highlight ? 'bg-blue-50' : i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                     <td className={`px-4 py-3 font-medium ${row.highlight ? 'text-blue-700' : 'text-gray-900'}`}>{row.solution}</td>
                     <td className="px-4 py-3 text-gray-700">{row.cost}</td>
                     <td className="px-4 py-3 text-gray-700">{row.coverage}</td>
                     <td className="px-4 py-3 text-gray-700">{row.automation}</td>
-                    <td className={`px-4 py-3 font-semibold ${row.highlight ? 'text-green-700' : 'text-gray-600'}`}>{row.roi}</td>
                   </tr>
                 ))}
               </tbody>

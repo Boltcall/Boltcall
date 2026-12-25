@@ -276,7 +276,7 @@ const CompareBoltcallVsGoodCall: React.FC = () => {
                 If you don't have those things yet (or you have them stitched together across 5 separate tools and one breaks every other week) — <strong>Boltcall is the right pick</strong>. It's the entire speed-to-lead pipeline in one platform, priced flat, with no caller cap during your busiest months.
               </p>
               <p className="text-lg text-gray-700">
-                Most local service businesses doing $250k–$3M in annual revenue land in the Boltcall column because the consolidation alone saves more than the price difference, and the missing-lead recovery typically pays for the subscription in the first week.
+                Most local service businesses doing $250k–$3M in annual revenue land in the Boltcall column because the consolidation alone saves more than the price difference.
               </p>
             </motion.section>
 
