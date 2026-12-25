@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { PhoneMissed, Zap, Moon, Calendar, Inbox, BookOpen, FlaskConical, MessageSquare, UserCheck, MailCheck } from 'lucide-react';
+import { PhoneMissed, Zap, Moon, Calendar, Inbox, BookOpen, FlaskConical, MessageSquare, UserCheck, MailCheck, Phone } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -38,7 +38,7 @@ export const PAIN_POINT_TASKS: Record<string, Omit<SetupStep, 'completed'>> = {
     id: 'missed_calls',
     title: 'Set up Missed-Call Recovery',
     description: 'Auto-text every missed call within seconds',
-    link: '/dashboard/conversations/missed',
+    link: '/dashboard/your-ai/phone',
     icon: PhoneMissed,
     timeEstimate: 'About 2 min',
     credits: 4,
@@ -97,6 +97,7 @@ PAIN_POINT_TASKS.front_desk = PAIN_POINT_TASKS.manual_booking;
 
 // Always-shown core tasks (regardless of survey answers)
 export const CORE_TASKS: Omit<SetupStep, 'completed'>[] = [
+  { id: 'phone_number', title: 'Get a phone number', description: 'Nothing can reach your agent until it has one', link: '/dashboard/your-ai/phone', icon: Phone, timeEstimate: 'About 2 min', credits: 0 },
   { id: 'knowledge_base', title: 'Setup Knowledge Base', description: 'Add your business information', link: '/dashboard/your-ai/knowledge', icon: BookOpen, timeEstimate: 'About 1 min', credits: 5 },
   { id: 'test_agent', title: 'Test Your Agent', description: 'Test and verify your setup', link: '/dashboard/your-ai/test', icon: FlaskConical, timeEstimate: 'About 1 min', credits: 3 },
   { id: 'feedback', title: 'Give Feedback', description: 'Share your experience with us', link: '/dashboard/feedback', icon: MessageSquare, timeEstimate: 'About 1 min', credits: 2 },
@@ -119,7 +120,7 @@ export function resolveCompletedStepIds(signals: CompletionSignals): Set<string>
   const completed = new Set<string>();
 
   if (signals.hasKnowledgeBase) completed.add('knowledge_base');
-  if (signals.hasPhoneNumber) completed.add('missed_calls');
+  if (signals.hasPhoneNumber) completed.add('phone_number').add('missed_calls');
   // An agent with no number can't pick up anything — don't tell the owner it's live.
   if (signals.hasInboundAgent && signals.hasPhoneNumber) completed.add('after_hours');
   if (signals.hasSpeedToLeadAgent) completed.add('slow_response');
@@ -223,6 +224,7 @@ export interface SetupProgress {
   nextStep: SetupStep | null;
   isComplete: boolean;
   hasPhoneNumber: boolean;
+  hasActivity: boolean; // a number or a lead exists, so the daily numbers can mean something
   loading: boolean;
 }
 
@@ -231,6 +233,7 @@ export function useSetupProgress(): SetupProgress {
   const painPoints = useSetupStore((s) => s.survey.painPoints);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [hasPhoneNumber, setHasPhoneNumber] = useState(false);
+  const [hasLeads, setHasLeads] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -242,6 +245,7 @@ export function useSetupProgress(): SetupProgress {
         if (cancelled) return;
         setCompletedIds(resolveCompletedStepIds(signals));
         setHasPhoneNumber(signals.hasPhoneNumber);
+        setHasLeads(signals.hasLeadTracking);
       })
       .catch((error) => {
         console.error('Failed to detect setup progress:', error);
@@ -271,7 +275,8 @@ export function useSetupProgress(): SetupProgress {
       ? [...[...new Set(Object.values(PAIN_POINT_TASKS))].map((task) => ({ ...task, completed: completedIds.has(task.id) })), ...core]
       : [...personalized, ...core];
 
-    const steps = [...ENDOWED_TASKS, ...dynamic];
+    // The number comes first: every other step is pointless until something can reach the agent.
+    const steps = [...ENDOWED_TASKS, ...[...dynamic].sort((a, b) => Number(b.id === 'phone_number') - Number(a.id === 'phone_number'))];
     const completedCount = steps.filter((s) => s.completed).length;
     const totalCount = steps.length;
     const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -285,7 +290,8 @@ export function useSetupProgress(): SetupProgress {
       nextStep,
       isComplete: nextStep === null,
       hasPhoneNumber,
+      hasActivity: hasPhoneNumber || hasLeads,
       loading,
     };
-  }, [painPoints, completedIds, hasPhoneNumber, loading]);
+  }, [painPoints, completedIds, hasPhoneNumber, hasLeads, loading]);
 }
