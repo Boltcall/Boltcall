@@ -1,4 +1,5 @@
 import type { Handler } from '@netlify/functions';
+import { consumePublicRateLimit } from './_shared/public-rate-limit';
 import {
   PAYPAL_API_BASE,
   PAYPAL_INTERVALS,
@@ -48,9 +49,25 @@ async function findUserByEmail(email: string | undefined): Promise<{ id: string;
 
 // ── Webhook Signature Verification ───────────────────────────────────────────
 
+// A rejected event can be a real payment that never activates the customer.
+// Anyone can post here, so alert at most once an hour.
+async function alertRejected(reason: unknown): Promise<void> {
+  try {
+    const limit = await consumePublicRateLimit(supabaseAdmin(), {
+      bucket: 'paypal_webhook_rejected', key: 'all', maxAttempts: 1, windowSeconds: 3600,
+    });
+    if (!limit.allowed) return;
+  } catch (e) {
+    console.error('paypal-webhook: alert limit check failed:', e);
+    return;
+  }
+  await notifyError('paypal-webhook: event rejected, a paid customer may not be activated', reason);
+}
+
 async function verifyWebhookSignature(event: any): Promise<boolean> {
   if (!PAYPAL_WEBHOOK_ID) {
     console.error('PAYPAL_WEBHOOK_ID not set — rejecting PayPal webhook');
+    await notifyError('paypal-webhook: PAYPAL_WEBHOOK_ID is not set, no payment can activate', 'Every PayPal event is rejected');
     return false;
   }
 
@@ -76,12 +93,14 @@ async function verifyWebhookSignature(event: any): Promise<boolean> {
   });
 
   if (!res.ok) {
-    console.error('Webhook verification API error:', await res.text());
-    return false;
+    // Not a bad signature: we could not check. Throw so PayPal gets a 500 and retries.
+    throw new Error(`PayPal signature check failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
   }
 
   const result = await res.json();
-  return result.verification_status === 'SUCCESS';
+  if (result.verification_status === 'SUCCESS') return true;
+  await alertRejected('PayPal says the signature does not match. Check PAYPAL_WEBHOOK_ID.');
+  return false;
 }
 
 // ── Event Handlers ───────────────────────────────────────────────────────────
@@ -410,7 +429,14 @@ const handler: Handler = async (event) => {
   }
 
   // Verify webhook signature
-  const isValid = await verifyWebhookSignature(event);
+  let isValid: boolean;
+  try {
+    isValid = await verifyWebhookSignature(event);
+  } catch (error) {
+    console.error('PayPal webhook could not be verified:', error);
+    await alertRejected(error);
+    return { statusCode: 500, body: 'Could not verify signature' };
+  }
   if (!isValid) {
     console.error('PayPal webhook signature verification failed');
     return { statusCode: 401, body: 'Invalid signature' };

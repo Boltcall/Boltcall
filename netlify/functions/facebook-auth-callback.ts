@@ -3,6 +3,7 @@ import { getServiceSupabase } from './_shared/token-utils';
 import { verifyOAuthState } from './_shared/oauth-state';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { publicEnv } from './_shared/public-config';
+import { notifyError } from './_shared/notify';
 
 /**
  * Facebook OAuth — Step 2: Exchange the authorization code for tokens, store page connection.
@@ -136,11 +137,17 @@ const handler: Handler = async (event) => {
       // F90/F114: the unique index backing this upsert is on page_id alone, so
       // reconnecting a Page already claimed by a different Boltcall account would
       // silently reassign its lead routing. Refuse instead of overwriting.
-      const { data: existingConn } = await supabase
+      const { data: existingConn, error: lookupErr } = await supabase
         .from('facebook_page_connections')
         .select('user_id')
         .eq('page_id', pageId)
         .maybeSingle();
+
+      // Unknown owner: storing now could take the Page from another account.
+      if (lookupErr) {
+        console.error(`Could not check who owns page ${pageId}:`, lookupErr);
+        continue;
+      }
 
       if (existingConn && existingConn.user_id !== userId) {
         console.error(`Page ${pageId} already connected to a different user (${existingConn.user_id}); refusing to reassign to ${userId}`);
@@ -181,6 +188,18 @@ const handler: Handler = async (event) => {
 
       if (!subRes.ok) {
         console.error(`Subscribe failed for page ${pageId}:`, subData);
+        // Facebook will not send this Page's leads, but the dashboard shows any
+        // stored row as connected. Drop the new row; an older one may still be
+        // subscribed from before, so keep that.
+        if (!existingConn) {
+          const { error: removeErr } = await supabase
+            .from('facebook_page_connections')
+            .delete()
+            .eq('page_id', pageId)
+            .eq('user_id', userId);
+          if (removeErr) console.error(`Could not remove unsubscribed page ${pageId}:`, removeErr);
+        }
+        await notifyError('facebook-auth-callback: Page not subscribed, its leads will not arrive', subData?.error?.message || `HTTP ${subRes.status}`, { userId, pageId });
       } else {
         connectedPages.push(page.name);
       }
