@@ -295,6 +295,14 @@ RESPOND IN THIS EXACT JSON FORMAT:
       }
     } else {
       await deductTokens(userId, SMS_AI_TOKEN_COST, 'sms_sent', `AI SMS draft for ${message.from_number}`, { message_id: messageId, thread_id: threadId });
+      // The urgent alert above already carries the draft.
+      if (qualification.urgent !== true && qualification.intent !== 'spam' && action !== 'regenerate') {
+        await alertOwner(supabase, userId, `Text from ${message.from_number} is waiting for your approval`, [
+          `Message: ${message.body}`,
+          `Draft reply: ${replyText || 'none, please write one'}`,
+          'Nothing is sent until you approve it: https://boltcall.org/dashboard/sms',
+        ]);
+      }
       if (qualification.intent === 'booking' || qualification.score >= 70) {
         await notifyInfo(`📱 *Hot SMS Lead \\- Draft Ready*\nFrom: ${message.from_number}\nIntent: ${qualification.intent} (${qualification.score}/100)\nMessage: ${message.body.slice(0, 100)}\nDraft: ${replyText.slice(0, 100)}`);
       }

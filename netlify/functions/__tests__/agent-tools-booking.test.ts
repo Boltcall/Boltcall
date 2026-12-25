@@ -195,3 +195,17 @@ it('does not alert the owner for a confirmed booking', async () => {
  await invoke(legacy());
  expect(alertOwner).not.toHaveBeenCalled();
 });
+it.each([
+ ['cancel_appointment', 'Cancellation not confirmed', {}],
+ ['reschedule_appointment', 'Reschedule not confirmed', { new_date: '2026-10-21', new_time: '10:00', new_start: '2026-10-21T10:00:00-05:00', timezone: 'America/Chicago' }],
+])('%s that fails tells the owner, not only the caller', async (name, subject, extra) => {
+ const { alertOwner } = await import('../_shared/notify');
+ for (const google of [true, false]) {
+  vi.mocked(alertOwner).mockClear();
+  state.google = google;
+  state.appointments = [{ cal_booking_id: 'uid-1', raw_webhook: { booked_via: 'cal.com' } }];
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
+  await invoke({ name, call_id: 'test-call', agent_id: 'agent-test', arguments: { name: 'Alec Test', email: 'alec@example.invalid', ...extra } });
+  expect(alertOwner).toHaveBeenCalledWith(expect.anything(), 'test-owner', `${subject}: Alec Test`, expect.any(Array), { urgent: true });
+ }
+});

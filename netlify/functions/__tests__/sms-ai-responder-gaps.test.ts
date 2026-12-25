@@ -107,3 +107,12 @@ it('AI message limit reached: the owner is told to take over', async () => {
   expect(chatCompletion).not.toHaveBeenCalled();
   expect(alertOwner).toHaveBeenCalledTimes(1);
 });
+
+it('draft mode: the owner is told that a non-urgent text is waiting for approval', async () => {
+  db.settings = { auto_reply_enabled: false, max_ai_messages_per_conversation: 10 };
+  chatCompletion.mockResolvedValue(JSON.stringify({ reply: 'Hi!', qualification: { intent: 'inquiry', score: 40, urgent: false } }));
+  await run();
+  expect(sendAcsSms).not.toHaveBeenCalled();
+  expect(alertOwner).toHaveBeenCalledTimes(1);
+  expect((alertOwner.mock.calls[0] as any[])[2]).toContain('waiting for your approval');
+});

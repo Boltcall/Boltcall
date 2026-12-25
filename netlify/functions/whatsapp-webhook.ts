@@ -7,6 +7,7 @@ import { withLegacyHandler } from './_shared/runtime-compat';
 import { isLocalDev } from './_shared/prod-detect';
 import { findOrCreateLead } from './_shared/lead-linking';
 import { internalSecretValue } from './_shared/user-auth';
+import { isOptOut, recordOptOut } from './_shared/sms-optout';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
 
@@ -101,6 +102,9 @@ const handler: Handler = async (event) => {
     return { statusCode: 200, body: 'ok' };
   }
 
+  // Nothing was saved, so ask Meta to send it again. Messages already saved are skipped as duplicates.
+  let retry = false;
+
   try {
     const entries = payload?.entry || [];
     for (const entry of entries) {
@@ -115,11 +119,19 @@ const handler: Handler = async (event) => {
 
         let userId: string | null = null;
         if (phoneNumberId) {
-          const { data: settingsRow } = await supabase
+          const { data: settingsRow, error: settingsError } = await supabase
             .from('whatsapp_settings')
             .select('user_id')
             .eq('wa_phone_number_id', phoneNumberId)
             .maybeSingle();
+          if (settingsError) {
+            await notifyError('whatsapp-webhook: Business lookup failed', settingsError.message, { phoneNumberId });
+            // PGRST116 = two businesses share this number: sending it again cannot help.
+            if (settingsError.code !== 'PGRST116') {
+              retry = true;
+              continue;
+            }
+          }
           userId = settingsRow?.user_id || null;
         }
 
@@ -134,6 +146,9 @@ const handler: Handler = async (event) => {
             console.warn('[whatsapp-webhook] Invalid from phone, skipping:', maskPhone(from));
             continue;
           }
+
+          // Same list as SMS, which stores numbers with a "+". Meta sends them without.
+          if (isOptOut(body)) await recordOptOut(supabase, `+${from.replace(/\D/g, '')}`, userId, 'whatsapp-webhook');
 
           const mediaUrls: any[] = [];
           for (const mediaType of ['image', 'video', 'audio', 'document', 'sticker']) {
@@ -167,6 +182,7 @@ const handler: Handler = async (event) => {
             }
             console.error('[whatsapp-webhook] Insert failed:', insertError);
             await notifyError('whatsapp-webhook: Insert failed', insertError as any, { from, to });
+            retry = true;
             continue;
           }
 
@@ -184,12 +200,12 @@ const handler: Handler = async (event) => {
           // Trigger AI responder. Fire-and-forget is unreliable on Netlify
           // (Lambda freezes the execution context on return). Await with a
           // 12s timeout — Meta accepts up to 20s webhook ack time.
-          if (userId && insertedMsg?.id) {
+          if (userId && insertedMsg?.id && !isOptOut(body)) {
             const responderUrl = (process.env.URL || '') + '/.netlify/functions/whatsapp-ai-responder';
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 12000);
             try {
-              await fetch(responderUrl, {
+              const res = await fetch(responderUrl, {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -198,6 +214,7 @@ const handler: Handler = async (event) => {
                 body: JSON.stringify({ messageId: insertedMsg.id, userId, action: 'generate' }),
                 signal: controller.signal,
               });
+              if (!res.ok) await notifyError('whatsapp-webhook: AI responder refused the message', `HTTP ${res.status}`, { messageId: insertedMsg.id, userId });
             } catch (err) {
               console.error('[whatsapp-webhook] Failed to trigger AI responder:', err);
             } finally {
@@ -226,7 +243,7 @@ const handler: Handler = async (event) => {
     await notifyError('whatsapp-webhook: Process error', err as Error, {});
   }
 
-  // Always return 200 immediately so Meta doesn't retry
+  if (retry) return { statusCode: 500, body: 'Temporary failure, please resend' };
   return { statusCode: 200, body: 'ok' };
 };
 

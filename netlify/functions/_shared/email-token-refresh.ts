@@ -1,5 +1,6 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { publicEnv } from './public-config';
+import { alertOwner, notifyError } from './notify';
 
 /**
  * Email account type matching the email_accounts table.
@@ -43,6 +44,7 @@ export async function getValidAccessToken(
 
   // No refresh token — can't refresh
   if (!account.refresh_token) {
+    await disconnectAccount(account, supabase);
     throw new Error(`No refresh token for ${account.provider} account ${account.email_address}. User needs to reconnect.`);
   }
 
@@ -52,6 +54,22 @@ export async function getValidAccessToken(
   } else {
     return refreshOutlookToken(account, supabase);
   }
+}
+
+/** Access is gone until the owner reconnects. Stop polling, and tell them once: leads by email go unanswered. */
+async function disconnectAccount(account: EmailAccount, supabase: SupabaseClient): Promise<void> {
+  if (!account.is_active) return;
+  const { error } = await supabase
+    .from('email_accounts')
+    .update({ is_active: false, updated_at: new Date().toISOString() })
+    .eq('id', account.id);
+  // Still active means the next poll lands here again, so the owner alert waits for that one.
+  if (error) return notifyError('email: inbox lost access, could not mark it disconnected', error.message, { accountId: account.id });
+  const sent = await alertOwner(supabase, account.user_id, `Boltcall lost access to ${account.email_address}`, [
+    'Boltcall can no longer read this inbox, so new emails from leads are not being answered.',
+    'Reconnect it here: https://boltcall.org/dashboard/email',
+  ], { urgent: true });
+  if (!sent) await notifyError('email: inbox disconnected, owner alert not sent', 'alertOwner returned false', { accountId: account.id, userId: account.user_id });
 }
 
 async function refreshGmailToken(account: EmailAccount, supabase: SupabaseClient): Promise<string> {
@@ -74,12 +92,7 @@ async function refreshGmailToken(account: EmailAccount, supabase: SupabaseClient
   if (!res.ok) {
     console.error('Gmail token refresh failed:', data);
     // Mark account as inactive if refresh fails (token revoked)
-    if (data.error === 'invalid_grant') {
-      await supabase
-        .from('email_accounts')
-        .update({ is_active: false, updated_at: new Date().toISOString() })
-        .eq('id', account.id);
-    }
+    if (data.error === 'invalid_grant') await disconnectAccount(account, supabase);
     throw new Error(`Gmail token refresh failed: ${data.error || res.status}`);
   }
 
@@ -123,12 +136,7 @@ async function refreshOutlookToken(account: EmailAccount, supabase: SupabaseClie
   const data = await res.json();
   if (!res.ok) {
     console.error('Outlook token refresh failed:', data);
-    if (data.error === 'invalid_grant') {
-      await supabase
-        .from('email_accounts')
-        .update({ is_active: false, updated_at: new Date().toISOString() })
-        .eq('id', account.id);
-    }
+    if (data.error === 'invalid_grant') await disconnectAccount(account, supabase);
     throw new Error(`Outlook token refresh failed: ${data.error || res.status}`);
   }
 

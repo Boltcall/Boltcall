@@ -732,6 +732,20 @@ async function handleBookAppointment(
 
 // ── Tool: cancel_appointment ──
 
+// The caller hears that the team will sort it out, so the team has to know.
+async function changeNotMade(args: any, userId: string, callId: string, reschedule: boolean, message: string): Promise<string> {
+  const sent = await alertOwner(getServiceSupabase(), userId, `${reschedule ? 'Reschedule' : 'Cancellation'} not confirmed: ${args.name || args.phone || args.email}`, [
+    `A caller asked to ${reschedule ? 'move' : 'cancel'} an appointment, but Boltcall could not confirm the change. Check your calendar, then call them back.`,
+    `Name: ${args.name || 'not given'}`,
+    `Phone: ${args.phone || 'not given (see the call record)'}`,
+    `Email: ${args.email || 'not given'}`,
+    ...(reschedule ? [`New time asked for: ${[args.new_date, args.new_time, args.timezone].filter(Boolean).join(' ')}`] : []),
+    `What happened: ${message}`,
+  ], { urgent: true });
+  if (!sent) await notifyError('agent-tools: appointment change not confirmed, owner not alerted', message, { userId, callId });
+  return message;
+}
+
 async function changeCalcomAppointment(args: any, userId: string, callId: string, reschedule: boolean): Promise<string> {
   // Names are not unique. Resolve from tenant-owned local records using a
   // contact value and refuse multiple matches rather than changing the first.
@@ -752,15 +766,15 @@ async function changeCalcomAppointment(args: any, userId: string, callId: string
     .select('cal_booking_id,raw_webhook').eq('user_id', userId).eq('status', 'confirmed')
     .eq(args.email ? 'client_email' : 'client_phone', args.email || args.phone)
     .gte('starts_at', new Date().toISOString()).order('starts_at').limit(2);
-  if (error) return 'Appointment records could not be checked. No appointment was changed.';
+  if (error) return await changeNotMade(args, userId, callId, reschedule, 'Appointment records could not be checked. No appointment was changed.');
   if (!appointments?.length) return 'No matching upcoming appointment was found. No appointment was changed.';
-  if (appointments.length !== 1) return 'More than one appointment matches. Ask the team to identify the exact appointment. No appointment was changed.';
+  if (appointments.length !== 1) return await changeNotMade(args, userId, callId, reschedule, 'More than one appointment matches. Ask the team to identify the exact appointment. No appointment was changed.');
   const appointment = appointments[0];
   if (appointment.raw_webhook?.booked_via !== 'cal.com' || !appointment.cal_booking_id || /^\d+$/.test(appointment.cal_booking_id)) {
-    return 'The calendar booking UID could not be verified. Ask the team to reconcile the appointment. No appointment was changed.';
+    return await changeNotMade(args, userId, callId, reschedule, 'The calendar booking UID could not be verified. Ask the team to reconcile the appointment. No appointment was changed.');
   }
   const key = await getCalApiKey(userId);
-  if (!key) return 'Calendar connection is unavailable. No appointment was changed.';
+  if (!key) return await changeNotMade(args, userId, callId, reschedule, 'Calendar connection is unavailable. No appointment was changed.');
   try {
     const path = `/bookings/${encodeURIComponent(appointment.cal_booking_id)}/${reschedule ? 'reschedule' : 'cancel'}`;
     const response = await calcomFetch(key, path, { method: 'POST', body: JSON.stringify(reschedule
@@ -769,17 +783,17 @@ async function changeCalcomAppointment(args: any, userId: string, callId: string
     const result = response.ok ? await response.json() : null;
     const booking = result?.status === 'success' ? result.data : null;
     if (!booking?.uid || booking.status !== (reschedule ? 'accepted' : 'cancelled')) {
-      return 'The calendar outcome is uncertain. Do not repeat the change until the team checks the calendar.';
+      return await changeNotMade(args, userId, callId, reschedule, 'The calendar outcome is uncertain. Do not repeat the change until the team checks the calendar.');
     }
     const { error: saveError } = await db.from('appointments').update({
       status: reschedule ? 'confirmed' : 'cancelled', cal_booking_id: booking.uid,
       ...(reschedule ? { starts_at: start, timezone: args.timezone } : {}),
       raw_webhook: { ...appointment.raw_webhook, call_id: callId, reason: args.reason, changed_via: 'agent_tool' },
     }).eq('user_id', userId).eq('cal_booking_id', appointment.cal_booking_id);
-    if (saveError) return `The calendar changed reference ${booking.uid}, but local records could not be saved. Do not repeat the change. Ask the team to reconcile it.`;
+    if (saveError) return await changeNotMade(args, userId, callId, reschedule, `The calendar changed reference ${booking.uid}, but local records could not be saved. Do not repeat the change. Ask the team to reconcile it.`);
     return reschedule ? `Your appointment has been rescheduled to ${args.new_date} at ${args.new_time} (${args.timezone}). Reference ${booking.uid}.`
       : `Your appointment has been cancelled. Reference ${booking.uid}.`;
-  } catch { return 'The calendar outcome could not be verified. Do not repeat the change until the team checks the calendar.'; }
+  } catch { return await changeNotMade(args, userId, callId, reschedule, 'The calendar outcome could not be verified. Do not repeat the change until the team checks the calendar.'); }
 }
 
 async function handleCancelAppointment(args: any, userId: string | null, callId: string, locale = 'en-US'): Promise<string> {
@@ -838,7 +852,7 @@ async function handleCancelAppointment(args: any, userId: string | null, callId:
   }
 
   if (!gcal) return changeCalcomAppointment(args, userId, callId, false);
-  return 'The cancellation could not be verified. Ask the team to check the calendar before trying again.';
+  return changeNotMade(args, userId, callId, false, 'The cancellation could not be verified. Ask the team to check the calendar before trying again.');
 }
 
 // ── Tool: reschedule_appointment ──
@@ -896,7 +910,7 @@ async function handleRescheduleAppointment(args: any, userId: string | null, cal
   }
 
   if (!gcal) return changeCalcomAppointment(args, userId, callId, true);
-  return 'The reschedule could not be verified. Ask the team to check the calendar before trying again.';
+  return changeNotMade(args, userId, callId, true, 'The reschedule could not be verified. Ask the team to check the calendar before trying again.');
 }
 
 // ── Tool: send_sms ──

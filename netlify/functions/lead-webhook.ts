@@ -38,10 +38,25 @@ import { consumePublicRateLimit, getClientIp, hashRateLimitKey } from './_shared
 const EMBED_PER_IP = { maxAttempts: 5, windowSeconds: 600 };
 const EMBED_PER_BUSINESS = { maxAttempts: 60, windowSeconds: 3600 };
 
-async function publicEmbedLimit(supabase: any, userId: string, ip: string) {
+async function publicEmbedLimit(supabase: any, body: any, ip: string) {
+  const userId = body.user_id;
   const perIp = await consumePublicRateLimit(supabase, { bucket: 'lead_embed_ip', key: hashRateLimitKey([userId, ip]), ...EMBED_PER_IP });
   if (!perIp.allowed) return perIp;
-  return consumePublicRateLimit(supabase, { bucket: 'lead_embed_business', key: hashRateLimitKey([userId]), ...EMBED_PER_BUSINESS });
+  const perBusiness = await consumePublicRateLimit(supabase, { bucket: 'lead_embed_business', key: hashRateLimitKey([userId]), ...EMBED_PER_BUSINESS });
+  if (perBusiness.statusCode === 429) {
+    // Real people may be turned away. Once an hour, so spam cannot flood the owner.
+    const alert = await consumePublicRateLimit(supabase, { bucket: 'lead_embed_refused_alert', key: hashRateLimitKey([userId]), maxAttempts: 1, windowSeconds: 3600 });
+    if (alert.allowed) {
+      await alertOwner(supabase, userId, 'Your website form is turning people away', [
+        `It received more than ${EMBED_PER_BUSINESS.maxAttempts} submissions in an hour, so Boltcall is refusing new ones for now. This can be spam, or a very busy hour.`,
+        'The first one refused:',
+        `Name: ${body.name || [body.first_name, body.last_name].filter(Boolean).join(' ') || 'not given'}`,
+        `Phone: ${body.phone || body.phone_number || 'not given'}`,
+        `Email: ${body.email || 'not given'}`,
+      ], { urgent: true });
+    }
+  }
+  return perBusiness;
 }
 
 const headers = {
@@ -343,7 +358,7 @@ const handler: Handler = async (event) => {
       } else {
         // Honeypot: form.js adds a hidden bc_hp field that people never fill.
         if (body.bc_hp) return { statusCode: 201, headers, body: JSON.stringify({ success: true }) };
-        const limit = await publicEmbedLimit(supabase, body.user_id, getClientIp(event.headers as Record<string, string | undefined>));
+        const limit = await publicEmbedLimit(supabase, body, getClientIp(event.headers as Record<string, string | undefined>));
         if (!limit.allowed) {
           // 429 is a real limit; anything else means the limiter itself is down.
           if (limit.statusCode !== 429) await notifyError('lead-webhook: form lead refused, rate limiter unavailable', new Error(`status ${limit.statusCode}`), { userId: body.user_id });
