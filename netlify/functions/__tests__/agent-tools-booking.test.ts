@@ -174,3 +174,38 @@ it('never reschedules a Cal.com appointment using a guessed UTC offset', async (
  expect(fetch).not.toHaveBeenCalled();
 });
 afterAll(() => { delete process.env.CALCOM_API_KEY; });
+it('alerts the owner when the calendar does not confirm, because the caller is told the team will check', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ state.booking = {};
+ await invoke(legacy());
+ expect(alertOwner).toHaveBeenCalledWith(expect.anything(), 'test-owner', 'Booking not confirmed: Alec Test', expect.any(Array), { urgent: true });
+});
+it('alerts the owner when Google Calendar cannot be read, instead of ending the booking silently', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ state.google = true;
+ vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) })));
+ await invoke(legacy());
+ expect(alertOwner).toHaveBeenCalledTimes(1);
+});
+it('does not alert the owner for a confirmed booking', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ await invoke(legacy());
+ expect(alertOwner).not.toHaveBeenCalled();
+});
+it.each([
+ ['cancel_appointment', 'Cancellation not confirmed', {}],
+ ['reschedule_appointment', 'Reschedule not confirmed', { new_date: '2026-10-21', new_time: '10:00', new_start: '2026-10-21T10:00:00-05:00', timezone: 'America/Chicago' }],
+])('%s that fails tells the owner, not only the caller', async (name, subject, extra) => {
+ const { alertOwner } = await import('../_shared/notify');
+ for (const google of [true, false]) {
+  vi.mocked(alertOwner).mockClear();
+  state.google = google;
+  state.appointments = [{ cal_booking_id: 'uid-1', raw_webhook: { booked_via: 'cal.com' } }];
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
+  await invoke({ name, call_id: 'test-call', agent_id: 'agent-test', arguments: { name: 'Alec Test', email: 'alec@example.invalid', ...extra } });
+  expect(alertOwner).toHaveBeenCalledWith(expect.anything(), 'test-owner', `${subject}: Alec Test`, expect.any(Array), { urgent: true });
+ }
+});

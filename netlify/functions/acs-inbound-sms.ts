@@ -2,8 +2,9 @@ import { Handler, HandlerEvent } from '@netlify/functions';
 import { maskPhone } from './_shared/redact-secrets';
 import { createClient } from '@supabase/supabase-js';
 import * as crypto from 'crypto';
-import { notifyError } from './_shared/notify';
+import { alertOwner, notifyError } from './_shared/notify';
 import { withLegacyHandler } from './_shared/runtime-compat';
+import { isOptIn, isOptOut, recordOptOut, removeOptOut } from './_shared/sms-optout';
 import { isLocalDev } from './_shared/prod-detect';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
@@ -103,12 +104,18 @@ const handler: Handler = async (event) => {
     console.log(`[acs-inbound-sms] From: ${maskPhone(from)}, To: ${to}`);
 
     try {
+      // Before anything that can fail: a STOP is keyed by the sender alone.
+      if (isOptOut(body)) await recordOptOut(supabase, from, null, 'acs-inbound-sms');
+      if (isOptIn(body)) await removeOptOut(supabase, from, 'acs-inbound-sms');
+
       // Look up which user owns the receiving phone number
-      const { data: phoneRow } = await supabase
+      const { data: phoneRow, error: phoneError } = await supabase
         .from('phone_numbers')
         .select('user_id, workspace_id')
         .eq('phone_number', to)
         .single();
+      // PGRST116 = no such number. Anything else means we could not check.
+      if (phoneError && phoneError.code !== 'PGRST116') throw new Error(`Number lookup failed: ${phoneError.message}`);
 
       const userId = phoneRow?.user_id || null;
       const workspaceId = phoneRow?.workspace_id || null;
@@ -131,15 +138,28 @@ const handler: Handler = async (event) => {
         .select('id')
         .single();
 
+      if (isOptOut(body) || isOptIn(body)) {
+        if (insertError) await notifyError('acs-inbound-sms: Insert failed', insertError, { from, to });
+        continue; // no AI reply, no appointment change
+      }
+
       if (insertError) {
         console.error('[acs-inbound-sms] Insert failed:', insertError);
         await notifyError('acs-inbound-sms: Insert failed', insertError, { from, to });
+        if (userId) {
+          await alertOwner(supabase, userId, `Text from ${from} was not answered`, [
+            'Boltcall could not save this text, so it did not reply.',
+            `From: ${from}`,
+            `Message: ${body}`,
+            'Please reply yourself as soon as you can.',
+          ], { urgent: true });
+        }
         continue;
       }
 
       // Appointment confirm/cancel keyword detection
       const lower = body.toLowerCase().trim();
-      const isCancel = /^(no|cancel|n|stop|2)$/i.test(lower);
+      const isCancel = /^(no|cancel|n|2)$/i.test(lower);
 
       if (userId && isCancel) {
         const { data: appt } = await supabase
@@ -166,7 +186,7 @@ const handler: Handler = async (event) => {
         }
       }
 
-      // Trigger AI auto-reply (fire-and-forget)
+      // Trigger AI auto-reply. Awaited: Netlify freezes the function once it returns.
       if (userId && insertedMsg?.id) {
         const { data: smsSettings } = await supabase
           .from('sms_settings')
@@ -177,7 +197,7 @@ const handler: Handler = async (event) => {
         if (smsSettings?.is_enabled !== false) {
           const siteUrl = process.env.URL || process.env.DEPLOY_URL || '';
           if (siteUrl) {
-            fetch(`${siteUrl}/.netlify/functions/sms-ai-responder`, {
+            await fetch(`${siteUrl}/.netlify/functions/sms-ai-responder`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -186,6 +206,9 @@ const handler: Handler = async (event) => {
                   : {}),
               },
               body: JSON.stringify({ messageId: insertedMsg.id, userId, action: 'generate' }),
+              signal: AbortSignal.timeout(10_000),
+            }).then(async (res) => {
+              if (!res.ok) await notifyError('acs-inbound-sms: AI responder refused the text', `HTTP ${res.status}`, { messageId: insertedMsg.id, userId });
             }).catch(err => {
               console.error('[acs-inbound-sms] Failed to trigger AI responder:', err);
             });

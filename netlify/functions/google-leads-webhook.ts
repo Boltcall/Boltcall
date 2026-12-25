@@ -340,7 +340,6 @@ const handler: Handler = async (event) => {
         supabase,
         retellApiKey,
         retellFactory: retellApiKey ? () => new Retell({ apiKey: retellApiKey }) : undefined,
-        awaitFirstTouch: false,
         fireWebhooks,
         syncCrm: buildSyncCrm(),
       },

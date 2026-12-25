@@ -57,7 +57,7 @@ describe('first touch gates', () => {
     expect(out.warnings).toContain('quiet_hours_deferred');
     expect(h.writes.scheduled_messages[0]).toMatchObject({
       channel: 'call',
-      recipient_phone: '(555) 111-2222',
+      recipient_phone: '+15551112222',
       scheduled_for: '2026-07-12T12:00:00.000Z', // 08:00 EDT
       metadata: expect.objectContaining({ agent_id: 'agent-1', lead_id: 'lead-new' }),
     });
@@ -96,5 +96,14 @@ describe('first touch gates', () => {
     const out = await handleInboundLead({ body: lead, source: 'website_form' }, deps(h.supabase, NOON_ET));
     expect(fetch).not.toHaveBeenCalled();
     expect(out.warnings).toContain('owner_alert_not_sent');
+  });
+
+  it('dials in E.164 however the lead typed the number, with a short timeout and no redial', async () => {
+    const h = makeSupabase();
+    await handleInboundLead({ body: lead, source: 'website_form' }, deps(h.supabase, NOON_ET));
+    expect(retell.call.createPhoneCall).toHaveBeenCalledWith(
+      expect.objectContaining({ to_number: '+15551112222' }),
+      { timeout: 8000, maxRetries: 0 },
+    );
   });
 });

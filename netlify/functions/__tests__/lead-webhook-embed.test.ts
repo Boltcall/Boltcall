@@ -2,14 +2,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const limitMock = vi.hoisted(() => vi.fn(async () => ({ allowed: true, statusCode: 200 })));
 const handleInboundLeadMock = vi.hoisted(() => vi.fn(async () => ({ status: 'created', lead: { id: 'lead-1' }, warnings: [] })));
-const supabase = vi.hoisted(() => ({
-  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { user_id: 'u' }, error: null }) }) }) }),
-}));
+const notifyErrorMock = vi.hoisted(() => vi.fn());
+const alertOwnerMock = vi.hoisted(() => vi.fn());
+const profile = vi.hoisted(() => ({ result: { data: { user_id: 'u' }, error: null } as any }));
+const supabase = vi.hoisted(() => {
+  const q: any = { select: () => q, eq: () => q, limit: () => q, maybeSingle: async () => profile.result };
+  return { from: () => q };
+});
 
 vi.mock('../_shared/token-utils', () => ({ getSupabase: () => supabase, getServiceSupabase: () => supabase }));
 vi.mock('../_shared/validate-api-key', () => ({ authenticateApiKey: async () => ({ hasKey: false }) }));
 vi.mock('../_shared/lead-response-service', () => ({ handleInboundLead: handleInboundLeadMock }));
-vi.mock('../_shared/notify', () => ({ notifyError: vi.fn() }));
+vi.mock('../_shared/notify', () => ({ notifyError: notifyErrorMock, alertOwner: alertOwnerMock }));
 vi.mock('../_shared/public-rate-limit', async (orig) => ({ ...(await orig<object>()), consumePublicRateLimit: limitMock }));
 
 const USER = '5485345c-7241-45f6-a7ce-dfc72a684a0c';
@@ -44,6 +48,18 @@ describe('lead-webhook public embed (form.js)', () => {
     expect(handleInboundLeadMock).not.toHaveBeenCalled();
   });
 
+  it('over the business limit, tells the owner who was refused, once an hour', async () => {
+    const refused = { allowed: false, statusCode: 429, retryAfterSeconds: 60 } as any;
+    const ok = { allowed: true, statusCode: 200 };
+    const { testHandler } = await import('../lead-webhook');
+    limitMock.mockResolvedValueOnce(ok).mockResolvedValueOnce(refused).mockResolvedValueOnce(ok);
+    expect((await testHandler(post({ name: 'Dana', phone: '5125550100' }), {} as any)).statusCode).toBe(429);
+    limitMock.mockResolvedValueOnce(ok).mockResolvedValueOnce(refused).mockResolvedValueOnce(refused);
+    await testHandler(post({ name: 'Eli', phone: '5125550101' }), {} as any);
+    expect(alertOwnerMock).toHaveBeenCalledTimes(1);
+    expect(alertOwnerMock.mock.calls[0][3].join(' ')).toContain('5125550100');
+  });
+
   it('drops honeypot submissions silently', async () => {
     const { testHandler } = await import('../lead-webhook');
     const res = await testHandler(post({ email: 'a@example.com', bc_hp: 'spam' }), {} as any);
@@ -56,5 +72,14 @@ describe('lead-webhook public embed (form.js)', () => {
     expect((await testHandler(post({ email: 'a@example.com', webhookSecret: 'nope' }), {} as any)).statusCode).toBe(401);
     expect((await testHandler(post({ email: 'a@example.com', webhookSecret: 'server-secret' }), {} as any)).statusCode).toBe(201);
     expect(limitMock).not.toHaveBeenCalled();
+  });
+
+  it('reports a database error as a server error, not as an unknown business', async () => {
+    profile.result = { data: null, error: { message: 'connection reset' } };
+    const { testHandler } = await import('../lead-webhook');
+    const res = await testHandler(post({ email: 'a@example.com' }), {} as any);
+    profile.result = { data: { user_id: 'u' }, error: null };
+    expect(res.statusCode).toBe(500);
+    expect(notifyErrorMock).toHaveBeenCalled();
   });
 });

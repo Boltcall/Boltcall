@@ -1,7 +1,7 @@
 import { isWithinBusinessHours } from './_shared/business-hours';
 import { Handler } from '@netlify/functions';
 import { getServiceSupabase, deductTokens, TOKEN_COSTS } from './_shared/token-utils';
-import { notifyError, notifyInfo } from './_shared/notify';
+import { alertOwner, notifyError, notifyInfo } from './_shared/notify';
 import { chatCompletion } from './_shared/azure-ai';
 import { buildAgentContext } from './_shared/agent-context';
 import { withLegacyHandler } from './_shared/runtime-compat';
@@ -32,7 +32,7 @@ function buildThreadId(phone1: string, phone2: string): string {
   return `${sorted[0]}_${sorted[1]}`;
 }
 
-async function callWhatsappSend(userId: string, to: string, body: string): Promise<{ success: boolean; wa_message_id?: string; error?: string }> {
+async function callWhatsappSend(userId: string, to: string, body: string, qualification?: object): Promise<{ success: boolean; wa_message_id?: string; error?: string }> {
   try {
     const sendUrl = (process.env.URL || '') + '/.netlify/functions/whatsapp-send';
     const res = await fetch(sendUrl, {
@@ -41,7 +41,7 @@ async function callWhatsappSend(userId: string, to: string, body: string): Promi
         'Content-Type': 'application/json',
         'x-internal-secret': process.env.INTERNAL_API_SECRET || process.env.INTERNAL_WEBHOOK_SECRET || '',
       },
-      body: JSON.stringify({ userId, to, body }),
+      body: JSON.stringify({ userId, to, body, qualification }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { success: false, error: data?.error || `HTTP ${res.status}` };
@@ -152,15 +152,38 @@ const handler: Handler = async (event) => {
       };
     }
 
+    // Nobody answered: the owner has to. Regenerate is the owner clicking, so they already know.
+    const alertUnanswered = async (why: string) => {
+      if (action === 'regenerate') return;
+      const sent = await alertOwner(supabase, userId, `WhatsApp from ${message.from_number} was not answered`, [
+        why,
+        `From: ${message.from_number}`,
+        `Message: ${message.body}`,
+        'Please reply yourself: https://boltcall.org/dashboard/whatsapp',
+      ], { urgent: true });
+      if (!sent) await notifyError('whatsapp-ai-responder: unanswered message, owner alert not sent', why, { messageId, userId });
+    };
+    const alertDraftWaiting = async (draft: string) => {
+      if (action === 'regenerate') return;
+      await alertOwner(supabase, userId, `WhatsApp from ${message.from_number} is waiting for your approval`, [
+        `Message: ${message.body}`,
+        `Draft reply: ${draft || 'none, please write one'}`,
+        'Nothing is sent until you approve it: https://boltcall.org/dashboard/whatsapp',
+      ]);
+    };
+
     const threadId = message.thread_id || buildThreadId(message.from_number, message.to_number);
 
     // 2. Load thread history (last 10 messages same thread_id)
-    const { data: history } = await supabase
+    const { data: newestFirst } = await supabase
       .from('whatsapp_conversations')
       .select('direction, from_number, body, created_at, qualification')
       .eq('thread_id', threadId)
-      .order('created_at', { ascending: true })
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
       .limit(10);
+    // Newest 10, read oldest to newest: a long thread must not hide the latest message.
+    const history = (newestFirst || []).reverse();
 
     // 3. Load WhatsApp settings
     const { data: settings } = await supabase
@@ -191,7 +214,13 @@ const handler: Handler = async (event) => {
         .eq('id', messageId);
 
       if (waSettings.auto_reply_enabled) {
-        await callWhatsappSend(userId, message.from_number, outOfHoursMsg);
+        const sendResult = await callWhatsappSend(userId, message.from_number, outOfHoursMsg);
+        if (!sendResult.success) {
+          await supabase.from('whatsapp_conversations').update({ ai_draft_status: 'pending' }).eq('id', messageId);
+          await alertUnanswered('Boltcall could not send your closed-hours reply.');
+        }
+      } else {
+        await alertDraftWaiting(outOfHoursMsg);
       }
 
       return {
@@ -202,8 +231,18 @@ const handler: Handler = async (event) => {
     }
 
     // 5. Check max AI messages limit
-    const aiMessageCount = (history || []).filter((h) => h.direction === 'outbound' && h.qualification).length;
-    if (aiMessageCount >= (waSettings.max_ai_messages_per_conversation || 5)) {
+    // A thread never ends, so "conversation" here is the last 24 hours. Otherwise a
+    // returning customer would never be answered again.
+    const { count: aiMessageCount } = await supabase
+      .from('whatsapp_conversations')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', threadId)
+      .eq('user_id', userId)
+      .eq('direction', 'outbound')
+      .not('qualification', 'is', null)
+      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+    if (action !== 'regenerate' && (aiMessageCount || 0) >= (waSettings.max_ai_messages_per_conversation || 5)) {
+      await alertUnanswered('Boltcall reached your limit of automatic replies for this conversation, so it did not answer.');
       return {
         statusCode: 200,
         headers: CORS_HEADERS,
@@ -304,6 +343,7 @@ Generate a reply to the latest customer message and qualify the lead.`;
     } catch (aiErr: any) {
       const detail = aiErr?.message || String(aiErr);
       console.error('[whatsapp-ai-responder] AI error:', detail);
+      await alertUnanswered('Boltcall could not write a reply, so nothing was sent.');
       return {
         statusCode: 500,
         headers: CORS_HEADERS,
@@ -348,18 +388,20 @@ Generate a reply to the latest customer message and qualify the lead.`;
 
     // 11. If auto-reply, send immediately
     if (waSettings.auto_reply_enabled && replyText) {
-      const sendResult = await callWhatsappSend(userId, message.from_number, replyText);
+      const sendResult = await callWhatsappSend(userId, message.from_number, replyText, qualification);
       if (!sendResult.success) {
         console.error('[whatsapp-ai-responder] Auto-send failed:', sendResult.error);
         await supabase
           .from('whatsapp_conversations')
           .update({ ai_draft_status: 'pending' })
           .eq('id', messageId);
+        await alertUnanswered(`Boltcall wrote a reply, but it could not be sent. The draft: ${replyText}`);
       } else {
         await notifyInfo(`WhatsApp auto-reply sent to ${message.from_number} — intent: ${qualification.intent} (${qualification.score}/100)`);
       }
-    } else if (qualification.intent === 'booking' || qualification.score >= 70) {
-      await notifyInfo(`Hot WhatsApp lead — draft ready. From: ${message.from_number} | Intent: ${qualification.intent} (${qualification.score}/100)`);
+    } else if (qualification.intent !== 'spam') {
+      await alertDraftWaiting(replyText);
+      if (qualification.intent === 'booking' || qualification.score >= 70) await notifyInfo(`Hot WhatsApp lead — draft ready. From: ${message.from_number} | Intent: ${qualification.intent} (${qualification.score}/100)`);
     }
 
     // 12. Deduct tokens for AI draft generation

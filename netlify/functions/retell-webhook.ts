@@ -452,12 +452,17 @@ const handler: Handler = async (event) => {
           console.warn('[retell-webhook] Rejecting malformed agent_id in completed-call path:', agentId);
           return { statusCode: 200, headers, body: JSON.stringify({ ok: true, skipped: true, reason: 'invalid_agent_id' }) };
         }
-        const { data: agentOwner } = await supabaseForWebhook
+        const { data: agentOwner, error: ownerError } = await supabaseForWebhook
           .from('agents')
           .select('user_id')
           .or(buildAgentOwnerOrFilter(safeAgentId))
           .limit(1)
           .maybeSingle();
+        // Nothing is saved yet, so a 500 is safe: Retell sends the call again.
+        if (ownerError) throw new Error(`Agent owner lookup failed: ${ownerError.message}`);
+        if (!agentOwner && !isOutbound && contactPhone) {
+          await notifyError('retell-webhook: Agent owner not found (answered call)', 'No matching agent row', { agentId, callId: call.call_id });
+        }
         if (agentOwner?.user_id) {
           // Lead answered — cancel any active no-answer follow-up enrollments for this number
           const answeredPhone = isOutbound ? call.to_number : call.from_number;
@@ -594,9 +599,10 @@ const handler: Handler = async (event) => {
       .limit(1)
       .maybeSingle();
 
-    if (agentError || !agentRow) {
-      console.error('[retell-webhook] Could not find agent owner for', agentId, agentError);
-      await notifyError('retell-webhook: Agent owner not found (missed call)', agentError || 'No matching agent row', {
+    if (agentError) throw new Error(`Agent owner lookup failed: ${agentError.message}`);
+    if (!agentRow) {
+      console.error('[retell-webhook] Could not find agent owner for', agentId);
+      await notifyError('retell-webhook: Agent owner not found (missed call)', 'No matching agent row', {
         agentId, callerPhone: callerPhone || 'unknown', callId: call.call_id, callStatus: call.call_status,
       });
       return {
@@ -607,6 +613,21 @@ const handler: Handler = async (event) => {
     }
 
     const userId = agentRow.user_id;
+
+    // No automatic text goes out on these paths, so a person has to follow up.
+    // call_analyzed repeats call_ended for the same call: alert on the first only.
+    const alertOwnerOfMissedCall = async () => {
+      if (payload.event === 'call_analyzed') return;
+      const sent = await alertOwner(supabase, userId, `Missed call: ${callerPhone}`, [
+        isOutbound
+          ? 'Boltcall called this lead, but they did not answer. No automatic text was sent.'
+          : 'This caller hung up before Boltcall could help them. No automatic text was sent.',
+        `Phone: ${callerPhone}`,
+        'Please call them back as soon as you can.',
+        'Open it in Boltcall: https://boltcall.org/dashboard/leads',
+      ]);
+      if (!sent) console.warn('[retell-webhook] Missed-call owner alert not sent', call.call_id);
+    };
 
     // Step 2: Check missed call config
     const { data: featureRow } = await supabase
@@ -891,6 +912,7 @@ const handler: Handler = async (event) => {
 
     if (!textbackEnabled) {
       console.log('[retell-webhook] Missed call text-back not enabled for user', userId);
+      await alertOwnerOfMissedCall();
       return {
         statusCode: 200,
         headers,
@@ -986,6 +1008,7 @@ const handler: Handler = async (event) => {
       await notifyError('retell-webhook: Text-back scheduling failed', msgError, {
         callerPhone, userId, callId: call.call_id, delayMinutes,
       });
+      await alertOwnerOfMissedCall();
       return {
         statusCode: 200,
         headers,
