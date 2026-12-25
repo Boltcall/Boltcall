@@ -10,7 +10,7 @@ import {
 
   Search, Globe, BarChart3, AlertCircle, Loader, Mail,
 
-  FileText, Bot, Shield, Sparkles, CheckCircle2, Loader2,
+  FileText, Bot, Shield, Sparkles, CheckCircle2,
 
 } from 'lucide-react';
 
@@ -30,24 +30,6 @@ import { useSchemaInjector } from '../hooks/useSchemaInjector';
 import { getStoredAttributionUid } from '../hooks/useAttributionCapture';
 
 
-
-// ── Loading step messages ──
-
-const loadingSteps = [
-
-  { icon: Globe, text: 'Crawling your website...' },
-
-  { icon: Search, text: 'Analyzing on-page SEO...' },
-
-  { icon: Shield, text: 'Checking technical SEO...' },
-
-  { icon: Bot, text: 'Evaluating AEO readiness...' },
-
-  { icon: Sparkles, text: 'AI writing your report...' },
-
-  { icon: FileText, text: 'Generating branded PDF...' },
-
-];
 
 const aeoLaunchPhases = [
   {
@@ -144,7 +126,7 @@ const SEOAuditPDF: React.FC = () => {
           name: 'How quickly will I receive my SEO audit PDF?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Your SEO and AEO audit PDF is generated in 2–3 minutes after you enter your website URL. The report is sent to your email and also available for immediate download.',
+            text: 'Your SEO and AEO audit PDF arrives by email within 2 business days.',
           },
         },
         {
@@ -164,7 +146,7 @@ const SEOAuditPDF: React.FC = () => {
       url: 'https://boltcall.org/seo-aeo-audit',
       applicationCategory: 'BusinessApplication',
       isAccessibleForFree: true,
-      description: 'Free SEO and AEO audit tool that analyzes your website and generates a branded PDF report with scores, keyword insights, and action items.',
+      description: 'Request a free SEO and AEO audit of your website. A branded PDF report with scores, keyword insights, and action items arrives by email within 2 business days.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ]);
@@ -177,8 +159,6 @@ const SEOAuditPDF: React.FC = () => {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const [loadingStepIndex, setLoadingStepIndex] = useState(0);
-
   const [error, setError] = useState('');
 
 
@@ -189,7 +169,7 @@ const SEOAuditPDF: React.FC = () => {
 
     updateMetaDescription(
 
-      'Enter your URL for a free SEO and AEO (AI Engine Optimization) audit. Get a branded PDF report with scores, keyword rankings, and an action plan.'
+      'Request a free SEO and AEO (AI Engine Optimization) audit. A branded PDF report with scores, keyword rankings, and an action plan arrives by email within 2 business days.'
 
     );
 
@@ -229,7 +209,7 @@ const SEOAuditPDF: React.FC = () => {
 
         name: 'Free SEO & AEO Audit',
 
-        description: 'A free SEO and AEO (AI Engine Optimization) audit tool that analyzes your website and delivers a branded PDF report with scores, keyword rankings, and a prioritized action plan.',
+        description: 'A free SEO and AEO (AI Engine Optimization) audit of your website. A branded PDF report with scores, keyword rankings, and a prioritized action plan arrives by email within 2 business days.',
 
         url: '/seo-aeo-audit',
 
@@ -257,36 +237,6 @@ const SEOAuditPDF: React.FC = () => {
     };
 
   }, []);
-
-
-
-  // Animate loading steps
-
-  useEffect(() => {
-
-    if (!isAnalyzing) return;
-
-    const interval = setInterval(() => {
-
-      setLoadingStepIndex((prev) => {
-
-        if (prev >= loadingSteps.length - 1) {
-
-          clearInterval(interval);
-
-          return prev;
-
-        }
-
-        return prev + 1;
-
-      });
-
-    }, 4000);
-
-    return () => clearInterval(interval);
-
-  }, [isAnalyzing]);
 
 
 
@@ -372,8 +322,6 @@ const SEOAuditPDF: React.FC = () => {
 
     setIsAnalyzing(true);
 
-    setLoadingStepIndex(0);
-
 
 
     try {
@@ -390,10 +338,6 @@ const SEOAuditPDF: React.FC = () => {
 
 
 
-      // Brief pause so loading animation feels complete
-
-      await new Promise((r) => setTimeout(r, 2000));
-
       navigate('/seo-aeo-audit/thank-you');
 
     } catch (err) {
@@ -407,186 +351,6 @@ const SEOAuditPDF: React.FC = () => {
   };
 
 
-
-  // ── Loading screen ──
-
-  if (isAnalyzing) {
-
-    return (
-
-      <div className="min-h-screen bg-white">
-
-        <GiveawayBar />
-
-        <Header />
-
-        <section className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
-
-          <div className="max-w-md mx-auto text-center">
-
-            <motion.div
-
-              initial={{ opacity: 0, scale: 0.9 }}
-
-              animate={{ opacity: 1, scale: 1 }}
-
-              transition={{ duration: 0.5 }}
-
-            >
-
-              <div className="flex justify-center mb-8">
-
-                <motion.div
-
-                  animate={{ rotate: 360 }}
-
-                  transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-
-                >
-
-                  <Loader2 className="w-16 h-16 text-blue-600" />
-
-                </motion.div>
-
-              </div>
-
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">
-
-                Generating Your SEO & AEO Report...
-
-              </h2>
-
-              <p className="text-gray-500 mb-10">
-
-                Our AI is analyzing your website right now. This takes 2-3 minutes.
-
-              </p>
-
-
-
-              <div className="space-y-3 text-left">
-
-                {loadingSteps.map((step, idx) => {
-
-                  const Icon = step.icon;
-
-                  const isDone = idx < loadingStepIndex;
-
-                  const isActive = idx === loadingStepIndex;
-
-                  return (
-
-                    <motion.div
-
-                      key={idx}
-
-                      initial={{ opacity: 0, x: -10 }}
-
-                      animate={{
-
-                        opacity: idx <= loadingStepIndex ? 1 : 0.3,
-
-                        x: 0,
-
-                      }}
-
-                      transition={{ delay: idx * 0.1, duration: 0.3 }}
-
-                      className={`flex items-center gap-3 p-3 rounded-lg ${
-
-                        isActive
-
-                          ? 'bg-blue-50 border border-blue-200'
-
-                          : isDone
-
-                          ? 'bg-green-50'
-
-                          : 'bg-gray-50'
-
-                      }`}
-
-                    >
-
-                      {isDone ? (
-
-                        <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
-
-                      ) : isActive ? (
-
-                        <motion.div
-
-                          animate={{ rotate: 360 }}
-
-                          transition={{
-
-                            duration: 1,
-
-                            repeat: Infinity,
-
-                            ease: 'linear',
-
-                          }}
-
-                        >
-
-                          <Loader2 className="w-5 h-5 text-blue-600 flex-shrink-0" />
-
-                        </motion.div>
-
-                      ) : (
-
-                        <Icon className="w-5 h-5 text-gray-300 flex-shrink-0" />
-
-                      )}
-
-                      <span
-
-                        className={`text-sm font-medium ${
-
-                          isActive
-
-                            ? 'text-blue-700'
-
-                            : isDone
-
-                            ? 'text-green-700'
-
-                            : 'text-gray-400'
-
-                        }`}
-
-                      >
-
-                        {step.text}
-
-                      </span>
-
-                    </motion.div>
-
-                  );
-
-                })}
-
-              </div>
-
-            </motion.div>
-
-          </div>
-
-        </section>
-
-      <Footer />
-
-      </div>
-
-    );
-
-  }
-
-
-
-  // ── Main form ──
 
   return (
 
@@ -712,7 +476,7 @@ const SEOAuditPDF: React.FC = () => {
 
             { icon: BarChart3, label: 'Unlock Rich Results', desc: 'Structured data that wins more clicks from search' },
 
-            { icon: Sparkles, label: 'Expert Insights, Instantly', desc: 'AI analysis of exactly what to fix first' },
+            { icon: Sparkles, label: 'Expert Insights', desc: 'Clear notes on exactly what to fix first' },
 
             { icon: FileText, label: 'A Clear Growth Roadmap', desc: 'Week-by-week steps to measurably improve rankings' },
 
@@ -810,10 +574,6 @@ const SEOAuditPDF: React.FC = () => {
 
               AEO readiness indicators like FAQ schema, conversational content structure, and entity markup.
 
-              Most businesses discover 8 to 15 fixable issues they were unaware of — and fixing even half
-
-              of them typically moves the revenue needle within 60 to 90 days.
-
             </p>
 
           </div>
@@ -828,15 +588,15 @@ const SEOAuditPDF: React.FC = () => {
 
                 title: 'Step 1: Enter Your URL',
 
-                desc: 'We crawl your website the same way Google and AI engines do — analyzing every page, heading, link, and metadata tag in real time.',
+                desc: 'We review the website you enter, including its pages, headings, links, and metadata.',
 
               },
 
               {
 
-                title: 'Step 2: AI Writes Your Report',
+                title: 'Step 2: We Prepare Your Report',
 
-                desc: 'Our AI cross-references your site data against 30 ranking factors and writes a plain-English analysis with specific, actionable recommendations.',
+                desc: 'We check your site against 30 ranking factors and write a plain-English analysis with specific, actionable recommendations.',
 
               },
 
@@ -844,7 +604,7 @@ const SEOAuditPDF: React.FC = () => {
 
                 title: 'Step 3: Get Your PDF',
 
-                desc: 'A branded 6-page PDF arrives in your inbox within minutes — with a priority action plan ranked by potential traffic impact so you know exactly where to start.',
+                desc: 'A branded 6-page PDF arrives by email within 2 business days, with a priority action plan ranked by potential traffic impact so you know exactly where to start.',
 
               },
 
@@ -892,7 +652,7 @@ const SEOAuditPDF: React.FC = () => {
 
             <p className="text-sm text-gray-500 mb-6 text-center">
 
-              Enter your website URL and we'll deliver a PDF to your inbox
+              Enter your website URL and we'll email you a PDF within 2 business days
 
             </p>
 
@@ -1036,7 +796,7 @@ const SEOAuditPDF: React.FC = () => {
 
                     <Loader className="w-5 h-5 animate-spin" />
 
-                    Analyzing...
+                    Sending...
 
                   </>
 
@@ -1046,7 +806,7 @@ const SEOAuditPDF: React.FC = () => {
 
                     <FileText className="w-5 h-5" />
 
-                    Generate My Free Report
+                    Request My Free Report
 
                   </>
 
@@ -1058,7 +818,7 @@ const SEOAuditPDF: React.FC = () => {
 
               <p className="text-xs text-center text-gray-400">
 
-                Free · No credit card · Report delivered in ~5 minutes
+                Free · No credit card · Report by email within 2 business days
 
               </p>
 
@@ -1211,7 +971,7 @@ const SEOAuditPDF: React.FC = () => {
 
             <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" /><span>Built for law firms</span></div>
 
-            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" /><span>PDF report delivered in ~5 minutes</span></div>
+            <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" /><span>PDF report by email within 2 business days</span></div>
 
             <div className="flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" /><span>Your data is never sold or shared</span></div>
 
@@ -1285,7 +1045,7 @@ const SEOAuditPDF: React.FC = () => {
 
               q: 'How long does it take to get the report?',
 
-              a: 'The PDF report is typically delivered within 24–48 business hours via email.',
+              a: 'The PDF report arrives by email within 2 business days.',
 
             },
 

@@ -10,9 +10,9 @@ import { CAL_BOOKING_URL } from './BookCall';
 
 const SEOAuditPDFThankYou: React.FC = () => {
   useEffect(() => {
-    document.title = 'Your SEO & AEO Report is Being Generated | Boltcall';
+    document.title = 'We Got Your SEO & AEO Audit Request | Boltcall';
     updateMetaDescription(
-      'Your personalized SEO & AEO Audit PDF is being generated. Check your inbox in a few minutes.'
+      'Your SEO & AEO Audit PDF will arrive by email within 2 business days.'
     );
   }, []);
 
@@ -36,11 +36,11 @@ const SEOAuditPDFThankYou: React.FC = () => {
             </div>
 
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Your Report is Being Generated!
+              We Got Your Request!
             </h1>
 
             <p className="text-lg text-gray-600 mb-8">
-              Our AI is crawling your website and building your branded PDF report. You'll receive it in your inbox within <strong>5 minutes</strong>.
+              Your branded PDF report will arrive by email within <strong>2 business days</strong>.
             </p>
 
             {/* What's in the report */}
@@ -70,7 +70,7 @@ const SEOAuditPDFThankYou: React.FC = () => {
             {/* Check email */}
             <div className="flex items-center justify-center gap-2 text-blue-600 mb-8">
               <Mail className="w-5 h-5" />
-              <span className="font-medium">Check your inbox (and spam folder)</span>
+              <span className="font-medium">Watch your inbox (and spam folder)</span>
             </div>
 
             {/* CTA */}

@@ -471,7 +471,7 @@ const PodiumAlternatives: React.FC = () => {
             <div className="bg-blue-600 rounded-2xl p-10 text-center text-white">
               <h2 className="text-3xl font-bold mb-3">Stop losing leads to slow follow-up</h2>
               <p className="text-lg text-blue-50 mb-7 max-w-2xl mx-auto">
-                Run our free Speed-to-Lead Audit and see exactly how many leads your business is losing. Two minutes, no sales call.
+                Run our free Speed-to-Lead Audit and see exactly how many leads your business is losing. Report by email within 2 business days, no sales call.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
