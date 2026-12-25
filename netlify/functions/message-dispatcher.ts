@@ -5,7 +5,7 @@ import { deductTokens, TOKEN_COSTS } from './_shared/token-utils';
 import { notifyError } from './_shared/notify';
 import { authorizeRunner } from './_shared/agency-runner-auth';
 import { withLegacyHandler } from './_shared/runtime-compat';
-import { resolveTwilioFromNumber } from './_shared/twilio-from-number';
+import { resolveTwilioFromNumber, toE164 } from './_shared/twilio-from-number';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
 const TWILIO_API_BASE = 'https://api.twilio.com/2010-04-01';
@@ -94,6 +94,36 @@ export function nextAllowedSendTime(tz: string, now: Date = new Date()): string 
   return d.toISOString();
 }
 
+type Db = ReturnType<typeof getServiceClient>;
+
+// Take a message before sending it: push its due time out only if nobody else
+// has, so overlapping runs can't both send it. If this run dies mid-send, the
+// message comes due again instead of being lost.
+const CLAIM_MS = 10 * 60_000;
+
+async function claim(supabase: Db, msg: any): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('scheduled_messages')
+    .update({ scheduled_for: new Date(Date.now() + CLAIM_MS).toISOString() })
+    .eq('id', msg.id)
+    .eq('status', 'scheduled')
+    .eq('scheduled_for', msg.scheduled_for)
+    .select('id');
+  if (error) throw new Error(`Could not claim message ${msg.id}: ${error.message}`); // the handler alerts; nothing was sent
+  return !!data?.length;
+}
+
+// An unrecorded send goes out again once its claim runs out, so try twice and alert.
+async function markSent(supabase: Db, msg: any, patch: Record<string, unknown>) {
+  const update = () => supabase
+    .from('scheduled_messages')
+    .update({ status: 'sent', sent_at: new Date().toISOString(), ...patch })
+    .eq('id', msg.id);
+  if (!(await update()).error) return;
+  const { error } = await update();
+  if (error) await notifyError('message-dispatcher: message sent but could not be marked sent, it may go out twice', error, { messageId: msg.id });
+}
+
 const handler: Handler = async (event) => {
   // Support both Netlify scheduled invocations and manual POST calls
   const isScheduled = !event.httpMethod || event.httpMethod === 'POST';
@@ -137,11 +167,13 @@ const handler: Handler = async (event) => {
     let failed = 0;
     let deferred = 0;
     let blocked = 0;
+    let held = 0; // left for a later run, or taken by another one
 
     // Batch-load opt-outs and business timezones for the SMS messages in
     // this run (one query each instead of one per message).
     const smsMessages = messages.filter((m) => m.channel === 'sms' && m.recipient_phone);
-    const smsPhones = [...new Set(smsMessages.map((m) => m.recipient_phone as string))];
+    // Opt-outs are stored as E.164; recipients are stored however they were typed.
+    const smsPhones = [...new Set(smsMessages.flatMap((m) => [m.recipient_phone as string, toE164(m.recipient_phone)]))];
     const smsUserIds = [...new Set(
       messages.filter((m) => m.channel === 'sms' || m.channel === 'call').map((m) => m.user_id).filter(Boolean)
     )];
@@ -149,7 +181,7 @@ const handler: Handler = async (event) => {
     const [optoutsRes, tzRes, locRes] = await Promise.all([
       smsPhones.length
         ? supabase.from('sms_optouts').select('phone').in('phone', smsPhones)
-        : Promise.resolve({ data: [] as { phone: string }[] }),
+        : Promise.resolve({ data: [] as { phone: string }[], error: null }),
       smsUserIds.length
         ? supabase.from('sms_settings').select('user_id, business_timezone').in('user_id', smsUserIds)
         : Promise.resolve({ data: [] as { user_id: string; business_timezone: string | null }[] }),
@@ -157,6 +189,9 @@ const handler: Handler = async (event) => {
         ? supabase.from('locations').select('user_id, timezone').in('user_id', smsUserIds).eq('is_primary', true)
         : Promise.resolve({ data: [] as { user_id: string; timezone: string | null }[] }),
     ]);
+    // Without the opt-out list we can't tell who replied STOP, so texts wait for the next run.
+    const optoutsUnknown = !!optoutsRes.error;
+    if (optoutsRes.error) await notifyError('message-dispatcher: opt-out list unavailable, texts held', optoutsRes.error);
     const optedOut = new Set((optoutsRes.data || []).map((r) => r.phone));
     const tzByUser = new Map(
       (tzRes.data || []).map((r) => [r.user_id, r.business_timezone])
@@ -168,9 +203,12 @@ const handler: Handler = async (event) => {
       userId ? pickTimezone(tzByUser.get(userId), locTzByUser.get(userId)) : pickTimezone();
 
     for (const msg of messages) {
+      if (msg.channel === 'sms' && optoutsUnknown) { held++; continue; }
+      if (!(await claim(supabase, msg))) { held++; continue; }
+
       if (msg.channel === 'sms' && msg.recipient_phone) {
         // Blocklist: catches messages queued before the recipient opted out.
-        if (optedOut.has(msg.recipient_phone)) {
+        if (optedOut.has(msg.recipient_phone) || optedOut.has(toE164(msg.recipient_phone))) {
           await supabase
             .from('scheduled_messages')
             .update({ status: 'cancelled', error: 'recipient opted out (STOP)' })
@@ -199,15 +237,10 @@ const handler: Handler = async (event) => {
 
         if ('sid' in result) {
           // Success
-          await supabase
-            .from('scheduled_messages')
-            .update({
-              status: 'sent',
-              sent_at: new Date().toISOString(),
-              twilio_sid: result.sid,
-              tokens_deducted: TOKEN_COSTS.sms_sent,
-            })
-            .eq('id', msg.id);
+          await markSent(supabase, msg, {
+            twilio_sid: result.sid,
+            tokens_deducted: TOKEN_COSTS.sms_sent,
+          });
 
           // Deduct tokens
           try {
@@ -277,14 +310,9 @@ const handler: Handler = async (event) => {
         const emailData = await emailResponse.json();
 
         if (emailResponse.ok) {
-          await supabase
-            .from('scheduled_messages')
-            .update({
-              status: 'sent',
-              sent_at: new Date().toISOString(),
-              tokens_deducted: TOKEN_COSTS.email_sent,
-            })
-            .eq('id', msg.id);
+          await markSent(supabase, msg, {
+            tokens_deducted: TOKEN_COSTS.email_sent,
+          });
 
           try {
             await deductTokens(
@@ -362,15 +390,10 @@ const handler: Handler = async (event) => {
             },
           } as unknown as Parameters<typeof retell.call.createPhoneCall>[0]);
 
-          await supabase
-            .from('scheduled_messages')
-            .update({
-              status: 'sent',
-              sent_at: new Date().toISOString(),
-              metadata: { ...msg.metadata, retell_call_id: callResp.call_id },
-              tokens_deducted: TOKEN_COSTS.outbound_call,
-            })
-            .eq('id', msg.id);
+          await markSent(supabase, msg, {
+            metadata: { ...msg.metadata, retell_call_id: callResp.call_id },
+            tokens_deducted: TOKEN_COSTS.outbound_call,
+          });
 
           try {
             await deductTokens(
@@ -415,11 +438,11 @@ const handler: Handler = async (event) => {
       }
     }
 
-    console.log(`[message-dispatcher] Processed: ${messages.length}, Sent: ${sent}, Failed: ${failed}, Deferred: ${deferred}, Blocked: ${blocked}`);
+    console.log(`[message-dispatcher] Processed: ${messages.length}, Sent: ${sent}, Failed: ${failed}, Deferred: ${deferred}, Blocked: ${blocked}, Held: ${held}`);
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ processed: messages.length, sent, failed, deferred, blocked }),
+      body: JSON.stringify({ processed: messages.length, sent, failed, deferred, blocked, held }),
     };
   } catch (err: any) {
     console.error('[message-dispatcher] Error:', err);
