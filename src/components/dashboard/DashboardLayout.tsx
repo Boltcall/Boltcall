@@ -87,7 +87,7 @@ const DashboardLayout: React.FC = () => {
   // (which fabricates 'pro' during the 7-day trial for feature-gating) — the
   // Plan/Billing page shows the raw plan too, so this must match it or "Home"
   // and "Billing" disagree about what plan the user is on.
-  const { subscription } = useSubscription();
+  const { subscription, isTrialing, trialDaysRemaining } = useSubscription();
   const rawPlanLevel = subscription?.plan_level ?? null;
   const userPlan: 'free' | 'pro' | 'elite' =
     rawPlanLevel === 'ultimate' || rawPlanLevel === 'enterprise'
@@ -874,6 +874,7 @@ const DashboardLayout: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900">{t('help.title')}</h2>
               <button
                 onClick={() => setShowHelpSidebar(false)}
+                aria-label="Close help"
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -988,10 +989,10 @@ const DashboardLayout: React.FC = () => {
               <div className="pt-4 border-t border-gray-200">
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <div className={`w-2 h-2 rounded-full ${
-                    userPlan === 'free' ? 'bg-gray-400' : 
+                    isTrialing ? 'bg-blue-500' : userPlan === 'free' ? 'bg-gray-400' : 
                     userPlan === 'pro' ? 'bg-blue-500' : 'bg-purple-500'
                   }`} />
-                  <span>{t('help.currentPlan')}: {userPlan === 'free' ? t('plan.free') : userPlan === 'pro' ? t('plan.pro') : t('plan.ultimate')}</span>
+                  <span>{t('help.currentPlan')}: {isTrialing ? `Pro trial, ${trialDaysRemaining} day${trialDaysRemaining === 1 ? '' : 's'} left` : userPlan === 'free' ? t('plan.free') : userPlan === 'pro' ? t('plan.pro') : t('plan.ultimate')}</span>
                 </div>
               </div>
             </div>
