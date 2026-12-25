@@ -32,7 +32,7 @@ function buildThreadId(phone1: string, phone2: string): string {
   return `${sorted[0]}_${sorted[1]}`;
 }
 
-async function callWhatsappSend(userId: string, to: string, body: string): Promise<{ success: boolean; wa_message_id?: string; error?: string }> {
+async function callWhatsappSend(userId: string, to: string, body: string, qualification?: object): Promise<{ success: boolean; wa_message_id?: string; error?: string }> {
   try {
     const sendUrl = (process.env.URL || '') + '/.netlify/functions/whatsapp-send';
     const res = await fetch(sendUrl, {
@@ -41,7 +41,7 @@ async function callWhatsappSend(userId: string, to: string, body: string): Promi
         'Content-Type': 'application/json',
         'x-internal-secret': process.env.INTERNAL_API_SECRET || process.env.INTERNAL_WEBHOOK_SECRET || '',
       },
-      body: JSON.stringify({ userId, to, body }),
+      body: JSON.stringify({ userId, to, body, qualification }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { success: false, error: data?.error || `HTTP ${res.status}` };
@@ -179,6 +179,7 @@ const handler: Handler = async (event) => {
       .from('whatsapp_conversations')
       .select('direction, from_number, body, created_at, qualification')
       .eq('thread_id', threadId)
+      .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(10);
     // Newest 10, read oldest to newest: a long thread must not hide the latest message.
@@ -230,8 +231,18 @@ const handler: Handler = async (event) => {
     }
 
     // 5. Check max AI messages limit
-    const aiMessageCount = (history || []).filter((h) => h.direction === 'outbound' && h.qualification).length;
-    if (aiMessageCount >= (waSettings.max_ai_messages_per_conversation || 5)) {
+    // A thread never ends, so "conversation" here is the last 24 hours. Otherwise a
+    // returning customer would never be answered again.
+    const { count: aiMessageCount } = await supabase
+      .from('whatsapp_conversations')
+      .select('id', { count: 'exact', head: true })
+      .eq('thread_id', threadId)
+      .eq('user_id', userId)
+      .eq('direction', 'outbound')
+      .not('qualification', 'is', null)
+      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+    if (action !== 'regenerate' && (aiMessageCount || 0) >= (waSettings.max_ai_messages_per_conversation || 5)) {
+      await alertUnanswered('Boltcall reached your limit of automatic replies for this conversation, so it did not answer.');
       return {
         statusCode: 200,
         headers: CORS_HEADERS,
@@ -377,7 +388,7 @@ Generate a reply to the latest customer message and qualify the lead.`;
 
     // 11. If auto-reply, send immediately
     if (waSettings.auto_reply_enabled && replyText) {
-      const sendResult = await callWhatsappSend(userId, message.from_number, replyText);
+      const sendResult = await callWhatsappSend(userId, message.from_number, replyText, qualification);
       if (!sendResult.success) {
         console.error('[whatsapp-ai-responder] Auto-send failed:', sendResult.error);
         await supabase
