@@ -5,6 +5,7 @@ import { isWithinBusinessHours } from './_shared/business-hours';
 import { chatCompletion } from './_shared/azure-ai';
 import { buildAgentContext } from './_shared/agent-context';
 import { sendAcsSms } from './_shared/acs-sdk';
+import { getOptedOut, OPTED_OUT_ERROR } from './_shared/sms-optout';
 import { requireInternalOrMatchingUser } from './_shared/user-auth';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { appendChatMessage } from './_shared/chats-sync';
@@ -334,7 +335,8 @@ async function handleApprove(supabase: any, messageId: string, userId: string) {
   }
   const sendResult = await sendSms(msg.to_number, msg.from_number, msg.ai_draft);
   if (!sendResult.success) {
-    return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Failed to send SMS' }) };
+    const optedOut = sendResult.error === OPTED_OUT_ERROR;
+    return { statusCode: optedOut ? 409 : 500, headers: CORS_HEADERS, body: JSON.stringify({ error: optedOut ? OPTED_OUT_ERROR : 'Failed to send SMS' }) };
   }
   const threadId = msg.thread_id || buildThreadId(msg.from_number, msg.to_number);
   await supabase.from('sms_conversations').insert({
@@ -353,6 +355,12 @@ async function handleApprove(supabase: any, messageId: string, userId: string) {
 
 // ACS primary, Twilio fallback
 async function sendSms(from: string, to: string, message: string): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  // A draft can be approved long after the person replied STOP.
+  try {
+    if ((await getOptedOut(getServiceSupabase(), [to])).size) return { success: false, error: OPTED_OUT_ERROR };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
   if (process.env.ACS_CONNECTION_STRING) return sendAcsSms(from, to, message);
   return sendTwilioSms(from, to, message);
 }
