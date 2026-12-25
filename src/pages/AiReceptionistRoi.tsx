@@ -917,7 +917,7 @@ const AiReceptionistRoi: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-400 mt-3 text-center">Revenue recovered assumes 30% of missed calls convert to booked jobs. Based on Boltcall customer data.</p>
+          <p className="text-xs text-gray-400 mt-3 text-center">Example figures that assume 30% of missed calls convert to booked jobs. Not customer results.</p>
         </div>
       </section>
 
