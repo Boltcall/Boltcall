@@ -42,7 +42,7 @@ const account = {
   settings: { auto_send: true, response_tone: 'professional', excluded_senders: [], daily_cap: 50 },
 };
 const json = (body: any, status = 200) => new Response(JSON.stringify(body), { status });
-const history = (ids: string[], extra = {}) => json({ historyId: '200', history: ids.map((id) => ({ messagesAdded: [{ message: { id } }] })), ...extra });
+const history = (ids: string[], extra = {}) => json({ historyId: '200', history: ids.map((id) => ({ id: `r-${id}`, messagesAdded: [{ message: { id } }] })), ...extra });
 const gmailMessage = (id: string) => json({
   id, threadId: `t-${id}`, snippet: 'I need a lawyer', internalDate: String(Date.now()),
   payload: { headers: [{ name: 'From', value: 'Dana <dana@lead.test>' }, { name: 'To', value: 'office@firm.test' }, { name: 'Subject', value: 'Help' }] },
@@ -52,7 +52,8 @@ let acc: any;
 let web: (url: string) => Response;
 let calls: string[];
 const saved = () => h.writes.filter((w) => w.table === 'email_messages' && w.op === 'upsert').map((w) => w.row.provider_message_id);
-const cursor = () => h.writes.find((w) => w.table === 'email_accounts' && w.row.sync_cursor)?.row.sync_cursor;
+const cursors = () => h.writes.filter((w) => w.table === 'email_accounts' && w.row.sync_cursor).map((w) => w.row.sync_cursor);
+const cursor = () => cursors().at(-1);
 const poll = () => (poller as any)({ headers: {} }, {});
 
 beforeEach(() => {
@@ -108,6 +109,47 @@ it('reads every page of a busy inbox before moving the cursor', async () => {
   web = (url) => url.includes('pageToken=p2') ? history(['m2']) : url.includes('/history?') ? history(['m1'], { nextPageToken: 'p2' }) : url.includes('/messages/') ? gmailMessage(url.match(/messages\/(\w+)/)![1]) : json({});
   await poll();
   expect(saved()).toEqual(['m1', 'm2']);
+});
+
+const twoPages = (second: () => Response) => (url: string) =>
+  url.includes('pageToken=p2') ? history(['m2'], { historyId: '300' })
+    : url.includes('/history?') ? history(['m1'], { nextPageToken: 'p2' })
+      : url.includes('/messages/m2') ? second()
+        : url.includes('/messages/') ? gmailMessage('m1') : json({});
+
+it('saves its place after each page, and ends at the position read with the first page', async () => {
+  web = twoPages(() => gmailMessage('m2'));
+  await poll();
+  expect(cursors()).toEqual(['r-m1', '200']);
+});
+
+it('cut off or failing on page 2, the next run starts after page 1', async () => {
+  web = twoPages(() => json({}, 503));
+  await poll();
+  expect(cursors()).toEqual(['r-m1']);
+});
+
+it('one email that can never be fetched is reported and does not block the rest', async () => {
+  web = (url) => url.includes('/history?') ? history(['m1', 'm2']) : url.includes('/messages/m1') ? json({}, 400) : url.includes('/messages/') ? gmailMessage('m2') : json({});
+  await poll();
+  expect(saved()).toEqual(['m2']);
+  expect(cursor()).toBe('200');
+  expect(n.notifyError).toHaveBeenCalledTimes(1);
+  expect(n.alertOwner).toHaveBeenCalledTimes(1);
+});
+
+it.each([401, 403, 429])('a %i on one email is temporary: it is fetched again', async (status) => {
+  web = (url) => url.includes('/history?') ? history(['m1']) : url.includes('/messages/') ? json({}, status) : json({});
+  await poll();
+  expect(cursor()).toBeUndefined();
+});
+
+it('an email the database can never accept is reported and skipped', async () => {
+  const base = h.answer;
+  h.answer = (table, c) => table === 'email_messages' && c.upsert ? { data: null, error: { code: '22P05', message: 'bad text' } } : base(table, c);
+  await poll();
+  expect(cursor()).toBe('200');
+  expect(n.alertOwner).toHaveBeenCalledTimes(1);
 });
 
 it('first sync: the cursor is read before the inbox list, so mail arriving in between is not skipped', async () => {

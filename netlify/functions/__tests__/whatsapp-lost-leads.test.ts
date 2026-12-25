@@ -11,7 +11,7 @@ const db = vi.hoisted(() => ({
         if (op === 'then') return (ok: any, bad: any) => Promise.resolve(h.answer(table, calls) ?? { data: null, error: null }).then(ok, bad);
         return (...args: any[]) => {
           calls[op] = args;
-          if (['insert', 'upsert', 'update'].includes(op)) h.writes.push({ table, op, row: args[0] });
+          if (['insert', 'upsert', 'update', 'delete'].includes(op)) h.writes.push({ table, op, row: args[0] });
           return q;
         };
       },
@@ -76,6 +76,16 @@ it('STOP is recorded in the SMS format and gets no AI reply', async () => {
   inboxAnswers();
   await receive('Stop');
   expect(h.writes).toContainEqual({ table: 'sms_optouts', op: 'upsert', row: expect.objectContaining({ phone: '+15125550100' }) });
+  expect(web).not.toHaveBeenCalled();
+});
+
+it('START undoes a STOP and gets no AI reply, like on SMS', async () => {
+  inboxAnswers();
+  let removed: any;
+  const base = h.answer;
+  h.answer = (table, c) => { if (table === 'sms_optouts' && c.delete) removed = c.eq; return base(table, c); };
+  await receive('START');
+  expect(removed).toEqual(['phone', '+15125550100']);
   expect(web).not.toHaveBeenCalled();
 });
 

@@ -7,7 +7,7 @@ import { withLegacyHandler } from './_shared/runtime-compat';
 import { isLocalDev } from './_shared/prod-detect';
 import { findOrCreateLead } from './_shared/lead-linking';
 import { internalSecretValue } from './_shared/user-auth';
-import { isOptOut, recordOptOut } from './_shared/sms-optout';
+import { isOptIn, isOptOut, recordOptOut, removeOptOut } from './_shared/sms-optout';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://puszjwovldwgitfpsnfm.supabase.co';
 
@@ -150,7 +150,9 @@ const handler: Handler = async (event) => {
           }
 
           // Same list as SMS, which stores numbers with a "+". Meta sends them without.
-          if (isOptOut(body)) await recordOptOut(supabase, `+${from.replace(/\D/g, '')}`, userId, 'whatsapp-webhook');
+          const smsNumber = `+${from.replace(/\D/g, '')}`;
+          if (isOptOut(body)) await recordOptOut(supabase, smsNumber, userId, 'whatsapp-webhook');
+          if (isOptIn(body)) await removeOptOut(supabase, smsNumber, 'whatsapp-webhook');
 
           const mediaUrls: any[] = [];
           for (const mediaType of ['image', 'video', 'audio', 'document', 'sticker']) {
@@ -202,7 +204,7 @@ const handler: Handler = async (event) => {
           // Trigger AI responder. Fire-and-forget is unreliable on Netlify
           // (Lambda freezes the execution context on return). Await with a
           // 12s timeout — Meta accepts up to 20s webhook ack time.
-          if (userId && enabled && insertedMsg?.id && !isOptOut(body)) {
+          if (userId && enabled && insertedMsg?.id && !isOptOut(body) && !isOptIn(body)) {
             const responderUrl = (process.env.URL || '') + '/.netlify/functions/whatsapp-ai-responder';
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 12000);

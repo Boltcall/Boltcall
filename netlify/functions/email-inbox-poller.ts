@@ -51,21 +51,39 @@ async function pollGmailAccount(account: EmailAccount, accessToken: string, supa
   return messagesProcessed;
 }
 
+/** Trying this email again cannot help, so it must not hold up the ones after it. */
+class PermanentError extends Error {}
+
+/** Postgres class 22 (bad data) and 23 (constraint) fail the same way every time. */
+function saveError(what: string, error: { code?: string; message: string } | null): Error {
+  const message = `${what} not saved: ${error?.message}`;
+  return /^2[23]/.test(error?.code || '') ? new PermanentError(message) : new Error(message);
+}
+
 /**
- * Runs every message, then throws if any could not be saved. The caller moves the
- * sync cursor only after this returns, so the next poll fetches the failed ones again.
+ * Runs every message, then throws if any should be tried again. The caller moves the
+ * sync cursor only after this returns, so the next poll fetches those again.
  */
-async function processAll<T>(items: Iterable<T>, processOne: (item: T) => Promise<boolean>): Promise<number> {
+async function processAll<T>(supabase: any, account: EmailAccount, items: Iterable<T>, processOne: (item: T) => Promise<boolean>): Promise<number> {
   let processed = 0;
   const errors: string[] = [];
+  const skipped: string[] = [];
   for (const item of items) {
     try {
       if (await processOne(item)) processed++;
     } catch (err) {
-      errors.push((err as Error).message);
+      (err instanceof PermanentError ? skipped : errors).push((err as Error).message);
     }
   }
   if (errors.length) throw new Error(`${errors.length} email(s) not saved, will retry: ${errors[0]}`);
+  // Reported only once the batch is done, or every retry of it would report them again.
+  if (skipped.length) {
+    await notifyError('email-inbox-poller: email skipped, it can never be saved', skipped.join('; '), { accountId: account.id, userId: account.user_id });
+    await alertOwner(supabase, account.user_id, `${skipped.length} email(s) in ${account.email_address} could not be read`, [
+      'Boltcall could not read or save them, so they were not answered.',
+      'Please check your inbox for recent emails without a reply.',
+    ], { urgent: true });
+  }
   return processed;
 }
 
@@ -90,7 +108,7 @@ async function gmailInitialSync(account: EmailAccount, accessToken: string, supa
   const listData = await listRes.json();
   const messageIds: Array<{ id: string; threadId: string }> = listData.messages || [];
 
-  const processed = await processAll(messageIds, (msg) => processGmailMessage(account, accessToken, msg.id, supabase));
+  const processed = await processAll(supabase, account, messageIds, (msg) => processGmailMessage(account, accessToken, msg.id, supabase));
 
   await supabase
     .from('email_accounts')
@@ -101,15 +119,15 @@ async function gmailInitialSync(account: EmailAccount, accessToken: string, supa
 }
 
 async function gmailIncrementalSync(account: EmailAccount, accessToken: string, supabase: any): Promise<number> {
-  const messageIds = new Set<string>();
-  let newHistoryId: string | undefined;
+  let mailboxHistoryId: string | undefined;
   let pageToken = '';
+  let processed = 0;
 
-  // Every page: historyId is the whole mailbox's position, so saving it after
-  // one page would skip the messages on the others.
+  // One small page at a time, saving the position after each, so a backlog too big
+  // for one run still moves forward.
   do {
     const historyRes = await fetch(
-      `https://gmail.googleapis.com/gmail/v1/users/me/history?startHistoryId=${account.sync_cursor}&historyTypes=messageAdded&labelId=INBOX&maxResults=100${pageToken && `&pageToken=${encodeURIComponent(pageToken)}`}`,
+      `https://gmail.googleapis.com/gmail/v1/users/me/history?startHistoryId=${account.sync_cursor}&historyTypes=messageAdded&labelId=INBOX&maxResults=${MAX_MESSAGES_PER_ACCOUNT}${pageToken && `&pageToken=${encodeURIComponent(pageToken)}`}`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
 
@@ -125,24 +143,30 @@ async function gmailIncrementalSync(account: EmailAccount, accessToken: string, 
     }
 
     const historyData = await historyRes.json();
-    newHistoryId ??= historyData.historyId;
+    mailboxHistoryId ??= historyData.historyId;
 
     // Extract unique message IDs from history records
-    for (const record of historyData.history || []) {
+    const records = historyData.history || [];
+    const messageIds = new Set<string>();
+    for (const record of records) {
       for (const added of record.messagesAdded || []) {
         messageIds.add(added.message.id);
       }
     }
+    processed += await processAll(supabase, account, messageIds, (id) => processGmailMessage(account, accessToken, id, supabase));
     pageToken = historyData.nextPageToken || '';
+
+    // The response's historyId is the whole mailbox's position, so it is only safe after
+    // the last page. Until then use the last record's id: records come oldest first, and
+    // the next sync returns what comes after it.
+    const cursor = pageToken ? records.at(-1)?.id : mailboxHistoryId;
+    if (cursor) {
+      await supabase
+        .from('email_accounts')
+        .update({ sync_cursor: cursor, last_synced_at: new Date().toISOString() })
+        .eq('id', account.id);
+    }
   } while (pageToken);
-
-  const processed = await processAll(messageIds, (id) => processGmailMessage(account, accessToken, id, supabase));
-
-  // Update cursor
-  await supabase
-    .from('email_accounts')
-    .update({ sync_cursor: newHistoryId, last_synced_at: new Date().toISOString() })
-    .eq('id', account.id);
 
   return processed;
 }
@@ -155,7 +179,11 @@ async function processGmailMessage(account: EmailAccount, accessToken: string, m
   );
 
   if (msgRes.status === 404) return false; // deleted before we got to it
-  if (!msgRes.ok) throw new Error(`Gmail message fetch failed: ${msgRes.status}`);
+  if (!msgRes.ok) {
+    // Access, quota and timeout errors pass. Any other 4xx is about this one message.
+    const permanent = msgRes.status < 500 && ![401, 403, 408, 429].includes(msgRes.status);
+    throw new (permanent ? PermanentError : Error)(`Gmail message ${messageId} fetch failed: ${msgRes.status}`);
+  }
   const msg: GmailMessage = await msgRes.json();
 
   // Extract headers
@@ -252,7 +280,7 @@ async function pollOutlookAccount(account: EmailAccount, accessToken: string, su
   const data = await res.json();
   const messages = data.value || [];
 
-  const processed = await processAll(messages, async (msg: any) => {
+  const processed = await processAll(supabase, account, messages, async (msg: any) => {
     const fromEmail = msg.from?.emailAddress?.address || '';
     const fromName = msg.from?.emailAddress?.name || '';
 
@@ -376,7 +404,7 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
     .single();
 
   if (threadError || !thread) {
-    throw new Error(`Thread not saved: ${threadError?.message}`);
+    throw saveError('Thread', threadError);
   }
 
   // Insert message (ON CONFLICT DO NOTHING via unique index)
@@ -399,7 +427,7 @@ async function storeMessage(supabase: any, account: EmailAccount, msg: ParsedMes
     );
 
   if (msgError) {
-    throw new Error(`Message not saved: ${msgError.message}`);
+    throw saveError('Message', msgError);
   }
 
   // Update thread message count
