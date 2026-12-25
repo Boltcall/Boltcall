@@ -91,12 +91,12 @@ describe('KpiTile', () => {
 
   it('should render sparkline SVG when data has 2+ points', () => {
     const { container } = render(<KpiTile {...defaultProps} />);
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('polyline')).toBeInTheDocument();
   });
 
-  it('should render sparkline when data has a single point because the card backfills a fallback baseline', () => {
+  it('should not draw a trend line from a single point', () => {
     const { container } = render(<KpiTile {...defaultProps} sparkline={[5]} />);
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('polyline')).not.toBeInTheDocument();
   });
 
   it('should accept custom className', () => {
@@ -104,8 +104,8 @@ describe('KpiTile', () => {
     expect(container.firstChild).toHaveClass('my-custom-class');
   });
 
-  it('should handle zero delta', () => {
+  it('should hide a zero delta', () => {
     render(<KpiTile {...defaultProps} delta={0} />);
-    expect(screen.getByText('0.0%')).toBeInTheDocument();
+    expect(screen.queryByText('0.0%')).not.toBeInTheDocument();
   });
 });
