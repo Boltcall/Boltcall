@@ -1,7 +1,7 @@
 import { Handler } from '@netlify/functions';
 import { maskPhone } from './_shared/redact-secrets';
 import { createClient } from '@supabase/supabase-js';
-import { notifyError } from './_shared/notify';
+import { alertOwner, notifyError } from './_shared/notify';
 import { verifyTwilioSignature } from './_shared/verify-signatures';
 import { withLegacyHandler } from './_shared/runtime-compat';
 import { isLocalDev } from './_shared/prod-detect';
@@ -78,11 +78,13 @@ const handler: Handler = async (event) => {
     console.log(`[twilio-inbound-sms] From: ${maskPhone(from)}, To: ${to}`);
 
     // Look up which user owns the receiving phone number
-    const { data: phoneRow } = await supabase
+    const { data: phoneRow, error: phoneError } = await supabase
       .from('phone_numbers')
       .select('user_id, workspace_id')
       .eq('phone_number', to)
       .single();
+    // PGRST116 = no such number. Anything else means we could not check.
+    if (phoneError && phoneError.code !== 'PGRST116') throw new Error(`Number lookup failed: ${phoneError.message}`);
 
     const userId = phoneRow?.user_id || null;
     const workspaceId = phoneRow?.workspace_id || null;
@@ -118,6 +120,14 @@ const handler: Handler = async (event) => {
     if (insertError) {
       console.error('[twilio-inbound-sms] Failed to store message:', insertError);
       await notifyError('twilio-inbound-sms: Insert failed', insertError, { from, to });
+      if (userId) {
+        await alertOwner(supabase, userId, `Text from ${from} was not answered`, [
+          'Boltcall could not save this text, so it did not reply.',
+          `From: ${from}`,
+          `Message: ${body}`,
+          'Please reply yourself as soon as you can.',
+        ], { urgent: true });
+      }
     }
 
     // Dual-write into `chats` so the unified inbox (V2MessagesPage) shows
@@ -186,6 +196,8 @@ const handler: Handler = async (event) => {
       };
     }
 
+    if (!userId) await notifyError('twilio-inbound-sms: Text to a number no business owns', 'No phone_numbers row', { to });
+
     const isConfirm = /^(yes|confirm|ok|y|sure|1)$/i.test(lowerBody);
     const isCancel = /^(no|cancel|n|2)$/i.test(lowerBody);
 
@@ -217,8 +229,9 @@ const handler: Handler = async (event) => {
     }
 
     // ─── Trigger AI Auto-Reply ────────────────────────────────────
-    // Fire-and-forget: call the SMS AI responder asynchronously.
-    // We don't await this because Twilio requires a fast TwiML response.
+    // Awaited: Netlify freezes the function once it returns, so a request left
+    // in flight may never leave. Twilio waits 15s; the responder keeps running
+    // if we stop waiting at 10s, and alerts the owner itself when it fails.
     if (userId && insertedMsg?.id) {
       // Check if SMS AI is enabled for this user
       const { data: smsSettings } = await supabase
@@ -231,8 +244,7 @@ const handler: Handler = async (event) => {
         // Determine the base URL for the AI responder function
         const siteUrl = process.env.URL || process.env.DEPLOY_URL || '';
         if (siteUrl) {
-          // Fire-and-forget — don't await, don't block TwiML response
-          fetch(`${siteUrl}/.netlify/functions/sms-ai-responder`, {
+          await fetch(`${siteUrl}/.netlify/functions/sms-ai-responder`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -245,6 +257,9 @@ const handler: Handler = async (event) => {
               userId,
               action: 'generate',
             }),
+            signal: AbortSignal.timeout(10_000),
+          }).then(async (res) => {
+            if (!res.ok) await notifyError('twilio-inbound-sms: AI responder refused the text', `HTTP ${res.status}`, { messageId: insertedMsg.id, userId });
           }).catch(err => {
             console.error('[twilio-inbound-sms] Failed to trigger AI responder:', err);
           });

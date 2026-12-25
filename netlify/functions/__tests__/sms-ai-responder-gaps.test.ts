@@ -84,3 +84,26 @@ it('business-hours check respects timezone and the hours_only switch', () => {
   expect(isWithinBusinessHours({ ...s, business_timezone: 'Asia/Jerusalem' }, at)).toBe(false); // 17:00 there
   expect(isWithinBusinessHours({ ...s, business_hours_only: false }, at)).toBe(true);
 });
+
+it('AI failure: the owner is told that the text got no answer', async () => {
+  db.settings = null;
+  chatCompletion.mockRejectedValue(new Error('model down'));
+  expect((await run() as any).statusCode).toBe(500);
+  expect(alertOwner).toHaveBeenCalledWith(expect.anything(), 'u1', expect.stringContaining('+15125550100'), expect.arrayContaining([expect.stringContaining('arrested')]), { urgent: true });
+});
+
+it('send failure: the owner is told that the reply never went out', async () => {
+  db.settings = null;
+  chatCompletion.mockResolvedValue(JSON.stringify({ reply: 'Hi!', qualification: { intent: 'inquiry', score: 40, urgent: false } }));
+  sendAcsSms.mockResolvedValueOnce({ success: false, error: 'carrier rejected' } as any);
+  await run();
+  expect(alertOwner).toHaveBeenCalledTimes(1);
+  expect((alertOwner.mock.calls[0] as any[])[2]).toContain('not answered');
+});
+
+it('AI message limit reached: the owner is told to take over', async () => {
+  db.settings = { auto_reply_enabled: true, max_ai_messages_per_conversation: 0 };
+  await run();
+  expect(chatCompletion).not.toHaveBeenCalled();
+  expect(alertOwner).toHaveBeenCalledTimes(1);
+});

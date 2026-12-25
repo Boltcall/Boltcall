@@ -523,6 +523,21 @@ async function handleBookAppointment(
     return 'I need at least your name, preferred date, and time to book an appointment.';
   }
 
+  // The caller hears that the team will sort it out, so the team has to know.
+  const unconfirmed = async (message: string): Promise<string> => {
+    const sent = userId && await alertOwner(getServiceSupabase(), userId, `Booking not confirmed: ${name}`, [
+      'A caller tried to book, but Boltcall could not confirm it. Check your calendar, then call them back.',
+      `Name: ${name}`,
+      `Phone: ${phone || 'not given (see the call record)'}`,
+      `Email: ${email || 'not given'}`,
+      `Requested time: ${[date, time, args.timezone].filter(Boolean).join(' ')}`,
+      ...(service ? [`About: ${service}`] : []),
+      `What happened: ${message}`,
+    ], { urgent: true });
+    if (!sent) await notifyError('agent-tools: booking not confirmed, owner not alerted', message, { userId, callId });
+    return message;
+  };
+
   const gcal = userId ? await getGoogleCalendarForUser(userId).catch(() => null) : null;
   if (userId && !gcal && !calApiKey) return recordCallbackRequest(args, userId, callId);
 
@@ -559,9 +574,9 @@ async function handleBookAppointment(
           headers: { Authorization: `Bearer ${gcal.accessToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ timeMin: startISO, timeMax: endDate.toISOString(), timeZone: timezone, items: [{ id: calendarId }] }),
         });
-        if (!busyResponse.ok) return 'Calendar availability could not be verified. No appointment was made.';
+        if (!busyResponse.ok) return await unconfirmed('Calendar availability could not be verified. No appointment was made.');
         const busyCalendar = (await busyResponse.json()).calendars?.[calendarId];
-        if (!busyCalendar || busyCalendar.errors?.length || !Array.isArray(busyCalendar.busy)) return 'Calendar availability could not be verified. No appointment was made.';
+        if (!busyCalendar || busyCalendar.errors?.length || !Array.isArray(busyCalendar.busy)) return await unconfirmed('Calendar availability could not be verified. No appointment was made.');
         if (busyCalendar.busy.length) return 'That slot is no longer available. No appointment was made. Please choose another slot.';
 
         const gcalEvent = {
@@ -594,7 +609,7 @@ async function handleBookAppointment(
           bookedVia = 'google_calendar';
         } else {
           console.error('[agent-tools] Google Calendar booking failed:', res.status);
-          return 'The calendar did not confirm the booking. Do not book again until the team checks whether an appointment was created.';
+          return await unconfirmed('The calendar did not confirm the booking. Do not book again until the team checks whether an appointment was created.');
         }
       }
     }
@@ -625,7 +640,7 @@ async function handleBookAppointment(
 
       if (!response.ok) {
         console.error('[agent-tools] Cal.com booking error:', response.status);
-        if (response.status >= 500 || response.status === 408) return 'The calendar outcome is uncertain. Do not book again until the team checks whether an appointment was created.';
+        if (response.status >= 500 || response.status === 408) return await unconfirmed('The calendar outcome is uncertain. Do not book again until the team checks whether an appointment was created.');
         return `I wasn't able to book that time slot. It may no longer be available. Would you like to try a different time?`;
       }
 
@@ -633,15 +648,15 @@ async function handleBookAppointment(
       const booking = bookingData.status === 'success' ? bookingData.data : null;
       bookingId = booking?.uid || 'N/A';
       if (booking?.uid && booking.status === 'pending') {
-        return `Your booking request is pending host approval, reference ${booking.uid}. It is not confirmed. Do not book again; ask the team to track this request.`;
+        return await unconfirmed(`Your booking request is pending host approval, reference ${booking.uid}. It is not confirmed. Do not book again; ask the team to track this request.`);
       }
       if (booking?.status !== 'accepted') {
-        return 'The calendar did not confirm an accepted booking. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.';
+        return await unconfirmed('The calendar did not confirm an accepted booking. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.');
       }
     }
 
     if (!bookingId || bookingId === 'N/A') {
-      return 'The calendar response did not include a booking reference. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.';
+      return await unconfirmed('The calendar response did not include a booking reference. The outcome is uncertain; do not book again. Ask the team to reconcile the calendar.');
     }
 
     // Insert into Supabase
@@ -675,7 +690,7 @@ async function handleBookAppointment(
         if (appointmentError) throw new Error('Appointment storage failed');
       } catch (dbErr) {
         console.error('[agent-tools] Failed to insert appointment:', dbErr);
-        return `The calendar returned reference ${bookingId}, but local records could not be saved. Do not book again. Ask the team to reconcile this reference.`;
+        return await unconfirmed(`The calendar returned reference ${bookingId}, but local records could not be saved. Do not book again. Ask the team to reconcile this reference.`);
       }
 
       try {
@@ -692,7 +707,7 @@ async function handleBookAppointment(
         if (leadError) throw new Error('Lead storage failed');
       } catch (dbErr) {
         console.error('[agent-tools] Failed to insert lead:', dbErr);
-        return `The calendar returned reference ${bookingId}, but intake records could not be saved. Do not book again. Ask the team to reconcile this reference.`;
+        return await unconfirmed(`The calendar returned reference ${bookingId}, but intake records could not be saved. Do not book again. Ask the team to reconcile this reference.`);
       }
 
       try {
@@ -711,7 +726,7 @@ async function handleBookAppointment(
     return `Great! Your appointment is confirmed for ${formattedDate} at ${formattedTime}.${refText} Is there anything else I can help you with?`;
   } catch (err) {
     console.error('[agent-tools] book_appointment error:', err);
-    return 'The booking outcome could not be verified. Do not book again until the team checks the calendar. No callback has been arranged by this tool.';
+    return await unconfirmed('The booking outcome could not be verified. Do not book again until the team checks the calendar. No callback has been arranged by this tool.');
   }
 }
 

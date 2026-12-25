@@ -174,3 +174,24 @@ it('never reschedules a Cal.com appointment using a guessed UTC offset', async (
  expect(fetch).not.toHaveBeenCalled();
 });
 afterAll(() => { delete process.env.CALCOM_API_KEY; });
+it('alerts the owner when the calendar does not confirm, because the caller is told the team will check', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ state.booking = {};
+ await invoke(legacy());
+ expect(alertOwner).toHaveBeenCalledWith(expect.anything(), 'test-owner', 'Booking not confirmed: Alec Test', expect.any(Array), { urgent: true });
+});
+it('alerts the owner when Google Calendar cannot be read, instead of ending the booking silently', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ state.google = true;
+ vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) })));
+ await invoke(legacy());
+ expect(alertOwner).toHaveBeenCalledTimes(1);
+});
+it('does not alert the owner for a confirmed booking', async () => {
+ const { alertOwner } = await import('../_shared/notify');
+ vi.mocked(alertOwner).mockClear();
+ await invoke(legacy());
+ expect(alertOwner).not.toHaveBeenCalled();
+});
