@@ -671,7 +671,7 @@ const AIReceptionistPage: React.FC = () => {
               </Link>
               . Not ready to commit? Grab the{' '}
               <Link to="/lead-magnet/ai-receptionist-buyers-guide" className="text-blue-600 underline hover:text-blue-700">
-                AI Receptionist Buyer's Guide
+                12 Questions for Any Answering Service guide
               </Link>{' '}
               or run a{' '}
               <Link to="/seo-aeo-audit/" className="text-blue-600 underline hover:text-blue-700">
