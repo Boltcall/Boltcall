@@ -2,7 +2,7 @@
 title: "Which lawyer answering service should my firm choose?"
 slug: lawyer-answering-service
 target_query: "lawyer answering service"
-status: published
+status: draft
 created: 2026-12-06
 updated: 2026-12-06
 schema_type: FAQPage

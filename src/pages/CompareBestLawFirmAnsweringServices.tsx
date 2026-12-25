@@ -247,6 +247,24 @@ const CompareBestLawFirmAnsweringServices: React.FC = () => {
                   <Link to={svc.compareHref} className="text-blue-700 underline">
                     Head-to-head: Boltcall vs {svc.name}
                   </Link>
+                  {svc.id === 'smith-ai' && (
+                    <>
+                      {' '}
+                      or see other{' '}
+                      <Link to="/compare/smith-ai-alternatives/" className="text-blue-700 underline">
+                        Smith.ai alternatives for law firms
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
+              {svc.ours && (
+                <p className="mt-5 text-gray-700">
+                  Run an injury practice? See{' '}
+                  <Link to="/personal-injury/" className="text-blue-700 underline">
+                    AI intake for personal injury law firms
+                  </Link>
+                  .
                 </p>
               )}
             </section>
@@ -256,6 +274,12 @@ const CompareBestLawFirmAnsweringServices: React.FC = () => {
             <H2 id="how-to-choose">How to choose</H2>
 
             <h3 className="text-lg font-semibold text-gray-900 mb-3">Human, AI or hybrid</h3>
+            <p className="text-gray-700 mb-4">
+              Weighing AI intake tools not covered above? Read{' '}
+              <Link to="/compare/boltcall-vs-legalclerk/" className="text-blue-700 underline">Boltcall vs LegalClerk.ai</Link>{' '}
+              and{' '}
+              <Link to="/compare/boltcall-vs-lexidesk/" className="text-blue-700 underline">Boltcall vs Lexidesk</Link>.
+            </p>
             <dl className="space-y-4 mb-8">
               {HOW_TO_CHOOSE.models.map((m) => (
                 <div key={m.term} className="rounded-xl border border-gray-200 p-4">

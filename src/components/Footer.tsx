@@ -52,10 +52,8 @@ const Footer: React.FC<FooterProps> = ({ theme = 'light', showLogo = true }) => 
       { label: 'AI Follow-Up System', labelHe: 'מערכת מעקב AI', href: '/features/ai-follow-up-system' },
       { label: 'Website Widget', labelHe: 'וידג׳ט לאתר', href: '/features/website-widget' },
       { label: 'Lead Reactivation', labelHe: 'החייאת לידים', href: '/features/lead-reactivation' },
-      { label: 'Smart Website', labelHe: 'אתר חכם', href: '/features/smart-website' },
     ],
     freeTools: [
-      { label: 'SEO Audit', labelHe: 'בדיקת SEO', href: '/seo-audit' },
       { label: 'SEO + AEO Audit', labelHe: 'בדיקת SEO + AEO', href: '/seo-aeo-audit' },
       { label: 'Business Audit', labelHe: 'בדיקת עסק', href: '/business-audit' },
       { label: 'Website Audit', labelHe: 'בדיקת אתר', href: '/website-audit' },

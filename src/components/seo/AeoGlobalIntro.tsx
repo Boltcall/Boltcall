@@ -14,19 +14,13 @@ const AeoGlobalIntro: React.FC = () => {
   // rest kept until a per-page title exists.
   const titleOverrides: Record<string, string> = {
     '/compare/boltcall-vs-calomation': 'Boltcall vs Calomation Comparison | Boltcall',
-    '/blog/speed-to-lead-local-business': 'Speed to Lead for Local Businesses | Boltcall',
-    '/blog/best-ai-receptionist-small-business': 'Best AI Receptionist for Small Business | Boltcall',
     '/challenge': 'Break Our AI Challenge | Boltcall',
-    '/blog/best-after-hours-answering-service': 'Best After Hours Answering Service | Boltcall',
-    '/blog/ai-receptionist-lawyer-faq': 'AI Receptionist for Law Firms FAQ | Boltcall',
     '/business-audit': 'Free Business Audit Tool | Boltcall',
-    '/blog/ai-chatbot-vs-live-chat-phone-comparison': 'AI Chatbot vs Live Chat vs Phone | Boltcall',
     '/blog/missed-calls-statistics-local-business-2026': 'Missed Calls Statistics 2026 | Boltcall',
     '/blog/ai-receptionist-worth-it-roi': 'Is AI Receptionist Worth It? ROI | Boltcall',
     '/funnel-optimizer': 'Free Funnel Optimizer | Boltcall',
     '/blog/ai-chatbot-vs-live-chat-phone-answering': 'AI Chatbot vs Live Chat vs Phone Calls | Boltcall',
     '/compare/boltcall-vs-emitrr': 'Boltcall vs Emitrr Comparison | Boltcall',
-    '/blog/ai-vs-human-receptionist': 'AI vs Human Receptionist | Boltcall',
   };
 
   const articleExact = new Set(['/blog', '/comparisons']);
@@ -35,7 +29,6 @@ const AeoGlobalIntro: React.FC = () => {
     '/strike-ai',
     '/about',
     '/features/lead-reactivation',
-    '/features/smart-website',
     '/features/automated-reminders',
     '/contact',
     '/conversion-rate-optimizer',
@@ -50,7 +43,7 @@ const AeoGlobalIntro: React.FC = () => {
     '/rank-on-google-offer',
     '/features/ai-follow-up-system',
     '/features/website-widget',
-    '/seo-audit',
+    '/seo-aeo-audit',
     '/tools/lawyer-intake-calculator',
     '/ai-revenue-audit',
     '/features/ai-receptionist',

@@ -15,7 +15,6 @@ const exactRoutes = new Set([
   '/business-audit',
   '/website-audit',
   '/ai-revenue-audit',
-  '/seo-audit',
   '/seo-aeo-audit',
   '/free-website',
   '/funnel-optimizer',

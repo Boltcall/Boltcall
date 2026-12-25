@@ -16,7 +16,7 @@ tactic: rewrite_thin
 
 | Option | Evidence and fit | Trade-off to check |
 |---|---|---|
-| Boltcall | Boltcall is speed-to-lead software for law firm intake. It answers inquiries and books into Google Calendar and Cal.com. [Product overview](/blog/ai-receptionist-law-firm/). | Boltcall has no native Clio, MyCase or Filevine integration. Confirm whether its supported calendar or automation connections fit your workflow. |
+| Boltcall | Boltcall is speed-to-lead software for law firm intake. It answers inquiries and books into Google Calendar and Cal.com. [Product overview](/blog/ai-receptionist-for-law-firms/). | Boltcall has no native Clio, MyCase or Filevine integration. Confirm whether its supported calendar or automation connections fit your workflow. |
 | Smith.ai | Open Mic’s Smith.ai vs Ruby guide compares the two as virtual receptionists for law firms. | Confirm directly which intake steps and handoffs the current service supports for your firm. |
 | Ruby | The same Smith.ai vs Ruby guide covers Ruby in the law-firm receptionist category. | Verify the current call-handling workflow, availability and booking process with Ruby. |
 | Answering Legal | [Dialzara’s legal answering services guide](https://dialzara.com/blog/best-legal-intake-answering-services) includes Answering Legal in its category coverage. | Ask how the service handles your specific intake questions, urgent matters and calendar handoff. |
@@ -40,7 +40,7 @@ Boltcall opens each call by identifying itself as an AI assistant and saying the
 
 Before choosing a tool, map where a new inquiry should go: a calendar appointment, a staff alert or another intake step. Ask vendors to show how that handoff works, including what happens outside office hours.
 
-Boltcall books into Google Calendar and Cal.com; other tools can connect through Zapier, Make and webhooks. Boltcall does not have native Clio, MyCase or Filevine integrations. See [Boltcall’s pricing and plan information](/pricing/) and its [law-firm AI receptionist overview](/blog/ai-receptionist-law-firm/).
+Boltcall books into Google Calendar and Cal.com; other tools can connect through Zapier, Make and webhooks. Boltcall does not have native Clio, MyCase or Filevine integrations. See [Boltcall’s pricing and plan information](/pricing/) and its [law-firm AI receptionist overview](/blog/ai-receptionist-for-law-firms/).
 
 ## FAQ
 

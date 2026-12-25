@@ -24,7 +24,7 @@ For a useful measurement, record how long it takes to respond to each channel an
 
 A quick response can help a law firm speak with a potential client before that person chooses another firm. Legal consumers often compare options, so a firm that responds promptly has an opportunity to explain its intake process and learn what the caller needs.
 
-Lead-response research reports that conversion can be higher when a business responds within one minute, and that leads contacted within five minutes are more likely to qualify than leads contacted later. These figures vary by study and industry, so they are not a guarantee of results for a particular law firm. They illustrate why minutes matter. See summaries from [CallPage](https://www.callpage.io/blog/posts/speed-to-lead) and [Verse](https://verse.ai/blog/speed-to-lead-statistics).
+Lead-response research reports that conversion can be higher when a business responds within one minute, and that leads contacted within five minutes are more likely to qualify than leads contacted later. These figures vary by study and industry, so they are not a guarantee of results for a particular law firm. They illustrate why minutes matter. See summaries from [CallPage](https://www.callpage.io/blog/posts/speed-to-lead) and [Verse](https://verse.ai/blog/lead-response-time-benchmark/).
 
 Legal intake research also points to missed opportunities: a 2025 study of 1,333 law firms reported that 26% did not respond to web leads and 35% of calls went unanswered during business hours. The [2026 legal client intake statistics summary](https://hyperleap.ai/blog/legal-client-intake-statistics-2026) discusses this gap. A lead that receives no response cannot have a conversation with your team.
 

@@ -20,7 +20,7 @@ tactic: money_page
 | Hybrid AI plus human | AI screens, a human steps in when judgment is needed | Smith.ai | Broad intake chain, plans tied to call volume |
 | Flat-rate AI receptionist | AI answers every inquiry | NextPhone, Boltcall | Fast and always on, intake only |
 
-*Criteria: who answers, how pricing is structured, what the caller experiences. Competitor details come from vendor-run "best of" blogs ([Carly](https://www.usecarly.com/blog/answering-legal/), [CaseFox](https://www.casefox.com/blog/legal-answering-service/), [Dialzara](https://dialzara.com/blog/best-legal-intake-answering-services), [NextPhone](https://www.getnextphone.com/blog/best-answering-service-for-law-firms)). Treat them as unverified until you get a quote.*
+*Criteria: who answers, how pricing is structured, what the caller experiences. Competitor details come from vendor-run "best of" blogs ([Carly](https://www.usecarly.com/blog/answering-legal/), [CaseFox](https://www.casefox.com/industries/lawyer-answering-service/), [Dialzara](https://dialzara.com/blog/best-legal-intake-answering-services), [NextPhone](https://www.getnextphone.com/blog/best-answering-service-for-law-firms)). Treat them as unverified until you get a quote.*
 
 ## Who is Boltcall's answering service for legal intake built for?
 
@@ -38,7 +38,7 @@ Legal-specialist live services use trained people. Answering Legal is described 
 
 Hybrid services mix AI and people. Smith.ai is described as having AI screen the call and a human take over when judgment is needed, with matters written to Clio or another CRM.
 
-Flat-rate AI services answer every inquiry the same way at any hour. NextPhone is listed as a flat-rate AI option. Boltcall is in this category too. For a head-to-head look at the format, read [missed call text back vs AI receptionist](/blog/missed-call-text-back-vs-ai-receptionist/) and [AI receptionist for law firm speed to lead](/blog/ai-receptionist-law-firm/).
+Flat-rate AI services answer every inquiry the same way at any hour. NextPhone is listed as a flat-rate AI option. Boltcall is in this category too. For a head-to-head look at the format, read [missed call text back vs AI receptionist](/blog/missed-call-text-back-vs-ai-receptionist/) and [AI receptionist for law firm speed to lead](/blog/ai-receptionist-for-law-firms/).
 
 ## How do you evaluate an answering service for legal intake?
 

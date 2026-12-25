@@ -475,7 +475,7 @@ const PodiumAlternatives: React.FC = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link
-                  to="/seo-audit"
+                  to="/seo-aeo-audit/"
                   className="inline-flex items-center justify-center bg-white text-blue-600 font-bold text-lg px-7 py-3.5 rounded-[0.65rem] border-2 border-black shadow-[4px_4px_0px_0px_black] hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none transition-all duration-200"
                 >
                   Run free audit

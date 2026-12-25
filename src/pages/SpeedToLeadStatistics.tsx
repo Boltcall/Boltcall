@@ -226,7 +226,7 @@ const SpeedToLeadStatistics: React.FC = () => {
             <Link to="/speed-to-lead" className="text-blue-600 hover:underline flex items-center gap-1 text-sm">
               <ArrowRight className="w-4 h-4" /> Speed to Lead: The Complete Guide
             </Link>
-            <Link to="/blog/speed-to-lead-local-business" className="text-blue-600 hover:underline flex items-center gap-1 text-sm">
+            <Link to="/speed-to-lead/" className="text-blue-600 hover:underline flex items-center gap-1 text-sm">
               <ArrowRight className="w-4 h-4" /> In-Depth Speed to Lead Guide for Local Businesses
             </Link>
             <Link to="/blog/missed-calls-statistics-local-business-2026" className="text-blue-600 hover:underline flex items-center gap-1 text-sm">

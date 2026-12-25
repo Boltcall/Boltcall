@@ -69,7 +69,7 @@ On question 5, Boltcall has no native Clio, MyCase or Filevine integration. It b
 
 Text-back can be enough when a missed call only needs a follow-up message and your staff will reach out soon after. If you want the caller handled in the moment, you need something that answers the call itself. Boltcall answers the call and also handles texts and web forms.
 
-For a deeper comparison, read [Missed Call Text Back vs AI Receptionist](/blog/missed-call-text-back-vs-ai-receptionist/). For the law firm angle, see [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/). On why timing matters, see [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/)
+For a deeper comparison, read [Missed Call Text Back vs AI Receptionist](/blog/missed-call-text-back-vs-ai-receptionist/). For the law firm angle, see [AI Missed Call Automation for Law Firm Businesses](/blog/missed-call-law-firm/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/). On why timing matters, see [Does response time affect whether a local business gets the job?](/blog/does-response-time-affect-whether-local-business-gets-job/)
 
 ## FAQ
 

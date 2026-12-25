@@ -8,8 +8,8 @@ interface BlogClosingCtaProps {
 }
 
 export default function BlogClosingCta({
-  title = 'Recover missed jobs',
-  body = 'Find the revenue hiding in missed calls and slow replies.',
+  title = 'Recover missed calls',
+  body = 'Stop losing new business to slow replies.',
   href = '/signup',
   label = 'Start for free',
 }: BlogClosingCtaProps) {

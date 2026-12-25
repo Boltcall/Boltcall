@@ -543,7 +543,7 @@ const CompareBoltcallVsEmitrr: React.FC = () => {
                     Read more <ArrowRight className="ml-1 h-4 w-4" />
                   </span>
                 </Link>
-                <Link to="/blog/is-ai-receptionist-worth-it" className="group block bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                <Link to="/ai-receptionist-roi/" className="group block bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow">
                   <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors mb-2">Is an AI Receptionist Worth It?</h3>
                   <p className="text-gray-600 text-sm">ROI breakdown and honest analysis for local businesses.</p>
                   <span className="text-blue-600 text-sm font-medium mt-3 inline-flex items-center">

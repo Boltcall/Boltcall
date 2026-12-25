@@ -106,7 +106,7 @@ async function main() {
   checks.push(await checkSitemap());
   checks.push(await checkRobots());
   checks.push(await checkHtmlPage('/pricing/', 'pricing'));
-  checks.push(await checkHtmlPage('/blog/why-speed-matters/', 'blog'));
+  checks.push(await checkHtmlPage('/speed-to-lead/', 'blog'));
   checks.push(await checkHtmlPage('/lead-magnet/', 'lead magnet'));
   checks.push(await checkHtmlPage('/v2/help', 'v2 help page'));
   checks.push(await checkUnauthedHelpEndpoint());

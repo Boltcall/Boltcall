@@ -70,7 +70,6 @@ const ROUTES = [
   '/reminders-agent',
   '/lead-response-scorecard',
   // Lead magnets & tools (top-level)
-  '/seo-audit',
   '/ai-revenue-audit',
   '/ai-visibility-check',
   '/business-audit',
@@ -101,7 +100,6 @@ const ROUTES = [
   '/features/ai-follow-up-system',
   '/features/website-widget',
   '/features/lead-reactivation',
-  '/features/smart-website',
   // Comparison pages
   '/comparisons',
   '/comparisons/call-centers-vs-boltcall',
@@ -133,38 +131,12 @@ const ROUTES = [
   // Blog index
   '/blog',
   // Blog posts
-  '/blog/the-new-reality-for-local-businesses',
-  '/blog/why-speed-matters',
-  '/blog/complete-guide-to-seo',
   '/blog/best-ai-receptionist-tools',
-  '/blog/how-ai-receptionist-works',
-  '/blog/what-is-ai-receptionist-guide',
-  '/blog/is-ai-receptionist-worth-it',
-  '/blog/how-to-make-ai-receptionist',
-  '/blog/setup-instant-lead-reply',
-  '/blog/how-to-schedule-text',
-  '/blog/automatic-google-reviews',
-  '/blog/benefits-of-outsourced-reception-services',
-  '/blog/phone-call-scripts',
-  '/blog/understanding-live-answering-service-costs',
-  '/blog/tips-for-professional-telephone-etiquette',
-  '/blog/answering-service-scheduling',
-  '/blog/top-10-ai-receptionist-agencies',
-  '/blog/create-gemini-gem-business-assistant',
-  '/blog/5-signs-you-need-ai-receptionist',
-  '/blog/speed-to-lead-local-business',
-  '/blog/ai-vs-human-receptionist',
-  '/blog/best-ai-receptionist-small-business',
   '/blog/ai-receptionist-for-law-firms',
   '/blog/speed-to-lead-for-law-firms',
-  '/blog/best-after-hours-answering-service',
-  '/blog/ai-chatbot-vs-live-chat-phone-comparison',
   '/blog/missed-calls-statistics-local-business-2026',
   '/blog/never-miss-a-call-after-business-hours',
-  '/blog/ai-agent-for-small-business-24-7-call-answering',
-  '/blog/ai-answering-service-small-business',
   // Industry FAQ blog posts
-  '/blog/ai-receptionist-lawyer-faq',
   // Response-time / missed-call blog posts. These are live routes listed in
   // sitemap.xml but were never prerendered, so Netlify served them from the SPA
   // fallback instead of real HTML. Audited 2026-09-02.

@@ -13,9 +13,9 @@ interface BlogRelatedArticlesProps {
 
 const defaultArticles: BlogRelatedArticle[] = [
   {
-    href: '/blog/speed-to-lead-local-business',
+    href: '/speed-to-lead/',
     label: 'Speed',
-    title: 'Speed to Lead for Local Businesses',
+    title: 'Speed to Lead for Law Firms',
     description: 'The complete guide to faster lead response.',
   },
   {
@@ -25,10 +25,10 @@ const defaultArticles: BlogRelatedArticle[] = [
     description: 'Plans, credits, and what each includes.',
   },
   {
-    href: '/blog/best-after-hours-answering-service',
+    href: '/comparisons/answering-services-vs-boltcall/',
     label: 'Coverage',
-    title: 'Best After-Hours Answering Service',
-    description: 'Compare options for 24/7 call coverage.',
+    title: 'Answering Services vs Boltcall',
+    description: 'How the two compare for 24/7 call coverage.',
   },
 ];
 

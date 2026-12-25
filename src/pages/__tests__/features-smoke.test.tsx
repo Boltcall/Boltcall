@@ -106,7 +106,6 @@ import AutomatedRemindersPage from '../features/AutomatedRemindersPage';
 import AIFollowUpSystemPage from '../features/AIFollowUpSystemPage';
 import WebsiteChatVoiceWidgetPage from '../features/WebsiteChatVoiceWidgetPage';
 import LeadReactivationPage from '../features/LeadReactivationPage';
-import SmartWebsitePage from '../features/SmartWebsitePage';
 
 // Comparison pages
 import TraditionalCallCentersVsBoltcall from '../comparisons/TraditionalCallCentersVsBoltcall';
@@ -130,7 +129,6 @@ describe('Feature pages — smoke tests', () => {
     ['AIFollowUpSystemPage', AIFollowUpSystemPage],
     ['WebsiteChatVoiceWidgetPage', WebsiteChatVoiceWidgetPage],
     ['LeadReactivationPage', LeadReactivationPage],
-    ['SmartWebsitePage', SmartWebsitePage],
   ];
 
   for (const [name, Page] of featurePages) {

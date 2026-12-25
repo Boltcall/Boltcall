@@ -2,7 +2,7 @@
 title: "Which answering service should a personal injury law firm use?"
 slug: personal-injury-law-firm-answering-service
 target_query: "personal injury law firm answering service"
-status: published
+status: draft
 created: 2026-12-04
 updated: 2026-12-04
 schema_type: FAQPage

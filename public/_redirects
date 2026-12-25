@@ -8,14 +8,69 @@ https://boltcall.netlify.app/* https://boltcall.org/:splat  301!
 # Place 301s BEFORE /sitemap.xml and the catch-all so they take precedence.
 
 # Duplicate cluster: AI receptionist worth-it / ROI
-/blog/ai-receptionist-worth-it-roi  /blog/is-ai-receptionist-worth-it  301!
+/blog/ai-receptionist-worth-it-roi  /ai-receptionist-roi/  301!
 
 # Duplicate cluster: AI chatbot vs live-chat
-/blog/ai-chatbot-vs-live-chat-phone-answering  /blog/ai-chatbot-vs-live-chat-phone-comparison  301!
+/blog/ai-chatbot-vs-live-chat-phone-answering  /ai-agent-comparison/  301!
+
+# 2026-12-24: the two SEO audit tools did the same job, one URL now.
+/seo-audit  /seo-aeo-audit/  301!
+
+# 2026-12-24: templated blog posts and Smart Website retired into the page that should rank.
+/blog/respond-fast-plumbing  /blog/plumbing-lead-response-time/  301!
+/blog/plumber-lead-response  /blog/plumbing-lead-response-time/  301!
+/blog/respond-fast-hvac  /blog/hvac-lead-response-time/  301!
+/blog/respond-fast-electrical  /blog/electrician-lead-response-time/  301!
+/blog/respond-fast-garage-door  /blog/garage-door-lead-response-time/  301!
+/blog/respond-fast-roofing  /blog/commercial-roofing-lead-response-time/  301!
+/blog/respond-fast-auto-repair  /blog/home-service-lead-response-time/  301!
+/blog/the-new-reality-for-local-businesses  /speed-to-lead/  301!
+/blog/why-speed-matters  /speed-to-lead/  301!
+/blog/speed-to-lead-local-business  /speed-to-lead/  301!
+/blog/setup-instant-lead-reply  /speed-to-lead/  301!
+/blog/speed-to-lead-statistics  /blog/lead-response-time-benchmark/  301!
+/blog/what-is-ai-receptionist-guide  /features/ai-receptionist/  301!
+/blog/how-ai-receptionist-works  /features/ai-receptionist/  301!
+/blog/how-to-make-ai-receptionist  /features/ai-receptionist/  301!
+/blog/5-signs-you-need-ai-receptionist  /features/ai-receptionist/  301!
+/blog/ai-answering-service-small-business  /features/ai-receptionist/  301!
+/blog/ai-agent-for-small-business-24-7-call-answering  /features/ai-receptionist/  301!
+/blog/is-ai-receptionist-worth-it  /ai-receptionist-roi/  301!
+/blog/ai-vs-human-receptionist  /comparisons/receptionist-vs-boltcall/  301!
+/blog/ai-chatbot-vs-live-chat-phone-comparison  /ai-agent-comparison/  301!
+/blog/understanding-live-answering-service-costs  /comparisons/answering-services-vs-boltcall/  301!
+/blog/best-after-hours-answering-service  /comparisons/answering-services-vs-boltcall/  301!
+/blog/answering-service-scheduling  /comparisons/answering-services-vs-boltcall/  301!
+/blog/benefits-of-outsourced-reception-services  /comparisons/answering-services-vs-boltcall/  301!
+/blog/top-10-ai-receptionist-agencies  /blog/best-ai-receptionist-tools/  301!
+/blog/best-ai-receptionist-small-business  /blog/best-ai-receptionist-tools/  301!
+/blog/ai-receptionist-lawyer-faq  /blog/ai-receptionist-for-law-firms/  301!
+/blog/automatic-google-reviews  /automatic-reviews-agent/  301!
+/blog/complete-guide-to-seo  /seo-aeo-audit/  301!
+/blog/phone-call-scripts  /blog/  301!
+/blog/tips-for-professional-telephone-etiquette  /blog/  301!
+/blog/how-to-schedule-text  /blog/  301!
+/blog/create-gemini-gem-business-assistant  /blog/  301!
+/features/smart-website  /  301!
+
+# 2026-12-23: reworded duplicates folded into the page that should rank.
+/blog/answering-service-lawyers  /industries/lawyer-answering-service/  301!
+/blog/answering-services-lawyer  /industries/lawyer-answering-service/  301!
+/blog/answering-services-attorneys  /industries/lawyer-answering-service/  301!
+/blog/attorney-answer-service  /industries/lawyer-answering-service/  301!
+/blog/attorneys-answering-service  /industries/lawyer-answering-service/  301!
+/blog/lawyer-answering-service  /industries/lawyer-answering-service/  301!
+/blog/legal-answering-service  /industries/lawyer-answering-service/  301!
+/blog/personal-injury-answering-service  /personal-injury/  301!
+/blog/personal-injury-attorney-answering-service  /personal-injury/  301!
+/blog/personal-injury-law-firm-answering-service  /personal-injury/  301!
+/blog/answering-service-with-legal-intake  /blog/answering-service-legal-intake/  301!
+/blog/ai-receptionist-law-firm  /blog/ai-receptionist-for-law-firms/  301!
+/blog/speed-to-lead-law-firm  /blog/speed-to-lead-for-law-firms/  301!
 
 # Duplicate cluster: instant lead reply (3 -> 1)
-/blog/instant-lead-reply-guide       /blog/setup-instant-lead-reply  301!
-/blog/how-instant-lead-reply-works   /blog/setup-instant-lead-reply  301!
+/blog/instant-lead-reply-guide       /speed-to-lead/  301!
+/blog/how-instant-lead-reply-works   /speed-to-lead/  301!
 /blog/ai-receptionist-cost-pricing  /pricing  301!
 
 # Abstract category comparison hubs -> /comparisons

@@ -2,7 +2,7 @@
 title: "Which attorneys answering service should a small firm pick?"
 slug: attorneys-answering-service
 target_query: "attorneys answering service"
-status: published
+status: draft
 created: 2026-12-02
 updated: 2026-12-02
 schema_type: FAQPage

@@ -23,7 +23,7 @@ const KEEP_URLS = [
   // Solar (3)
   '/solar', '/solar-benchmark', '/solar-speed-playbook',
   // Lead magnets (15)
-  '/seo-audit', '/seo-aeo-audit', '/business-audit', '/lead-magnet',
+  '/seo-aeo-audit', '/business-audit', '/lead-magnet',
   '/lead-magnet/ai-receptionist-buyers-guide', '/lead-magnet/claude-code-overnight-kit',
   '/free-website', '/giveaway', '/lead-response-scorecard', '/ai-readiness-scorecard',
   '/ai-visibility-check', '/funnel-optimizer', '/rank-on-google-offer',
@@ -45,30 +45,19 @@ const KEEP_URLS = [
   '/compare/boltcall-vs-smith-ai',
   // Blog (24 KEEP)
   '/blog/missed-calls-statistics-local-business-2026',
-  '/blog/speed-to-lead-local-business',
   '/blog/best-ai-receptionist-tools',
-  '/blog/ai-vs-human-receptionist',
   '/blog/best-ai-receptionist-home-services',
-  '/blog/how-ai-receptionist-works',
   '/blog/never-miss-a-call-after-business-hours',
   '/blog/hvac-ai-lead-response',
   '/blog/whatsapp-appointment-booking-plumbers',
   '/blog/roofing-company-stop-losing-leads-missed-calls',
-  '/blog/best-after-hours-answering-service',
   '/blog/after-hours-lead-response-home-services',
-  '/blog/ai-agent-for-small-business-24-7-call-answering',
-  '/blog/ai-answering-service-small-business',
   '/blog/ai-appointment-scheduling-hvac',
   '/blog/ai-phone-answering-dentists',
   '/blog/ai-receptionist-for-plumbers',
   '/blog/best-ai-answering-service-dental-medical-practice',
-  '/blog/create-gemini-gem-business-assistant',
   '/blog/home-service-google-ads-lead-follow-up',
   '/blog/how-to-set-up-ai-phone-answering-vet-clinic',
-  '/blog/5-signs-you-need-ai-receptionist',
-  '/blog/setup-instant-lead-reply',
-  '/blog/is-ai-receptionist-worth-it',
-  '/blog/ai-chatbot-vs-live-chat-phone-comparison',
 ];
 
 let corpus = null;

@@ -653,7 +653,7 @@ const CompareBoltcallVsBirdeye: React.FC = () => {
                 Read more <ArrowRight className="w-3 h-3" />
               </span>
             </Link>
-            <Link to="/blog/best-ai-receptionist-small-business" className="block p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50/30 transition-colors">
+            <Link to="/blog/best-ai-receptionist-tools/" className="block p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50/30 transition-colors">
               <h3 className="font-semibold text-gray-900 mb-1">Best AI Receptionist for Small Business</h3>
               <p className="text-sm text-gray-600">Compare the top AI receptionist platforms in 2026.</p>
               <span className="text-blue-600 text-sm font-medium flex items-center gap-1 mt-2">

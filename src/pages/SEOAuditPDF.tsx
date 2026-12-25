@@ -185,7 +185,7 @@ const SEOAuditPDF: React.FC = () => {
 
   useEffect(() => {
 
-    document.title = 'Free SEO & AEO Audit Tool - Get Your PDF Report | Boltcall';
+    document.title = 'Free SEO Audit and AEO Audit - Get Your PDF Report | Boltcall';
 
     updateMetaDescription(
 
@@ -630,7 +630,7 @@ const SEOAuditPDF: React.FC = () => {
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
 
-              SEO & <span className="text-blue-600">AEO</span> Audit Report
+              Free SEO Audit & <span className="text-blue-600">AEO</span> Report
 
             </h1>
 
@@ -1222,6 +1222,20 @@ const SEOAuditPDF: React.FC = () => {
       </section>
 
 
+
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">What the Free SEO Audit Checks</h2>
+        <div className="space-y-4 text-gray-600 leading-relaxed">
+          <p>
+            It starts with the technical basics: page titles, meta descriptions, headings, internal links, page speed and
+            how your pages work on a phone. Problems here are easy to miss when you only look at the site yourself.
+          </p>
+          <p>
+            It also looks at answer engine optimization (AEO): structured data, FAQ markup and how directly your pages
+            answer the questions people type into Google or ask an AI assistant.
+          </p>
+        </div>
+      </section>
 
       {/* Objection Handling */}
 

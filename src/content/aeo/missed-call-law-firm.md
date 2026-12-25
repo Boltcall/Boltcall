@@ -47,7 +47,7 @@ Pricing is a flat monthly subscription with free setup and a 30-day money-back g
 
 Start with an audit of your own response path. List every channel where a potential client can reach you, and check how quickly each one gets a real reply, especially after hours and during consultations. The biggest leak is usually the place to start.
 
-For a comparison of approaches, read [Missed Call Text Back vs AI Receptionist](/blog/missed-call-text-back-vs-ai-receptionist/) and [Best AI Phone Receptionist for Law Firms](/blog/best-ai-phone-receptionist/). For the full intake picture, see [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/).
+For a comparison of approaches, read [Missed Call Text Back vs AI Receptionist](/blog/missed-call-text-back-vs-ai-receptionist/) and [Best AI Phone Receptionist for Law Firms](/blog/best-ai-phone-receptionist/). For the full intake picture, see [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/).
 
 ## FAQ
 

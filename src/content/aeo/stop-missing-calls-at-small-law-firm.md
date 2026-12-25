@@ -35,7 +35,7 @@ For firm-specific detail, see [AI Missed Call Automation for Law Firm Businesses
 
 Boltcall answers a missed call, web form or text within seconds, 24/7, in English and Spanish, then books the inquiry instead of leaving it in voicemail. It books into Google Calendar and Cal.com, and Cal.com also syncs Outlook calendars. Other tools connect through Zapier, Make and webhooks. Boltcall has no native Clio, MyCase or Filevine integration, so confirm your workflow fits before you commit.
 
-Boltcall is a flat monthly subscription with free setup and a 30-day money-back guarantee. It charges no per-case fees and takes no share of fees. See [pricing](/pricing/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-law-firm/).
+Boltcall is a flat monthly subscription with free setup and a 30-day money-back guarantee. It charges no per-case fees and takes no share of fees. See [pricing](/pricing/) and [AI Receptionist for Law Firm Speed to Lead](/blog/ai-receptionist-for-law-firms/).
 
 ## What should a missed call solution never do at a law firm?
 

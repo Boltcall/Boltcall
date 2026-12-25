@@ -420,6 +420,13 @@ export default function LawyerAnsweringServicePage() {
                       </span>
                       <h3 className="text-xl font-semibold text-gray-900">{area.name}</h3>
                       <p className="mt-3 text-sm leading-7 text-gray-600">{area.situation}</p>
+                      {area.id === 'personal-injury' && (
+                        <p className="mt-3 text-sm leading-7">
+                          <Link to="/personal-injury/" className="font-medium text-blue-600 hover:text-blue-700 underline">
+                            AI intake for personal injury law firms
+                          </Link>
+                        </p>
+                      )}
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2">
                       <div>
@@ -537,7 +544,11 @@ export default function LawyerAnsweringServicePage() {
               </h2>
               <p className="mt-4 text-base leading-8 text-gray-600">
                 Firms rarely lose a new matter because they were second best at the law. They lose it
-                because someone else picked up the phone first.
+                because someone else picked up the phone first. That is the idea behind{' '}
+                <Link to="/speed-to-lead/" className="font-medium text-blue-600 hover:text-blue-700 underline">
+                  speed to lead
+                </Link>
+                .
               </p>
             </div>
 

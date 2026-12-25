@@ -2,7 +2,7 @@
 title: "Answering Service for Lawyers: How to Choose in 2026"
 slug: answering-service-lawyers
 target_query: "answering service for lawyers"
-status: published
+status: draft
 created: 2026-11-23
 updated: 2026-11-23
 schema_type: FAQPage

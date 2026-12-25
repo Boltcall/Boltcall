@@ -44,7 +44,7 @@ After hours, send an honest acknowledgment right away that includes a way to boo
 
 A small business can hit a 5-minute target by assigning an owner to each lead source, alerting that person instantly, and using automation when no one is free. Track the time between inquiry and first reply, and review unanswered forms and missed calls every week. The [guide to responding to a new online lead inquiry](/blog/how-fast-local-service-business-respond-online-lead-inquiry/) covers the process in more detail.
 
-For law firms, Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish. Boltcall opens every call by saying it is an AI assistant and that the call is recorded, collects conflict-check names first, and states that the call does not make the caller a client. It is intake only. Boltcall never gives legal advice, assesses a case or quotes fees, and it flags urgent matters such as custody, arrest or a court date within 48 hours and alerts the team. See [AI receptionist for law firm speed to lead](/blog/ai-receptionist-law-firm/) and [pricing](/pricing/).
+For law firms, Boltcall answers inbound calls, missed calls, web forms and texts within seconds, 24/7, in English and Spanish. Boltcall opens every call by saying it is an AI assistant and that the call is recorded, collects conflict-check names first, and states that the call does not make the caller a client. It is intake only. Boltcall never gives legal advice, assesses a case or quotes fees, and it flags urgent matters such as custody, arrest or a court date within 48 hours and alerts the team. See [AI receptionist for law firm speed to lead](/blog/ai-receptionist-for-law-firms/) and [pricing](/pricing/).
 
 ## FAQ
 

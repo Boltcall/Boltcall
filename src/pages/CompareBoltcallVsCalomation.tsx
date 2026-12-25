@@ -483,11 +483,11 @@ const CompareBoltcallVsCalomation: React.FC = () => {
               <p className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">Boltcall Pricing Plans</p>
               <p className="text-sm text-gray-500 mt-1">See every plan and feature — no surprises.</p>
             </Link>
-            <Link to="/blog/best-ai-receptionist-small-business" className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow group">
+            <Link to="/blog/best-ai-receptionist-tools/" className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow group">
               <p className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">Best AI Receptionist for Small Business</p>
               <p className="text-sm text-gray-500 mt-1">Full comparison of the top platforms in 2026.</p>
             </Link>
-            <Link to="/blog/how-ai-receptionist-works" className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow group">
+            <Link to="/features/ai-receptionist/" className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow group">
               <p className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">How an AI Receptionist Works</p>
               <p className="text-sm text-gray-500 mt-1">The technology behind AI phone answering.</p>
             </Link>

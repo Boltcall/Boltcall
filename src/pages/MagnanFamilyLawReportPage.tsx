@@ -234,7 +234,7 @@ export default function MagnanFamilyLawReportPage() {
               <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">One practical next step</p>
               <h2 id="next-step" className="mb-4 text-3xl font-semibold tracking-tight">Make the first reply feel<br className="hidden sm:block" /> as personal as your practice.</h2>
               <p className="mb-7 max-w-xl text-base leading-7 text-slate-500">Reply to Noam with the part of your intake process you want to examine first. If you prefer to explore independently, Boltcall also offers a website audit.</p>
-              <Button asChild variant="ghost" className="min-h-12 rounded-xl bg-blue-600 px-6 font-semibold text-white hover:bg-blue-700"><Link to="/seo-audit">Explore the website audit<ArrowRight aria-hidden="true" /></Link></Button>
+              <Button asChild variant="ghost" className="min-h-12 rounded-xl bg-blue-600 px-6 font-semibold text-white hover:bg-blue-700"><Link to="/seo-aeo-audit/">Explore the website audit<ArrowRight aria-hidden="true" /></Link></Button>
               <p className="mt-4 text-xs text-slate-500">No client data needed for an initial conversation.</p>
             </section>
           </div>
