@@ -47,17 +47,15 @@ const SEOAuditPDFThankYou: React.FC = () => {
             <div className="bg-gray-50 rounded-xl p-6 mb-8 text-left">
               <div className="flex items-center gap-2 mb-4">
                 <FileText className="w-5 h-5 text-blue-600" />
-                <h3 className="font-bold text-gray-900">Your 6-page report includes:</h3>
+                <h3 className="font-bold text-gray-900">Your 2-page report includes:</h3>
               </div>
               <div className="space-y-3">
                 {[
-                  'SEO Score & AEO Score with overall grade',
-                  'Technical SEO analysis (speed, SSL, mobile, sitemap)',
-                  'On-page SEO audit (meta tags, headings, content, images)',
-                  'AEO readiness breakdown (schema, content structure, entity authority)',
-                  'Detailed findings — critical issues, warnings, and passing checks',
-                  'Quick wins + strategic recommendations',
-                  '30-day action plan (week by week)',
+                  'Google PageSpeed scores for your homepage on a phone (speed, SEO basics, accessibility)',
+                  'The top fixes to do first, with what we found and what to do',
+                  'A shorter list of further fixes',
+                  'What already works',
+                  'Ideas for searches worth their own page (no measured volumes or rankings)',
                 ].map((item) => (
                   <div key={item} className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />

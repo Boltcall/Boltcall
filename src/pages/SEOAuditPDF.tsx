@@ -107,37 +107,28 @@ const aeoWorkSplit = [
 
 
 
+// Shown on the page and sent as FAQ JSON-LD.
+const auditFaqs = [
+  { q: "What does a free SEO and AEO audit include?", a: "A 2-page PDF with Google PageSpeed scores for your homepage on a phone (speed, SEO basics, and accessibility), the top fixes to do first with what we found and what to do, a shorter list of further fixes, what already works, and ideas for searches worth their own page." },
+  { q: "How long does it take to get the report?", a: "The PDF report arrives by email within 2 business days." },
+  { q: "What is the report based on?", a: "Public pages only: your homepage, a sample of other pages, your sitemap, crawler settings (including AI crawlers), structured data, titles, descriptions, headings, and mobile call paths, plus Google PageSpeed for the homepage." },
+  { q: "What is not in the report?", a: "No keyword rankings, backlinks, Search Console or analytics data, competitor analysis, traffic estimates, or overall SEO or AEO score. We also do not test whether ChatGPT or other AI tools mention your business." },
+  { q: "What is AEO and why does it matter for my website?", a: "AEO (AI Engine Optimization) is the practice of optimizing your website to appear as a cited source in AI-generated answers from tools like ChatGPT, Perplexity, and Google's AI Overviews." },
+  { q: "What if I don't have a website?", a: "This audit needs a live website address." },
+  { q: "What if my site is already in good shape?", a: "The report says so and lists what already works, along with any further fixes we found." },
+  { q: "Will this turn into a sales pitch?", a: "No. The report is yours to keep and act on however you choose. We may follow up once." },
+];
+
 const SEOAuditPDF: React.FC = () => {
   useSchemaInjector([
     {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'What does a free SEO and AEO audit include?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Boltcall\'s free SEO and AEO audit checks your website for on-page SEO, technical SEO, AI Engine Optimization (AEO) readiness, schema markup, page speed, and content quality. You receive a branded PDF report with scores and a prioritized action plan.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'How quickly will I receive my SEO audit PDF?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Your SEO and AEO audit PDF arrives by email within 2 business days.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'What is AEO and why does it matter for my website?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'AEO (AI Engine Optimization) is the practice of optimizing your website to appear as a cited source in AI-generated answers from tools like ChatGPT, Perplexity, and Google\'s AI Overviews. As more searches are answered by AI, AEO is becoming as important as traditional SEO.',
-          },
-        },
-      ],
+      mainEntity: auditFaqs.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
     },
     {
       '@context': 'https://schema.org',
@@ -146,7 +137,7 @@ const SEOAuditPDF: React.FC = () => {
       url: 'https://boltcall.org/seo-aeo-audit',
       applicationCategory: 'BusinessApplication',
       isAccessibleForFree: true,
-      description: 'Request a free SEO and AEO audit of your website. A branded PDF report with scores, keyword insights, and action items arrives by email within 2 business days.',
+      description: 'Request a free SEO and AEO audit of your website. A 2-page PDF with homepage PageSpeed scores and the fixes to do first arrives by email within 2 business days.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ]);
@@ -169,7 +160,7 @@ const SEOAuditPDF: React.FC = () => {
 
     updateMetaDescription(
 
-      'Request a free SEO and AEO (AI Engine Optimization) audit. A branded PDF report with scores, keyword rankings, and an action plan arrives by email within 2 business days.'
+      'Request a free SEO and AEO (AI Engine Optimization) audit. A 2-page PDF with PageSpeed scores and top fixes arrives by email within 2 business days.'
 
     );
 
@@ -209,7 +200,7 @@ const SEOAuditPDF: React.FC = () => {
 
         name: 'Free SEO & AEO Audit',
 
-        description: 'A free SEO and AEO (AI Engine Optimization) audit of your website. A branded PDF report with scores, keyword rankings, and a prioritized action plan arrives by email within 2 business days.',
+        description: 'A free SEO and AEO (AI Engine Optimization) audit of your public web pages. A 2-page PDF with homepage PageSpeed scores and the fixes to do first arrives by email within 2 business days.',
 
         url: '/seo-aeo-audit',
 
@@ -400,13 +391,13 @@ const SEOAuditPDF: React.FC = () => {
 
             <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-2">
 
-              Get a professional 6-page PDF analyzing your website for both search engines and AI answer engines.
+              Get a 2-page PDF report on how your website reads to search engines and AI crawlers.
 
             </p>
 
             <p className="text-gray-500 max-w-xl mx-auto">
 
-              Improve your website's visibility with a comprehensive 30-factor SEO analysis — uncover what's costing you traffic and get a prioritized action plan to rank higher and get found by AI answer engines.
+              We check your public pages and tell you what to fix first, how to fix it, and what already works.
 
             </p>
 
@@ -429,17 +420,11 @@ const SEOAuditPDF: React.FC = () => {
           <ul className="space-y-3">
 
             {[
-
-              "Get a personalized report identifying exactly why AI can't find you",
-
-              "Discover which keywords your competitors rank for that you're missing",
-
-              "Fix 10+ technical issues that suppress your visibility",
-
-              "See what to fix so AI tools can find and quote you",
-
-              "Actionable recommendations you can implement today",
-
+              "Google PageSpeed scores for your homepage on a phone: speed, SEO basics, and accessibility",
+              "The top fixes to do first, each with what we found and what to do",
+              "A shorter list of further fixes",
+              "What already works on your site",
+              "Ideas for searches worth their own page (we do not measure search volume or rankings)",
             ].map((benefit, i) => (
 
               <li key={i} className="flex items-start gap-3">
@@ -467,20 +452,13 @@ const SEOAuditPDF: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
 
           {[
-
-            { icon: Search, label: 'Rank Higher on Google', desc: 'Fix meta tags, headings & content to drive more traffic' },
-
-            { icon: Shield, label: 'Remove Technical Barriers', desc: 'Speed, SSL & sitemap issues costing you visitors' },
-
-            { icon: Bot, label: 'Get Found by AI Engines', desc: 'Score your readiness for AI-driven search results' },
-
-            { icon: BarChart3, label: 'Unlock Rich Results', desc: 'Structured data that wins more clicks from search' },
-
-            { icon: Sparkles, label: 'Expert Insights', desc: 'Clear notes on exactly what to fix first' },
-
-            { icon: FileText, label: 'A Clear Growth Roadmap', desc: 'Week-by-week steps to measurably improve rankings' },
-
-          ].map((item) => (
+              { icon: BarChart3, label: 'PageSpeed Scores', desc: 'Homepage on a phone: speed, SEO basics, accessibility' },
+              { icon: Search, label: 'Page Basics', desc: 'Titles, descriptions, headings and sitemap' },
+              { icon: Bot, label: 'AI Crawler Access', desc: 'Whether your crawler settings let AI crawlers in' },
+              { icon: FileText, label: 'Structured Data', desc: 'What your pages mark up for search engines' },
+              { icon: Shield, label: 'Mobile Call Paths', desc: 'How a visitor on a phone can call you' },
+              { icon: Sparkles, label: 'Fixes in Order', desc: 'What to do first, and how' },
+            ].map((item) => (
 
             <motion.div
 
@@ -544,35 +522,35 @@ const SEOAuditPDF: React.FC = () => {
 
               AI-powered answer engines — ChatGPT, Google's AI Overviews, Perplexity, and Bing Copilot.
 
-              These AI surfaces now answer millions of local business queries every day, and the businesses
+              People now ask these tools questions they used to type into a search box.
 
-              that appear in those answers get calls, bookings, and leads without paying for ads.
-
-            </p>
-
-            <p>
-
-              Most local businesses have never been audited for AEO readiness. They may rank reasonably well
-
-              on traditional Google search, yet be completely invisible when a potential customer asks an AI
-
-              assistant "who is the best plumber near me?" or "which dentist accepts Delta Dental in Austin?"
-
-              Our audit scores your site on both dimensions — giving you a complete picture of your current
-
-              visibility and a prioritized list of what to fix first.
+              
 
             </p>
 
             <p>
 
-              The free PDF report we generate covers 30 factors across six categories: on-page SEO health,
+              A website can rank reasonably well on Google and still be hard for an AI tool to read.
 
-              technical performance, structured data and rich results eligibility, content quality and
+              
 
-              topical authority, local signals (NAP consistency, Google Business Profile alignment), and
+              
 
-              AEO readiness indicators like FAQ schema, conversational content structure, and entity markup.
+              Our report looks at your public pages with both in mind and lists what to fix first.
+
+              
+
+            </p>
+
+            <p>
+
+              The free report is a 2-page PDF based on public pages only: your homepage, a sample of other
+
+              pages, your sitemap, crawler settings (including AI crawlers), structured data, titles,
+
+              descriptions, headings, and mobile call paths. It does not include rankings, backlinks,
+
+              analytics data, or competitor analysis.
 
             </p>
 
@@ -588,7 +566,7 @@ const SEOAuditPDF: React.FC = () => {
 
                 title: 'Step 1: Enter Your URL',
 
-                desc: 'We review the website you enter, including its pages, headings, links, and metadata.',
+                desc: 'We read your public pages: your homepage, a sample of other pages, your sitemap, and your crawler settings.',
 
               },
 
@@ -596,7 +574,7 @@ const SEOAuditPDF: React.FC = () => {
 
                 title: 'Step 2: We Prepare Your Report',
 
-                desc: 'We check your site against 30 ranking factors and write a plain-English analysis with specific, actionable recommendations.',
+                desc: 'We run Google PageSpeed on your homepage and write down, in plain English, what we found and what to do.',
 
               },
 
@@ -604,7 +582,7 @@ const SEOAuditPDF: React.FC = () => {
 
                 title: 'Step 3: Get Your PDF',
 
-                desc: 'A branded 6-page PDF arrives by email within 2 business days, with a priority action plan ranked by potential traffic impact so you know exactly where to start.',
+                desc: 'A 2-page PDF arrives by email within 2 business days, with the fixes to do first at the top.',
 
               },
 
@@ -987,12 +965,12 @@ const SEOAuditPDF: React.FC = () => {
         <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">What the Free SEO Audit Checks</h2>
         <div className="space-y-4 text-gray-600 leading-relaxed">
           <p>
-            It starts with the technical basics: page titles, meta descriptions, headings, internal links, page speed and
-            how your pages work on a phone. Problems here are easy to miss when you only look at the site yourself.
+            It starts with the technical basics: page titles, meta descriptions, headings, your sitemap, page speed and
+            how a visitor on a phone can call you. Problems here are easy to miss when you only look at the site yourself.
           </p>
           <p>
-            It also looks at answer engine optimization (AEO): structured data, FAQ markup and how directly your pages
-            answer the questions people type into Google or ask an AI assistant.
+            It also looks at answer engine optimization (AEO): structured data and whether your crawler settings
+            let AI crawlers read your pages.
           </p>
         </div>
       </section>
@@ -1015,49 +993,7 @@ const SEOAuditPDF: React.FC = () => {
 
         <div className="space-y-3">
 
-          {[
-
-            {
-
-              q: 'How accurate is the audit?',
-
-              a: 'It is based on what is publicly visible on your website. It does not include private data such as your Search Console or analytics.',
-
-            },
-
-            {
-
-              q: "What if I don't have a website?",
-
-              a: 'This audit needs a live website address.',
-
-            },
-
-            {
-
-              q: 'Will this turn into a sales pitch?',
-
-              a: "No. The report is yours to keep and act on however you choose. We may follow up once — that's it.",
-
-            },
-
-            {
-
-              q: 'How long does it take to get the report?',
-
-              a: 'The PDF report arrives by email within 2 business days.',
-
-            },
-
-            {
-
-              q: 'What if my scores are already good?',
-
-              a: "Great news — the report will confirm it. And we'll show you what your competitors are doing to pull ahead.",
-
-            },
-
-          ].map(({ q, a }) => (
+          {auditFaqs.map(({ q, a }) => (
 
             <details
 
