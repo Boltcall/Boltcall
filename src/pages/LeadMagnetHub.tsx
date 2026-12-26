@@ -71,7 +71,7 @@ const AUDITS = [
   { title: 'AI Revenue Audit',              href: '/ai-revenue-audit',           icon: Calculator,     desc: 'Quantifies the dollar value of leads slipping through cracks in your current workflow.' },
   { title: 'AI Readiness Scorecard',        href: '/ai-readiness-scorecard',     icon: Gauge,          desc: 'A 12-question assessment that tells you exactly which AI automations will pay back fastest for your business.' },
   { title: 'Lead Response Scorecard',       href: '/lead-response-scorecard',    icon: ClipboardCheck, desc: 'Benchmark your current first-response time against the businesses that close 4x more leads.' },
-  { title: 'SEO + AEO Audit',               href: '/seo-aeo-audit',              icon: Search,         desc: 'Combined SEO and AI-search audit — covers Google rankings plus citation behavior in ChatGPT, Perplexity, and Google AIO.' },
+  { title: 'SEO + AEO Audit',               href: '/seo-aeo-audit',              icon: Search,         desc: 'SEO and AI search audit of your public pages: homepage PageSpeed scores and the fixes to do first, in a 2-page PDF by email.' },
   { title: 'AI Receptionist ROI Calculator', href: '/ai-receptionist-roi',        icon: Calculator,     desc: 'Plug in your monthly call volume and average ticket — see exactly what an AI receptionist would add to revenue.' },
 ];
 
